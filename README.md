@@ -47,6 +47,8 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Đổi kích thước khung:** chọn khung rồi kéo cạnh, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. Giữ ⌘ và kéo bên trong khung để di chuyển.
 - **Chia khung, bỏ ảnh:** Split Vertical, Split Horizontal, Remove Photo (phím Delete).
 - **Vùng cắt:** kéo bên trong khung đang chọn, dùng thanh Zoom, Reset Crop để trả về.
+- **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc. Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
+- **Đen trắng:** Soft (mềm), Bold (đậm, nhiều hạt), Warm (ngả ấm). Bấm Color hoặc phím B để về màu. **Apply to Whole Page** áp cho cả trang. Chỉ đổi trên bản ghép, ảnh gốc vẫn giữ màu.
 - **Trang:** Add Page, Delete Page, Move Up, Move Down.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
 

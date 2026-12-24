@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageCms, ImageFilter
 
+import hinh
 from canh import TAB, lech_canh
 from viec import SO_ANH_TB, L, Loi
 from phan_tich import SRGB, SRGB_ICC, mo_anh
@@ -80,10 +81,10 @@ TU = "custom"  # ma cua khung nguoi dung tu sua. Hinh dang luu bang ti le, xem t
 
 
 def ta_o(k):
-    """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong."""
+    """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong, d = hinh dang (hinh.LE)."""
     W, H = k["W"], k["H"]
     return [{"h": [round(o["hop"][0] / W, 5), round(o["hop"][1] / H, 5), round(o["hop"][2] / W, 5), round(o["hop"][3] / H, 5)],
-             "v": [round(abs(o["anh"][i] - o["hop"][i]) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"]} for o in k["o"]]
+             "v": [round(abs(o["anh"][i] - o["hop"][i]) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"d": o["dang"]} if o.get("dang") else {})} for o in k["o"]]
 
 
 def khung_rieng(goc, qs):
@@ -91,11 +92,12 @@ def khung_rieng(goc, qs):
     W, H, cac_o = goc["W"], goc["H"], []
     for q in qs:
         h = [round(q["h"][0] * W), round(q["h"][1] * H), round(q["h"][2] * W), round(q["h"][3] * H)]
-        v = [round(x * W) for x in q["v"]]
+        d = q.get("d", "")
+        v = [round(hinh.LE[d] * min(h[2] - h[0], h[3] - h[1]))] * 4 if d else [round(x * W) for x in q["v"]]
         a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
-        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
+        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "dang": d, "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
     _tranh(cac_o, goc["mep"])
     return {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
 
@@ -114,6 +116,13 @@ def chia_o(k, s, ngang):
     a, b = list(h), list(h)
     a[i + 2], b[i] = giua - khe / 2, giua + khe / 2
     qs[s:s + 1] = [dict(qs[s], h=a), dict(qs[s], h=b)]
+    return khung_rieng(k, qs)
+
+
+def doi_dang(k, s, dang):
+    """Doi hinh dang o s: rong la chu nhat."""
+    qs = ta_o(k)
+    qs[s] = {**{c: qs[s][c] for c in "hx"}, "v": [0] * 4, "b": int(dang in hinh.CO_BONG), "d": dang}
     return khung_rieng(k, qs)
 
 
@@ -212,7 +221,7 @@ def cat_anh(a, o, tay=None):
             f = (max(0, m[0] - dx), max(0, m[1] - dy), min(1, m[2] + dx), min(1, m[3] + dy))
             px = (x0 + (f[0] - cx) / cw * (x1 - x0), y0 + (f[1] - cy) / ch * (y1 - y0),
                   x0 + (f[2] - cx) / cw * (x1 - x0), y0 + (f[3] - cy) / ch * (y1 - y0))
-            if _giao(f, (cx, cy, cx + cw, cy + ch)) < (f[2] - f[0]) * (f[3] - f[1]) * .97 or any(_giao(px, q) > 0 for q in o["tranh"]):
+            if _giao(f, (cx, cy, cx + cw, cy + ch)) < (f[2] - f[0]) * (f[3] - f[1]) * .97 or any(_giao(px, q) > 0 for q in o["tranh"]) or o.get("dang") == "bau" and hinh.lot_bau(o["anh"], px):
                 pham += n > .4 * max(nang)
                 hut += 1.5 * n
             # khoang tho: nua be ngang mat o hai ben va nua chieu cao phia tren, tru khi anh goc von da sat
@@ -369,25 +378,31 @@ def canh_bao(k, nhom, loai, cat={}):
 
 
 def _nap_o(viec):
-    a, o, tay = viec
+    a, o, tay, den, hat = viec
     c = cat_anh(a, o, tay)[1]
     x0, y0, x1, y1 = o["anh"]
     im = mo_anh(a["path"], (round((x1 - x0) / (c[2] - c[0])), round((y1 - y0) / (c[3] - c[1]))))
     w, h = im.size
-    return im.resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS, box=(c[0] * w, c[1] * h, c[2] * w, c[3] * h))
+    im = im.resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS, box=(c[0] * w, c[1] * h, c[2] * w, c[3] * h))
+    return hinh.den_trang(im, den, hat) if den else im
 
 
-def ve(khung, nhom, nen, cat={}):
+def ve(khung, nhom, nen, cat={}, den={}):
+    """den: {ten anh: kieu den trang}, xem hinh.DEN."""
     to = Image.new("RGB", (khung["W"], khung["H"]), nen)
-    viec = [(a, o, cat.get(a["ten"])) for a, o in zip(nhom, khung["o"])]
+    viec = [(a, o, cat.get(a["ten"]), den.get(a["ten"]), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
     with ThreadPoolExecutor(4) as p:
-        for (_, o, _), im in zip(viec, p.map(_nap_o, viec)):
+        for i, (o, im) in enumerate(zip(khung["o"], p.map(_nap_o, viec))):
             x0, y0, x1, y1 = o["hop"]
-            if not (o["vien"] or o["xoay"]):
+            if not (o["vien"] or o["xoay"] or o.get("dang")):
                 to.paste(im, (x0, y0))
                 continue
-            the = Image.new("RGBA", (x1 - x0, y1 - y0), "white")
-            the.paste(im, (o["anh"][0] - x0, o["anh"][1] - y0))
+            cho = (o["anh"][0] - x0, o["anh"][1] - y0)
+            if o.get("dang"):
+                the = hinh.the_anh(im, o["dang"], x1 - x0, y1 - y0, cho, i)
+            else:
+                the = Image.new("RGBA", (x1 - x0, y1 - y0), "white")
+                the.paste(im, cho)
             the = the.rotate(o["xoay"], Image.Resampling.BICUBIC, expand=True)
             px, py = (x0 + x1 - the.width) // 2, (y0 + y1 - the.height) // 2
             if o["bong"]:
@@ -410,11 +425,11 @@ def _luu(im, path, dpi, icc=""):
     im.save(path, "JPEG", quality=95, subsampling=0, icc_profile=nhung, dpi=(dpi, dpi))
 
 
-def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}):
+def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}, den={}):
     """Ghi file vao thu muc ra. Tra ve (cac dong bao cao, so cho can kiem tra)."""
     dong, can_xem, bai, slide = [], 0, 1, 0
     for i, (k, nhom, tab) in enumerate(trang, 1):
-        im, ma = ve(k, nhom, cd["nen"], cat), TAB[tab].lower()
+        im, ma = ve(k, nhom, cd["nen"], cat, den), TAB[tab].lower()
         if loai == "carousel":
             if slide and (slide + k["trang"] > cd["max_slide"] or tab != trang[i - 2][2]):  # moi tab mot carousel rieng
                 bai, slide = bai + 1, 0
