@@ -22,7 +22,7 @@ def main():
     p.add_argument("--carousel", action="store_true", help=L("social: seamless carousel", "social: carousel liền mạch"))
     p.add_argument("--so-anh", type=int, default=0, metavar="N", help=L("keep only the N best photos (default: all)", "chỉ lấy N ảnh tốt nhất (mặc định: dùng hết)"))
     p.add_argument("--sat-mep", action="store_true", help=L("full bleed, no margins", "tràn viền, không lề"))
-    p.add_argument("--gemini", action="store_true", help=L("rate with Gemini (needs a key in Preferences)", "chấm điểm bằng Gemini (cần key trong Tùy chọn)"))
+    p.add_argument("--ai", action="store_true", help=L("also rate with the AI set in Preferences", "chấm thêm bằng AI đã chọn trong Tùy chọn"))
     p.add_argument("--luu-vao", metavar="THU_MUC", help=L("output folder for this run (default: the one set in the window)", "nơi lưu cho lần chạy này (mặc định: nơi đã chọn trong cửa sổ)"))
     if len(sys.argv) == 2 and sys.argv[1].endswith((".ghp", ".ghepanh")):  # mo thang mot file save
         import cua_so
@@ -38,8 +38,8 @@ def main():
         p.error(L("--carousel and --nen-tang are for social only", "--carousel và --nen-tang chỉ dùng cho social"))
     if a.so_anh < 0:
         p.error(L("--so-anh must be 0 or more", "--so-anh phải từ 0 trở lên"))
-    if a.gemini and not cd["gemini_key"]:
-        p.error(L("no Gemini key, add one in Preferences", "chưa có Gemini key, thêm trong Tùy chọn"))
+    if a.ai and not viec.ai_san_sang(cd):
+        p.error(L("AI rating is not set up, open Preferences", "chưa thiết lập AI, mở Tùy chọn"))
     if a.luu_vao:
         cd["thu_muc_ra"] = a.luu_vao
     try:
@@ -47,7 +47,7 @@ def main():
         if a.carousel and not kho["slide"]:
             p.error(L(f"{kho['ten']} does not support carousels", f"{kho['ten']} không hỗ trợ carousel"))
         loai = "album" if album else "carousel" if a.carousel else "bai-dang"
-        kq = viec.loc(Path(a.thu_muc).expanduser(), a.so_anh, a.gemini, cd, thanh_chu)
+        kq = viec.loc(Path(a.thu_muc).expanduser(), a.so_anh, a.ai, cd, thanh_chu)
         trang, _ = viec.xep(kq["dung"], loai, kho, a.sat_mep, cd)
         ra = viec.cho_xuat_le(cd, loai, kho)
         can_xem = viec.xuat(kq, kq["dung"], trang, loai, kho, cd, thanh_chu, ra)

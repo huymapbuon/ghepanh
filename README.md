@@ -102,9 +102,13 @@ Chọn thư mục mẹ là đủ, app đọc cả thư mục con (ví dụ `Máy
 
 App không đổi tên, không di chuyển và không xóa ảnh gốc.
 
-## Gemini (không bắt buộc)
+## Chấm điểm bằng AI (không bắt buộc)
 
-Thêm key trong Preferences. Khi dùng, bản thu nhỏ của ảnh được gửi lên Google, nên ảnh khách chỉ dùng key đã bật thanh toán.
+App tự chấm ảnh trên máy. Muốn chấm thêm bằng AI thì mở **Preferences**, chọn hãng ở mục **AI Rating**: Gemini, ChatGPT, Claude, Grok, OpenRouter, hoặc **On This Mac**. Lưu key xong app tự kiểm tra kết nối và chọn sẵn một model gọn nhẹ.
+
+- **On This Mac** dùng LM Studio hoặc Ollama với một model đọc được ảnh. Miễn phí, ảnh không rời khỏi máy.
+- Các hãng còn lại nhận bản thu nhỏ của ảnh và tính tiền theo lượt dùng API, tách khỏi gói chat hằng tháng. Với ảnh khách hàng, xem điều khoản dữ liệu của hãng trước.
+- Mỗi AI chấm một kiểu, nên dùng một hãng cho cả buổi tiệc.
 
 ## Trước khi in
 

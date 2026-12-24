@@ -83,10 +83,26 @@ class Phien:
     def dau(self, _):
         cn.mo_duoc()
         self.da_len = True
-        cd = {k: v for k, v in self.cd.items() if k != "gemini_key"}
+        cd = {k: v for k, v in self.cd.items() if not k.startswith("ai_")}
         f = tv.tim(cd["thu_muc_anh"])
-        return {"cd": cd, "co_key": bool(self.cd["gemini_key"]), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "moi_bai": viec.SO_ANH_TB, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
+        return {"cd": cd, "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "moi_bai": viec.SO_ANH_TB, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
                 "tiec": tv.goi_y_tiec(cd["thu_muc_anh"]) if cd["thu_muc_anh"] and Path(cd["thu_muc_anh"]).is_dir() else {"ten": "", "ngay": ""}}
+
+    def ai(self):
+        """Thong tin AI cho giao dien. Key khong bao gio gui ra."""
+        import ai
+        h = self.cd["ai_hang"]
+        return {"hang": h, "cac": [(m, L("On This Mac", "Trên máy này") if m == "may" else v["ten"]) for m, v in ai.HANG.items()], "noi": ai.HANG[h]["noi"],
+                "co_key": bool(self.cd["ai_key"].get(h)), "model": self.cd["ai_model"].get(h, ""), "dia_chi": self.cd["ai_dia_chi"], "san_sang": viec.ai_san_sang(self.cd)}
+
+    def ai_noi(self, d):
+        """Thu ket noi hang dang chon, lay danh sach model va chon san mot model hop."""
+        import ai
+        ds = ai.cac_model(self.cd)
+        if not ds:
+            raise viec.Loi(L("Connected, but no model that reads photos was found.", "Đã kết nối nhưng không thấy model nào đọc được ảnh."))
+        viec.sua_cd(self.cd, "ai_model", ai.nen_chon(self.cd, ds))
+        return dict(self.dau(d), cac_model=ds)
 
     def cai_dat(self, d):
         viec.sua_cd(self.cd, d["khoa"], d["gia_tri"])
@@ -128,8 +144,8 @@ class Phien:
         thu_muc = self.cd["thu_muc_anh"]
         if not thu_muc or not Path(thu_muc).is_dir():
             raise viec.Loi(L("Choose a source folder first.", "Chọn thư mục nguồn trước."))
-        if d["gemini"] and not self.cd["gemini_key"]:
-            raise viec.Loi(L("Add a Gemini API key first.", "Thêm Gemini API key trước."))
+        if d["gemini"] and not viec.ai_san_sang(self.cd):
+            raise viec.Loi(L("Set up AI rating in Preferences first.", "Thiết lập chấm điểm AI trong Tùy chọn trước."))
 
         def lam():
             cu = self.so if self.kq and self.kq["thu_muc"] == thu_muc else None  # loc lai tiec dang mo thi giu du an va cac anh da chuyen tab
@@ -677,7 +693,7 @@ class Phien:
 
 
 P = Phien()
-API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
+API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "ai-noi": P.ai_noi, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
        "doi-khung": P.doi_khung, "mau": P.mau, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
        "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "tien-do": P.tien_do}
 

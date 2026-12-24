@@ -12,7 +12,7 @@ F_CD = NHA / "caidat.json"
 MAC_DINH = {
     "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "GhepAnh"), "nen": "#FFFFFF", "max_slide": 10,
     "bleed_mm": 5, "le_mm": 15, "khe_mm": 4, "gay_mm": 20, "tung_trang": False, "icc": "",
-    "gemini_key": "", "gemini_model": "gemini-3.5-flash-lite", "ngon_ngu": "en",
+    "ai_hang": "gemini", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en",  # key va model luu rieng tung hang
 }
 TS = json.loads((Path(__file__).resolve().parent / "thong_so.json").read_text(encoding="utf-8"))
 SO_ANH_TB = {"bai-dang": 4, "carousel": 1.5, "album": 3.5}  # so anh muon co moi bai / moi slide / moi trang doi
@@ -48,9 +48,14 @@ def ten_file(s):
 def doc_cd():
     global NGU
     try:
-        cd = {**MAC_DINH, **json.loads(F_CD.read_text(encoding="utf-8"))}
+        cu = json.loads(F_CD.read_text(encoding="utf-8"))
+        cd = {**MAC_DINH, **cu}
+        if cu.get("gemini_key"):  # ban truoc chi co Gemini
+            cd["ai_key"] = {"gemini": cu["gemini_key"], **cd["ai_key"]}
+            cd["ai_model"] = {"gemini": cu["gemini_model"], **cd["ai_model"]}
     except (OSError, ValueError):
         cd = dict(MAC_DINH)
+    cd["ai_key"], cd["ai_model"] = dict(cd["ai_key"]), dict(cd["ai_model"])
     NGU = cd["ngon_ngu"]
     shutil.rmtree(NHA / "mo_dau", ignore_errors=True)  # ban truoc luu anh nho o day; tool khong giu anh nao trong thu muc rieng
     return cd
@@ -83,8 +88,16 @@ def sua_cd(cd, khoa, gia_tri):
             raise Loi(L(f"Folder not found: {gia_tri}", f"Không tìm thấy thư mục: {gia_tri}"))
     elif khoa == "ngon_ngu":
         gia_tri = NGU = "vi" if gia_tri == "vi" else "en"
-    elif khoa in ("gemini_key", "gemini_model"):
-        gia_tri = gia_tri.strip()
+    elif khoa in ("ai_key", "ai_model"):  # cua hang dang chon
+        gia_tri = {**cd[khoa], cd["ai_hang"]: gia_tri.strip()}
+    elif khoa == "ai_hang":
+        import ai
+        if gia_tri not in ai.HANG:
+            raise Loi(f"Unknown AI: {gia_tri}")
+    elif khoa == "ai_dia_chi":
+        gia_tri = gia_tri.strip().rstrip("/")
+        if not re.fullmatch(r"https?://[^\s/]+(/\S*)?", gia_tri):
+            raise Loi(L("Enter an address like http://localhost:1234/v1.", "Nhập địa chỉ dạng http://localhost:1234/v1."))
     else:
         raise Loi(f"Unknown setting: {khoa}")
     cd[khoa] = gia_tri
@@ -130,6 +143,11 @@ def kho_social(s):
     if w / h < 0.6:  # toan man hinh: chua cho giao dien app
         kho.update(tren=round(h * 0.13), duoi=round(h * 0.13))
     return kho
+
+
+def ai_san_sang(cd):
+    """Du key va model de cham bang AI chua."""
+    return bool((cd["ai_hang"] == "may" or cd["ai_key"].get(cd["ai_hang"])) and cd["ai_model"].get(cd["ai_hang"]))
 
 
 def tim_kho(mang, nen_tang="", kho=""):
@@ -198,15 +216,15 @@ def phan(thu_muc, bao, tay):
     return {"thu_muc": str(thu_muc), "anh": anh, "bo_qua": bo_qua, "ghi_chu": ghi_chu, "dung": anh, "ly_do": ca.pheu(anh)}
 
 
-def loc(thu_muc, so_anh, dung_gemini, cd, bao, tay={}):
+def loc(thu_muc, so_anh, dung_ai, cd, bao, tay={}):
     """Phan tich va chon anh. bao(viec, i, n) de hien tien do. so_anh = 0 la dung het."""
     import chon_anh as ca
     kq = phan(thu_muc, bao, tay)
     anh = kq["anh"]
-    if dung_gemini:
-        import gemini
+    if dung_ai:
+        import ai
         gui = [ca.dai_dien(c) for c in ca.gom_chum(anh)] if so_anh else anh
-        loi = gemini.cham(gui, cd["gemini_key"], cd["gemini_model"], NHA / "cache_gemini.json", lambda i, n: bao(L("Rating with Gemini", "Đang chấm điểm bằng Gemini"), i, n))
+        loi = ai.cham(gui, cd, NHA / "cache_ai.json", lambda i, n: bao(L("Rating with AI", "Đang chấm điểm bằng AI"), i, n))
         if loi:
             kq["ghi_chu"].append(loi)
         ca.cham_diem(anh)

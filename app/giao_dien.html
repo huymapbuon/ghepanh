@@ -203,6 +203,7 @@ body.keo,body.keo *{cursor:grabbing!important;-webkit-user-select:none;user-sele
 
 dialog{color:var(--chu)}
 #cai{border:0;border-radius:24px;padding:22px;width:360px;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
+#ai .so{margin-bottom:10px}
 #ban>.hang{justify-content:space-between;align-items:center}
 #ban>.hang .ten{margin:0}
 #ban details{margin-top:10px}
@@ -289,8 +290,6 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #mo-dau.het{opacity:0}
 #mo-dau svg{height:112px}
 #mo-dau h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em}
-#mo-dau svg,#mo-dau h1{animation:mo-ra .35s ease-out both}
-@keyframes mo-ra{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -318,8 +317,8 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
       <div class="muc" id="hang-kieu"><span class="ten" data-l="Loại">Type</span><div class="nho-gat"><div class="gat" id="kieu"><button data-v="bai-dang" data-l="Bài đơn">Single Post</button><button data-v="carousel">Carousel</button></div></div></div>
       <div class="muc"><span class="ten" data-l="Chọn ảnh">Selection</span><div class="nho-gat"><div class="gat" id="so"><button data-v="loc" data-l="Tự động chọn">Auto Select</button><button data-v="het" data-l="Dùng tất cả">Use All</button></div></div>
         <div class="so" id="hang-so" style="margin:10px 0 0"><label for="so-bai" id="ten-so-bai"></label><input type="number" id="so-bai" min="1" max="1000"></div><p class="nhac" id="can-anh"></p></div>
-      <div id="hang-gemini"><label class="tick"><input type="checkbox" id="gemini"> <span data-l="Chấm điểm bằng Gemini">Rate with Gemini</span></label>
-        <p class="nhac" id="nho-gemini" hidden data-l="Ảnh thu nhỏ được gửi tới Google. Với ảnh khách hàng, chỉ dùng key đã bật thanh toán.">Reduced copies are sent to Google. For client photos, use a key with billing enabled.</p></div>
+      <div id="hang-gemini"><label class="tick"><input type="checkbox" id="gemini"> <span id="ten-ai"></span></label>
+        <p class="nhac" id="nho-gemini" hidden></p></div>
     </section>
     <section data-b="2">
       <h1 id="dem-chon"></h1><p class="dan" id="dan-chon"></p>
@@ -388,8 +387,10 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 <dialog id="cai"><h2 data-l="Tùy chọn">Preferences</h2>
   <div class="so"><label for="ngon_ngu">Language / Ngôn ngữ</label><select id="ngon_ngu"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
   <div class="so"><label for="max_slide" data-l="Số slide tối đa mỗi carousel">Maximum slides per carousel</label><input type="number" id="max_slide" data-cd></div>
-  <div class="muc" style="margin-top:14px"><label class="ten" for="gemini_key" data-l="Gemini API Key (tùy chọn)">Gemini API Key (optional)</label><div class="hang"><input type="password" id="gemini_key" autocomplete="off"><button class="nut" id="luu-key" data-l="Lưu">Save</button></div><p class="nhac" id="tin-key"></p></div>
-  <div class="muc"><label class="ten" for="gemini_model">Gemini Model</label><input type="text" id="gemini_model" data-cd spellcheck="false"></div>
+  <div class="muc" id="ai" style="margin-top:14px"><div class="so"><label for="ai_hang" data-l="Chấm điểm bằng AI">AI Rating</label><select id="ai_hang"></select></div>
+    <div id="hang-key"><label class="ten" for="ai_key">API Key</label><div class="hang"><input type="password" id="ai_key" autocomplete="off"><button class="nut" id="luu-key" data-l="Lưu">Save</button></div></div>
+    <div id="hang-dia-chi"><label class="ten" for="ai_dia_chi" data-l="Địa chỉ máy chủ">Server Address</label><div class="hang"><input type="text" id="ai_dia_chi" spellcheck="false"><button class="nut" id="noi-ai" data-l="Kết nối">Connect</button></div><p class="nhac">LM Studio: http://localhost:1234/v1<br>Ollama: http://localhost:11434/v1</p></div>
+    <div id="hang-model" style="margin-top:10px"><label class="ten" for="ai_model">Model</label><input type="text" id="ai_model" list="cac-model" spellcheck="false"><datalist id="cac-model"></datalist></div><p class="nhac" id="tin-key"></p></div>
   <div class="muc" id="ban"><div class="hang"><span class="ten"><span data-l="Phiên bản">Version</span> <b id="so-ban"></b></span><button class="nut" id="ban-moi"></button></div><p class="nhac" id="tin-ban"></p>
     <details id="ban-khac"><summary data-l="Tùy chọn khác">More Options</summary><div class="hang"><button class="nut" id="ban-file" data-l="Cài từ file…">Install from File…</button><button class="nut" id="ban-lui"></button></div></details></div>
   <button class="chinh" id="dong-cai" data-l="Xong">Done</button></dialog>
@@ -434,7 +435,18 @@ function nhan(){const o=$("#kho").value,tu=o==="tu",xx=/^\d+x\d+$/.test(o);
   return{mang:G.mang,nen_tang:G.mang==="social"&&!tu&&!xx?o:"",kho:tu?$("#tu-nhap").value:xx?o:"",loai:slide?G.kieu:"bai-dang",sat_mep:$("#sat-mep").checked}}
 function dienCd(d){D=d;const c=d.cd;$("#nguon").value=c.thu_muc_anh;$("#dich").value=c.thu_muc_ra;if(!A&&tiecCua!==c.thu_muc_anh){tiecCua=c.thu_muc_anh;$("#ten-tiec").value=d.tiec.ten;$("#ngay-tiec").value=d.tiec.ngay}
   $$("[data-cd]").forEach(e=>e.value=c[e.id]);$("#ngon_ngu").value=c.ngon_ngu;$("#tung_trang").value=c.tung_trang?"1":"";$("#he-mau").value=c.icc?"1":"";
-  $("#gemini_key").placeholder=d.co_key?L("Key saved","Đã lưu key"):L("Not set","Chưa có");$("#hang-gemini").hidden=!d.co_key;if(!d.co_key)$("#gemini").checked=false;$("#nho-gemini").hidden=!$("#gemini").checked}
+  dienAi(d.ai);$("#nho-gemini").hidden=!$("#gemini").checked}
+/* AI cham diem: chon hang, key hoac dia chi, model. Key chi nam o may chu, giao dien chi biet co hay chua */
+function dienAi(a){
+  $("#ai_hang").replaceChildren(...a.cac.map(([v,t])=>el("option",{value:v,textContent:t})));$("#ai_hang").value=a.hang;const may=a.hang==="may";
+  $("#hang-key").hidden=may;$("#hang-dia-chi").hidden=!may;$("#ai_key").value="";$("#ai_key").placeholder=a.co_key?L("Key saved","Đã lưu key"):L("Not set","Chưa có");$("#ai_dia_chi").value=a.dia_chi;$("#ai_model").value=a.model;$("#hang-model").hidden=!a.model;
+  $("#hang-gemini").hidden=!a.san_sang;if(!a.san_sang)$("#gemini").checked=false;$("#ten-ai").textContent=may?L("Rate with the AI on this Mac","Chấm điểm bằng AI trên máy này"):L("Rate with ","Chấm điểm bằng ")+a.cac.find(x=>x[0]===a.hang)[1];
+  $("#nho-gemini").textContent=may?L("Photos stay on this Mac.","Ảnh không rời khỏi máy này."):L(`Reduced copies are sent to ${a.noi}. For client photos, check how it uses your data first.`,`Ảnh thu nhỏ được gửi tới ${a.noi}. Với ảnh khách hàng, xem trước điều khoản dữ liệu của hãng.`)}
+const tinAi=t=>$("#tin-key").textContent=t,lamAi=async f=>{$$("#ai button,#ai select").forEach(x=>x.disabled=true);try{await f()}catch(e){tinAi(e.message)}finally{$$("#ai button,#ai select").forEach(x=>x.disabled=false)}};
+const noiAi=async()=>{tinAi(L("Connecting…","Đang kết nối…"));const d=await goi("ai-noi");dienCd(d);$("#cac-model").replaceChildren(...d.cac_model.map(m=>el("option",{value:m})));tinAi(L("Connected.","Đã kết nối."))};
+$("#ai_hang").onchange=e=>lamAi(async()=>{tinAi("");$("#cac-model").replaceChildren();await luuCd("ai_hang",e.target.value);if(D.ai.co_key)await noiAi()});
+$("#ai_model").onchange=e=>lamAi(async()=>{if(e.target.value.trim())await luuCd("ai_model",e.target.value);else dienAi(D.ai)});
+$("#noi-ai").onclick=()=>lamAi(async()=>{await luuCd("ai_dia_chi",$("#ai_dia_chi").value);await noiAi()});
 const loaiSp=()=>G.mang==="album"?"album":nhan().loai,canAnh=()=>Math.round($("#so-bai").value*D.moi_bai[loaiSp()]);
 function goiY(){$("#so-bai").value=D.goi_y[loaiSp()];if(!B)locCu=true}  /* da dan trang thi doi san pham la them san pham, khong loc lai */
 const tenKho=k=>L(k.ten,k.vi);
@@ -482,7 +494,7 @@ addEventListener("keydown",e=>{if(e.key.toLowerCase()!=="z"||!(e.metaKey||e.ctrl
 const luu=thu(goiLuu),datLuu=()=>{if(A&&!dang){clearTimeout(henLuu);henLuu=setTimeout(luu,2000)}};
 async function datNhan(n){  /* dua cac lua chon o cot trai ve nhu luc luu */
   G.mang=n.mang;dienKho();const co=n.kho_chon||n.nen_tang||n.kho;$("#kho").value=[...$("#kho").options].some(o=>o.value===co)?co:"tu";if($("#kho").value==="tu")$("#tu-nhap").value=n.kho;G.kieu=n.loai==="album"?"bai-dang":n.loai;$("#sat-mep").checked=n.sat_mep;await xemKho();
-  G.so=n.so;$("#so-bai").value=n.so_bai||D.goi_y[loaiSp()];$("#gemini").checked=n.gemini&&D.co_key}
+  G.so=n.so;$("#so-bai").value=n.so_bai||D.goi_y[loaiSp()];$("#gemini").checked=n.gemini&&D.ai.san_sang}
 async function napLai(k,giuTab=""){  /* k: trang thai file du an tra ve */
   const t=k.trang_thai;nhanThe(k.the);dienTen(k.the);dienCd(await goi("dau"));A=await goi("anh");chon=new Set(A.anh.flatMap((a,i)=>a.chon?[i]:[]));B=k.bo_cuc?await goi("bo-cuc"):null;
   await datNhan(t.nhan);cu=!!B&&t.cu;locCu=false;tab=giuTab;tang="";G.xem="";sang(toi(t.buoc)?t.buoc:2);if(k.bao.length)tin(k.bao.join("\n"),false)}
@@ -800,7 +812,7 @@ $("#kho").onchange=$("#tu-nhap").onchange=async()=>{await xemKho();await doiKhuo
 $("#co-anh").oninput=e=>document.body.style.setProperty("--cao",e.target.value+"px");document.body.style.setProperty("--cao","150px");
 $$("[data-chon]").forEach(b=>b.onclick=()=>chonNoi(b.dataset.chon));
 $("#nguon").onchange=thu(async e=>{await goiLuu();await luuCd("thu_muc_anh",e.target.value);boCu()});$("#dich").onchange=thu(async e=>{await luuCd("thu_muc_ra",e.target.value);tin("")});
-$$("[data-cd]").forEach(e=>e.onchange=thu(async()=>{await luuCd(e.id,e.value);if(e.id!=="gemini_model"){await xemKho();if(e.id!=="max_slide")await doiKhuon()}}));
+$$("[data-cd]").forEach(e=>e.onchange=thu(async()=>{await luuCd(e.id,e.value);await xemKho();if(e.id!=="max_slide")await doiKhuon()}));
 $("#tung_trang").onchange=thu(async e=>{await luuCd("tung_trang",!!e.target.value);await xemKho();await doiKhuon()});
 $("#he-mau").onchange=thu(async e=>{const c=D.cd.icc;try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho();if(c!==D.cd.icc)await doiKhuon()}});
 $("#banh").onclick=()=>{veBan();$("#tin-key").textContent="";$("#cai").showModal()};$("#dong-cai").onclick=()=>$("#cai").close();
@@ -819,6 +831,7 @@ const HD=[
     [L("Source Folder","Thư mục nguồn"),L("Click Choose, or paste a path. Subfolders are included, and photos with the same name stay separate.","Bấm Chọn hoặc dán đường dẫn. Thư mục con được tính luôn, ảnh trùng tên vẫn được tách riêng.")],
     [L("Project Name","Tên dự án"),L("Accents are removed and the date goes first, for example 2026-12-12_Nhan-Thu. In Recent Projects, click ⋯ to rename, remove or delete a project.","Tên tự bỏ dấu và có ngày đứng trước, ví dụ 2026-12-12_Nhan-Thu. Ở Dự án gần đây, bấm ⋯ để đổi tên, bỏ khỏi danh sách hoặc xóa dự án.")],
     [L("Output","Sản phẩm"),L("Social makes single posts or a carousel. Album makes print spreads. More outputs can be added later in Layout.","Social tạo bài đơn hoặc carousel. Album tạo trang đôi để in. Có thể thêm sản phẩm khác ở bước Dàn trang.")],
+    [L("AI rating","Chấm điểm bằng AI"),L("Optional. Choose a service in Preferences, save its key, then tick Rate with AI here. On This Mac uses LM Studio or Ollama, so photos never leave your Mac.","Không bắt buộc. Chọn hãng trong Tùy chọn, lưu key, rồi tick chấm điểm bằng AI ở bước này. Trên máy này dùng LM Studio hoặc Ollama, ảnh không rời khỏi máy.")],
     [L("Selection","Chọn ảnh"),L("Auto Select picks enough photos for the number of posts, slides or spreads. Use All keeps every photo.","Tự động chọn lấy đủ ảnh cho số bài, slide hoặc trang đôi. Dùng tất cả giữ mọi ảnh.")]]],
   [L("Library","Thư viện"),L("Decide which photos go into the layout.","Quyết định ảnh nào vào bố cục."),[
     [L("Select","Chọn ảnh"),L("Click a photo to select or deselect it.","Bấm ảnh để chọn hoặc bỏ chọn.")],
@@ -858,8 +871,9 @@ function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x]
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
 
-/* ---- man hinh khoi dong: logo hien len roi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
-{const m=$("#mo-dau"),het=()=>{m.classList.add("het");setTimeout(()=>m.remove(),250)};if(location.hash)m.remove();else{setTimeout(het,900);addEventListener("pointerdown",het,{once:true});addEventListener("keydown",het,{once:true})}}
+/* ---- man hinh khoi dong: logo dung yen mot lat roi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
+{const m=$("#mo-dau"),het=()=>{m.classList.add("het");setTimeout(()=>m.remove(),250)};if(location.hash)m.remove();else{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(het,900)));setTimeout(het,4000);  /* tinh gio tu luc cua so ve hinh dau tien, vi tren Mac cua so hien tre hon trang; cua so bi che thi khong ve, nen co them moc 4 giay */
+  addEventListener("pointerdown",het,{once:true});addEventListener("keydown",het,{once:true})}}
 /* ---- cap nhat: chi chay khi bam. Mot nut chinh doi theo tung buoc: kiem tra, cap nhat ---- */
 let banMoi="";  /* so ban moi vua tim thay */
 const noiBan=t=>$("#tin-ban").textContent=t,xongBan=(en,vi)=>{$("#ban-moi").hidden=true;noiBan(L(en+" Quit (⌘Q) and reopen the app.",vi+" Thoát (⌘Q) rồi mở lại app."))};
@@ -871,7 +885,7 @@ $("#ban-moi").onclick=()=>lamBan(async()=>{
   if(banMoi)$("#ban-moi").textContent=L("Update","Cập nhật");noiBan(banMoi?L(`Version ${banMoi} is available.`,`Có phiên bản ${banMoi}.`):L("You are up to date.","Đang dùng phiên bản mới nhất."))});
 $("#ban-file").onclick=()=>lamBan(async()=>{const{file}=await goi("chon-file",{goi:true});if(file){await goi("cap-nhat",{viec:"file",file});xongBan("Update installed.","Đã cài bản cập nhật.")}});
 hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước"),L("Click again to confirm","Bấm lần nữa để xác nhận"),()=>lamBan(async()=>{await goi("cap-nhat",{viec:"lui"});xongBan("Previous version restored.","Đã khôi phục bản trước.")}));
-$("#luu-key").onclick=thu(async()=>{await luuCd("gemini_key",$("#gemini_key").value);$("#gemini_key").value="";$("#tin-key").textContent=D.co_key?L("Key saved.","Đã lưu key."):L("Key removed.","Đã xóa key.")});
+$("#luu-key").onclick=()=>lamAi(async()=>{const k=$("#ai_key").value;await luuCd("ai_key",k);if(k.trim())await noiAi();else tinAi(L("Key removed.","Đã xóa key."))});
 thu(async()=>{dienCd(await goi("dau"));dienKho();await xemKho();goiY();sang(1);const mo=decodeURIComponent(location.hash.slice(1));if(mo)history.replaceState(null,"",location.pathname+location.search);if(mo.length>1)moDuAn(mo);else if(D.mo_ngay)moDuAn(D.mo_ngay)})();
 </script>
 </body>
