@@ -288,7 +288,7 @@ def cho_xuat_le(cd, loai, kho):
     return Path(cd["thu_muc_ra"]).expanduser() / f"{datetime.now():%Y-%m-%d_%H%M%S}_{ten_file(ten_san_pham(loai, kho))}"
 
 
-def xuat(kq, dung, trang, loai, kho, cd, bao, ra, cat={}):
+def xuat(kq, dung, trang, loai, kho, cd, bao, ra, cat={}, den={}):
     """Ghi file vao thu muc ra (chua co). Tra ve so cho can xem lai."""
     import chon_anh as ca
     import dan_trang as dt
@@ -297,7 +297,7 @@ def xuat(kq, dung, trang, loai, kho, cd, bao, ra, cat={}):
     except OSError:
         raise Loi(L(f"Could not write to {ra.parent}. Check that the drive is connected, or choose another location.", f"Không ghi được vào {ra.parent}. Kiểm tra ổ đĩa hoặc chọn vị trí khác."))
     cd = dict(cd, max_slide=max(4, min(cd["max_slide"], kho.get("slide") or 4)))
-    dong, can_xem = dt.xuat(trang, loai, ra, cd, lambda i, n: bao("Export", i, n), cat)
+    dong, can_xem = dt.xuat(trang, loai, ra, cd, lambda i, n: bao("Export", i, n), cat, den)
     co = {a["ten"] for a in dung}
     bo = [a["ten"] for a in kq["anh"] if a["ten"] not in co]
     dau = [f"{ten_san_pham(loai, kho)} | source: {kq['thu_muc']}"]

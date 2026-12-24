@@ -43,6 +43,9 @@
 .tap-o.dich::after{background:#ffc40055}
 .tap-canh{position:absolute;z-index:2;left:0;right:0;bottom:-9px;height:18px;cursor:ns-resize}
 .tap-canh::after{content:"";position:absolute;inset:0;margin:auto;width:46px;height:8px;border-radius:4px;background:var(--chon);box-shadow:0 0 0 1px #0008}
+.tap-goc{position:absolute;z-index:3;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;cursor:nwse-resize;background:var(--chon);background-clip:content-box;padding:5px;filter:drop-shadow(0 0 1px #000)}
+.tap-doi{position:absolute;z-index:3;left:50%;bottom:12px;width:30px;height:30px;margin-left:-15px;display:grid;place-items:center;border-radius:50%;cursor:move;color:var(--chu);background:var(--kinh-dac);box-shadow:0 1px 4px #0006}
+.tap-doi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #tap-bong{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%);height:110px;border-radius:8px;box-shadow:0 10px 30px #0009;opacity:.92}
 .tap-xuat{width:360px;border-radius:22px;padding:22px;background:var(--kinh-dac);box-shadow:var(--bong);display:grid;gap:14px}
 .tap-xuat pre{margin:0;font:inherit;line-height:1.8;color:var(--phu)}
@@ -68,7 +71,7 @@ function trangMau(ds){const t=el("div",{className:"tap-trang"},...ds.map(([i,v])
 function nghe(trang,bat){trang.onpointerdown=e=>{if(e.button)return;e.preventDefault();const g=bat(e);if(g)keoTap={...g,x:e.clientX,y:e.clientY,r:trang.getBoundingClientRect()}}}
 hop.addEventListener("pointermove",e=>{if(keoTap)keoTap.di?.((e.clientX-keoTap.x)/keoTap.r.width*100,(e.clientY-keoTap.y)/keoTap.r.height*100,e)});
 for(const s of["pointerup","pointercancel"])hop.addEventListener(s,e=>{const g=keoTap;keoTap=null;g?.tha?.(e)});
-const chonKhung=(trang,o,canh)=>{trang.querySelectorAll(".co").forEach(x=>{x.classList.remove("co");x.querySelector(".tap-canh")?.remove()});o.classList.add("co");if(canh)o.append(el("span",{className:"tap-canh"}))};
+const chonKhung=(trang,o,...nut)=>{trang.querySelectorAll(".co").forEach(x=>{x.classList.remove("co");x.querySelectorAll("span").forEach(s=>s.remove())});o.classList.add("co");o.append(...nut.map(c=>el("span",{className:c})))};
 
 /* buoc: buoc tuong ung tren thanh 1-4 cua app. ve(xong): dung san tap, goi xong() khi nguoi dung lam dung */
 const BUOC_TAP=[
@@ -90,17 +93,18 @@ const BUOC_TAP=[
         return{di(_,__,e){if(!bong){bong=anhMau(1);bong.src=tu.firstChild.src;bong.id="tap-bong";hop.append(bong)}bong.style.left=e.clientX+"px";bong.style.top=e.clientY+"px";const d=duoi(e);o.forEach(x=>x.classList.toggle("dich",x===d))},
           tha(e){bong?.remove();o.forEach(x=>x.classList.remove("dich"));const d=bong&&duoi(e);if(d){const s=d.firstChild.src;d.firstChild.src=tu.firstChild.src;tu.firstChild.src=s;xong()}}}})}},
   {buoc:3,ten:L("Resize a photo","Đổi kích thước ảnh"),
-    loi:L("Click a photo to select it. Yellow handles appear on its edges. The photos next to it adjust on their own.","Bấm vào ảnh để chọn. Các thanh vàng hiện ra ở cạnh. Ảnh kế bên tự co giãn theo."),
-    lam:L("Click the top photo, then drag its yellow handle.","Bấm ảnh phía trên, rồi kéo thanh màu vàng."),
-    ve(xong){const[t,tren,trai,phai]=trangMau([[4,[3,3,94,45]],[3,[3,50,46,47]],[1,[51,50,46,47]]]);let h=45;
-      nghe(t,e=>{if(!e.target.closest(".tap-canh")){if(tren.contains(e.target))chonKhung(t,tren,true);return null}
-        const h0=h;return{di(_,dy){h=Math.min(70,Math.max(20,h0+dy));dat(tren,[3,3,94,h]);dat(trai,[3,h+5,46,92-h]);dat(phai,[51,h+5,46,92-h])},tha(){if(Math.abs(h-h0)>2)xong()}}})}},
+    loi:L("Click a photo to select it. Drag a round corner and the whole photo grows or shrinks in proportion. Drag a flat handle on an edge to change only that side.","Bấm vào ảnh để chọn. Kéo chấm tròn ở góc thì cả ảnh to nhỏ theo đúng tỉ lệ. Kéo thanh dẹt ở cạnh thì chỉ đổi cạnh đó."),
+    lam:L("Click the photo, then drag its round corner.","Bấm vào ảnh, rồi kéo chấm tròn ở góc."),
+    ve(xong){const[t,o]=trangMau([[4,[10,10,60,45]]]);let v=[60,45];const ve=()=>dat(o,[10,10,...v]);
+      nghe(t,e=>{const goc=e.target.closest(".tap-goc");if(!goc&&!e.target.closest(".tap-canh")){if(o.contains(e.target))chonKhung(t,o,"tap-canh","tap-goc");return null}
+        const[w,h]=v;nhacTap("");return{di(dx,dy){const k=Math.min(1.4,Math.max(.4,1+(dx*w+dy*h)/(w*w+h*h)));v=goc?[w*k,h*k]:[w,Math.min(85,Math.max(20,h+dy))];ve()},
+          tha(){if(goc&&Math.abs(v[0]-w)>2)xong();else if(!goc)nhacTap(L("That changes one side. Now try the round corner.","Vậy là chỉ đổi một cạnh. Giờ thử chấm tròn ở góc."))}}})}},
   {buoc:3,ten:L("Move a photo anywhere","Dời ảnh tới bất kỳ đâu"),
-    loi:L("Click a photo, then hold ⌘ on the keyboard while you drag. Without ⌘, dragging moves the picture inside its frame.","Bấm vào ảnh, rồi giữ phím ⌘ trong lúc kéo. Không giữ ⌘ thì chỉ dời hình bên trong khung."),
-    lam:L("Click the small photo, then hold ⌘ and drag it.","Bấm ảnh nhỏ, rồi giữ ⌘ và kéo ảnh đi."),
+    loi:L("Click a photo and drag the round handle at the bottom. Dragging the picture itself only moves it inside its frame.","Bấm vào ảnh rồi kéo nút tròn ở mép dưới. Kéo ngay trên hình thì chỉ dời hình bên trong khung."),
+    lam:L("Click the small photo, then drag its round handle.","Bấm ảnh nhỏ, rồi kéo nút tròn của ảnh đi."),
     ve(xong){const[t,,nho]=trangMau([[4,[0,0,100,100]],[3,[58,60,32,32]]]);let v=[58,60];nho.classList.add("vien");
-      nghe(t,e=>{if(!nho.contains(e.target))return null;if(!nho.classList.contains("co")){chonKhung(t,nho);nhacTap("");return null}
-        if(!e.metaKey)return{di(dx,dy){if(Math.hypot(dx,dy)>2)nhacTap(L("Hold ⌘ first, then drag.","Giữ phím ⌘ trước rồi mới kéo."))}};
+      nghe(t,e=>{if(!nho.contains(e.target))return null;if(!nho.classList.contains("co")){chonKhung(t,nho,"tap-doi");nho.querySelector(".tap-doi").innerHTML=VE_DOI;nhacTap("");return null}
+        if(!e.metaKey&&!e.target.closest(".tap-doi"))return{di(dx,dy){if(Math.hypot(dx,dy)>2)nhacTap(L("Drag the round handle at the bottom of the photo.","Kéo nút tròn ở mép dưới của ảnh."))}};
         nhacTap("");const v0=v;return{di(dx,dy){v=[[dx,0],[dy,1]].map(([d,i])=>Math.min(68,Math.max(0,v0[i]+d)));dat(nho,[...v,32,32])},tha(){if(Math.hypot(v[0]-v0[0],v[1]-v0[1])>3)xong()}}})}},
   {buoc:4,ten:L("Export when you are happy","Ưng ý thì xuất file"),
     loi:L("Finished pages are saved in your project folder. Your original photos are never changed. Forgot something? The ? button at the top right explains every step.","Trang hoàn chỉnh được lưu trong thư mục dự án. Ảnh gốc không bao giờ bị sửa. Quên chỗ nào thì bấm nút ? ở góc trên bên phải."),

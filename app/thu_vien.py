@@ -10,7 +10,7 @@ File save la JSON, khong chua anh, chi ghi anh nao o dau:
  ly_do: {so: vi sao 0 sao}, pheu: {so: [so sao, thu tu trong tab]}, da_xuat: {san pham: gio},
  hien_tai: trang_thai, lich_su: [{luc, viec, tu_dong, trang_thai}]}
 trang_thai: {nhan, in, tab: {tab: [so]}, tay: [so], nghi: {so: tab}, chon: [so], cu, buoc, dang_mo,
-             san_pham: {ten: {mang, nen_tang, kho, loai, sat_mep, tab, bo_cuc: [[khung, [so], tab]], khung tu sua them hinh dang va so trang, cat: {so: [x, y, phong]}}}}
+             san_pham: {ten: {mang, nen_tang, kho, loai, sat_mep, tab, bo_cuc: [[khung, [so], tab]], khung tu sua them hinh dang va so trang, cat: {so: [x, y, phong]}, den: {so: kieu den trang}}}}
 """
 import json
 import os
@@ -28,7 +28,7 @@ import viec
 from viec import L, bo_dau, ten_file
 
 DUOI, DUOI_CU = ".tfp", (".ghp", ".ghepanh")  # Twofold Project; hai duoi cu cua luc app con ten Ghep anh, mo ra se doi sang .tfp
-PHIEN_BAN = 5  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
+PHIEN_BAN = 6  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
 SO_TU_DONG = 20  # giu bay nhieu ban auto save gan nhat; ban nguoi dung tu luu thi giu mai
 CACH_TU_DONG = 5 * 60
 KHOA_IN = ("nen", "bleed_mm", "le_mm", "khe_mm", "gay_mm", "tung_trang", "icc", "max_slide")
@@ -162,7 +162,7 @@ def _bo_sao(d):
     return dict(d, phien_ban=d["phien_ban"] + 1, pheu={}, ly_do={})
 
 
-NANG = {1: _nang_1, 2: _nang_2, 3: _bo_sao, 4: _bo_sao}
+NANG = {1: _nang_1, 2: _nang_2, 3: _bo_sao, 4: _bo_sao, 5: lambda d: dict(d, phien_ban=6)}  # ban 6 them den trang va hinh dang khung
 
 
 def doi_thu_muc_cu(f, d):

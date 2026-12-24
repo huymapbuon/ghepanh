@@ -13,12 +13,13 @@ SAI = .03  # moi canh lech khong qua 3% trang thi coi la cung mot mau
 
 
 def _doc_file(f):
+    import hinh
     try:
         d = json.loads(f.read_text(encoding="utf-8"))
         if d["phien_ban"] > PHIEN_BAN or not d["o"] or not d["tl"] > 0 or not d["trang"] >= 1:
             return None
         for o in d["o"]:
-            if [len([float(v) for v in o[c]]) for c in "hv"] != [4, 4] or not all(-.5 < v < 1.5 for v in o["h"] + o["v"]):
+            if [len([float(v) for v in o[c]]) for c in "hv"] != [4, 4] or not all(-.5 < v < 1.5 for v in o["h"] + o["v"]) or o.get("d", "") not in ("", *hinh.LE):
                 return None
             float(o["x"]), float(o["b"])
         return {**d, "luc": str(d.get("luc", "")), "file": f}
@@ -32,7 +33,7 @@ def giong(a, b):
         return False
     con = list(b["o"])
     for o in a["o"]:
-        lech = lambda q: max(abs(x - y) for x, y in zip(o["h"], q["h"])) + (1 if abs(o["x"] - q["x"]) > 2 else 0)
+        lech = lambda q: max(abs(x - y) for x, y in zip(o["h"], q["h"])) + (1 if abs(o["x"] - q["x"]) > 2 or o.get("d", "") != q.get("d", "") else 0)
         gan = min(con, key=lech)
         if lech(gan) > SAI:
             return False
