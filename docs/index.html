@@ -40,15 +40,16 @@ header .ten:hover{text-decoration:none}
 
 #mo{display:flow-root;background:var(--nen);position:relative}
 #mo .loi{padding-block:clamp(36px,5vw,60px) clamp(36px,5vw,60px)}
-#mo .loi p:first-of-type{font-size:clamp(18px,1.7vw,21px);max-width:38rem;margin:18px auto 28px}
+#mo h1{margin-bottom:32px}
+.dan{font-size:clamp(18px,1.7vw,21px);max-width:38rem;margin-inline:auto}
 #mo .doi{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
 #mo .cua-so{position:relative;width:min(980px,100% - 40px);margin:0 auto -90px}
 .cua-so img{border-radius:14px;width:100%;box-shadow:0 0 0 1px #1f1c181f,0 30px 70px -20px #6b430099}
 
-#tinh-nang{padding-top:clamp(170px,19vw,230px);display:grid;gap:clamp(64px,8vw,104px)}
+#tinh-nang{padding-top:clamp(160px,14vw,180px);display:grid;gap:clamp(64px,8vw,104px)}
 .muc{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,72px);align-items:center}
-.muc:nth-child(even){grid-template-columns:7fr 5fr}
-.muc:nth-child(even) .chu{order:1}
+.muc:nth-of-type(even){grid-template-columns:7fr 5fr}
+.muc:nth-of-type(even) .chu{order:1}
 .muc p{margin-top:14px}
 .o{background:var(--nen);border-radius:22px;overflow:hidden;aspect-ratio:1.36}
 .o.tren img{width:auto;height:100%;max-width:none;margin:9% 0 0 9%;border-radius:12px;box-shadow:0 0 0 1px #1f1c181f,0 18px 44px -12px #6b430080}
@@ -72,8 +73,8 @@ li p{font-size:16px;margin-top:4px}
 footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
 
 @media(max-width:760px){
- .muc,.muc:nth-child(even),ol,.ba{grid-template-columns:minmax(0,1fr)}
- .muc:nth-child(even) .chu{order:0}
+ .muc,.muc:nth-of-type(even),ol,.ba{grid-template-columns:minmax(0,1fr)}
+ .muc:nth-of-type(even) .chu{order:0}
  .ba{gap:24px}
  footer{justify-content:center}
  header{gap:18px}
@@ -90,7 +91,6 @@ footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap
  <header class="vo" style="position:relative"><a class="ten" href="#mo"><img src="img/logo.webp" width="42" height="42" alt="">Twofold</a><a href="#tinh-nang">Tính năng</a><a href="#cach-cai">Cách cài</a></header>
  <div class="vo loi" style="position:relative">
   <h1>Ghép ảnh tiệc thành bài&nbsp;đăng và album</h1>
-  <p>Bạn chọn thư mục ảnh cưới hay sinh nhật, Twofold lọc ảnh đẹp rồi dàn trang. Chỗ nào chưa ưng, bạn sửa lại.</p>
   <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải Twofold cho Mac</a>
   <p class="may">Cho Mac chip M1 trở lên, macOS 13 trở lên</p>
  </div>
@@ -98,6 +98,7 @@ footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap
 </section>
 
 <main class="vo" id="tinh-nang">
+ <p class="dan">Bạn chọn thư mục ảnh cưới hay sinh nhật, Twofold lọc ảnh đẹp rồi dàn trang. Chỗ nào chưa ưng, bạn sửa lại.</p>
  <section class="muc">
   <div class="chu"><h2>Lọc ảnh giúp bạn</h2><p>Mỗi ảnh được chấm từ 0 đến 5 sao và xếp sẵn theo trang trí, backdrop, lễ cưới, tiệc. Ảnh mờ hay ảnh trùng nằm riêng ở mức 0 sao, bạn vẫn lấy lại được.</p></div>
   <div class="o tren"><img src="img/chon-anh.webp" width="1440" height="1000" alt="Thư viện ảnh đã chấm sao, ảnh được chọn có viền vàng"></div>
