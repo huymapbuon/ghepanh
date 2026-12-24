@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Twofold: dàn ảnh cưới trên Mac</title>
+<meta name="description" content="App Mac chọn ảnh đẹp từ thư mục ảnh tiệc rồi dàn thành bài đăng, carousel và album in. Chạy ngay trên máy, không cần mạng.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8b830">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Phudu:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--vang:#f8b830;--vang-nhat:#ffe7ae;--muc:#2a1c12;--phu:#6b5546;--son:#b71f38;--giay:#fff;--ra:cubic-bezier(.3,1.15,.4,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--giay);color:var(--muc);font:17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2{font-family:Phudu,"Be Vietnam Pro",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,4.7vw,64px)}
+h2{font-size:clamp(30px,3.4vw,44px)}
+h3{font-size:18px;line-height:1.4;margin:0;font-weight:600}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--son);outline-offset:3px}
+.khung{width:min(1240px,100% - 40px);margin-inline:auto}
+.phan{padding-block:clamp(56px,7vw,92px)}
+.dau-phan p{max-width:40rem;margin-top:14px;color:var(--phu)}
+.tai{display:inline-block;background:var(--son);color:#fff;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:12px;transition:background .15s}
+.tai:hover{background:#981429}
+
+/* mo dau */
+#mo{background:var(--vang)}
+#mo header{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
+.ten{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px;text-decoration:none}
+.ten img{width:46px;height:46px}
+#mo header>a:last-child{font-weight:500;text-underline-offset:4px;padding-block:10px}
+#mo .hai{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(20px,3vw,44px) clamp(52px,6vw,88px)}
+#mo .loi>p{margin-top:20px;max-width:30rem;font-size:18px}
+#mo .tai{margin-top:28px}
+#mo .loi .may{margin-top:14px;font-size:15px}
+
+/* ban dan trang */
+#san{position:relative;height:clamp(300px,42vw,540px)}
+#to{position:absolute;left:50%;top:50%;translate:-50% -50%;background:#fff;box-shadow:0 2px 0 #c98a10,0 26px 50px -18px #7a4a0099;transition:width .7s var(--ra),height .7s var(--ra)}
+#to img{position:absolute;object-fit:cover;max-width:none;transition:left .7s var(--ra),top .7s var(--ra),width .7s var(--ra),height .7s var(--ra),rotate .7s var(--ra),opacity .35s,border-width .4s;border:0 solid #fff}
+#nep{position:absolute;inset:0;z-index:20;pointer-events:none}
+#nep i{position:absolute;top:0;bottom:0;border-left:2px dashed #2a1c1299}
+#nep i.gay{border:0;width:9%;translate:-50%;background:linear-gradient(90deg,#0000,#00000030 48%,#00000052 50%,#00000022 52%,#0000)}
+.dieu{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.chon{display:flex;background:#2a1c121f;border-radius:14px;padding:4px}
+.chon button{border:0;background:none;border-radius:10px;padding:9px 16px;font-weight:500;min-height:44px}
+.chon [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #2a1c1240}
+#doi{border:2px solid var(--muc);background:none;border-radius:14px;padding:8px 18px;font-weight:600;min-height:52px}
+#doi:hover{background:var(--muc);color:var(--vang)}
+#chu{text-align:center;font-size:15px;margin-top:12px;min-height:1.6em}
+
+/* bon buoc */
+#buoc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,3.4vw,52px);align-items:center;margin-top:44px}
+#buoc ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#buoc button{display:grid;grid-template-columns:38px 1fr;gap:2px 12px;width:100%;text-align:left;border:0;background:none;border-radius:16px;padding:15px 16px}
+#buoc button:hover{background:#fff6dd}
+#buoc [aria-pressed=true]{background:var(--vang-nhat)!important}
+#buoc b{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f3ebe2;font-weight:600;font-size:16px}
+#buoc [aria-pressed=true] b{background:var(--son);color:#fff}
+#buoc button strong{font-weight:600;font-size:18px}
+#buoc button span{grid-column:2;color:var(--phu);font-size:15.5px;line-height:1.5}
+#buoc [aria-pressed=true] span{color:var(--muc)}
+#man{border-radius:14px;width:100%;height:auto;aspect-ratio:1.6;box-shadow:0 0 0 1px #2a1c1226,0 30px 60px -28px #2a1c1280}
+
+/* sao */
+#sao{background:var(--vang-nhat)}
+#sao .hai{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+#thang{display:grid;gap:10px;margin:0}
+#thang div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
+#thang dt{color:var(--son);letter-spacing:1px;font-size:19px;white-space:nowrap}
+#thang dd{margin:0;display:flex;align-items:center;gap:12px;font-weight:600}
+#thang i{flex:none;height:38px;border-radius:0 8px 8px 0;background:var(--vang)}
+#thang div:first-child i{background:var(--son)}
+#thang .khong dt{color:var(--phu);font-size:16px;letter-spacing:0;font-weight:600}
+#thang .khong dd{font-weight:400;font-size:15.5px;line-height:1.5;padding-block:8px}
+.hua{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:64px;padding-top:36px;border-top:2px solid #e5b94f}
+.hua p{margin-top:6px;font-size:16px}
+
+/* kho */
+.kho{display:flex;flex-wrap:wrap;gap:26px 18px;align-items:end;justify-content:space-between;margin:22px 0 0;padding:0;list-style:none}
+.kho li{font-size:14.5px;line-height:1.4}
+.kho{--k:.111px}.kho i{display:block;width:calc(var(--w)*var(--k));height:calc(var(--h)*var(--k));background:var(--vang);margin-bottom:10px}
+#kho-album{--k:1.6px}.kho .album i{background:linear-gradient(90deg,#d9364f calc(50% - .5px),#7e1023 0 calc(50% + .5px),#c92742 0)}
+.kho strong{display:block;font-weight:600}
+.kho span{color:var(--phu)}
+.nhom{margin-top:44px}
+.in{margin-top:32px;max-width:46rem;color:var(--phu)}
+
+/* logo le */
+#le{padding-top:0}
+#le ul{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:22px 12px}
+#le li{text-align:center;text-wrap:balance;font-size:13.5px;line-height:1.35}
+#le li img{width:72px;height:72px;margin:0 auto 6px}
+
+/* cai dat */
+#cai-dat{background:var(--son);color:#fff}
+#cai-dat .hai{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px)}
+#cai-dat .tai{background:var(--vang);color:var(--muc);margin-top:28px}
+#cai-dat .tai:hover{background:#ffd06a}
+#cai-dat :focus-visible,#cai-dat:focus-visible{outline-color:#fff}
+#cai-dat dl{margin:32px 0 0;display:grid;gap:12px;font-size:16px}
+#cai-dat dt{font-weight:600}
+#cai-dat dd{margin:0}
+#cai-dat ol{margin:0;padding:0;list-style:none;counter-reset:b;display:grid;gap:26px}
+#cai-dat li{counter-increment:b;display:grid;grid-template-columns:44px 1fr;gap:16px}
+#cai-dat li::before{content:counter(b);width:44px;height:44px;border-radius:50%;background:#fff;color:var(--son);display:grid;place-items:center;font-weight:600;font-size:19px}
+#cai-dat li p{margin-top:4px;max-width:34rem}
+footer{padding-block:26px;font-size:15px;color:var(--phu)}
+footer .khung{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+
+@media(max-width:900px){
+ #mo .hai,#buoc,#sao .hai,#cai-dat .hai{grid-template-columns:minmax(0,1fr)}
+ #buoc{gap:24px}#buoc figure{order:-1}
+ #san{height:clamp(270px,74vw,480px)}
+ #le ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ body{font-size:16px}
+ .hua{grid-template-columns:minmax(0,1fr);margin-top:44px}
+ #le ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #thang div{grid-template-columns:96px minmax(0,1fr);gap:10px}#thang dt{font-size:16px}
+ .chon button{padding-inline:13px}
+ .kho{gap:22px 16px;justify-content:start}#kho-mang{--k:.075px}#kho-album{--k:1.25px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="mo"><div class="khung">
+ <header><a class="ten" href="#mo"><img src="img/logo.webp" alt="">Twofold</a><a href="#cai-dat">Cách cài đặt</a></header>
+ <main class="hai">
+  <div class="loi">
+   <h1>Dàn ảnh cưới thành bài đăng và album in</h1>
+   <p>Đưa cả thư mục ảnh tiệc vào Twofold. App chọn ảnh đẹp, chia theo từng phần của buổi tiệc rồi dàn trang sẵn để bạn chỉnh.</p>
+   <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg">Tải Twofold 1.0 cho Mac</a>
+   <p class="may">Cần Mac chip Apple, macOS 13 trở lên.</p>
+  </div>
+  <div>
+   <div id="san"><div id="to"><div id="nep"></div></div></div>
+   <div class="dieu"><div class="chon" role="group" aria-label="Loại sản phẩm"><button data-l="bai">Bài đăng</button><button data-l="carousel">Carousel</button><button data-l="album">Album in</button></div><button id="doi">Đổi bố cục</button></div>
+   <p id="chu" aria-live="polite"></p>
+  </div>
+ </main>
+</div></div>
+
+<section class="phan"><div class="khung">
+ <div class="dau-phan"><h2>Bốn bước, từ thư mục ảnh tới file xuất</h2></div>
+ <div id="buoc">
+  <ol>
+   <li><button aria-pressed="false"><b>1</b><strong>Nhập</strong><span>Chọn thư mục ảnh, đặt tên dự án, chọn Social hoặc Album. Nhiều máy chụp thì chọn thư mục mẹ.</span></button></li>
+   <li><button aria-pressed="false"><b>2</b><strong>Thư viện</strong><span>Ảnh đẹp đã được chọn sẵn và chia vào Trang trí, Backdrop, Lễ cưới, Tiệc. Bấm để thêm hoặc bỏ.</span></button></li>
+   <li><button aria-pressed="true"><b>3</b><strong>Dàn trang</strong><span>Đổi mẫu, thay ảnh, kéo cạnh khung, chỉnh vùng cắt. Hoàn tác được tới 60 bước.</span></button></li>
+   <li><button aria-pressed="false"><b>4</b><strong>Xuất</strong><span>Mỗi sản phẩm vào một thư mục riêng, kèm báo cáo những ảnh cần xem lại trước khi in.</span></button></li>
+  </ol>
+  <figure style="margin:0"><img id="man" src="img/buoc-3.webp" width="1600" height="1000" alt="Màn hình Dàn trang của Twofold"></figure>
+ </div>
+</div></section>
+
+<section class="phan" id="sao"><div class="khung">
+ <div class="hai">
+  <div class="dau-phan"><h2>App chấm sao, bạn chọn lại</h2>
+   <p>Mỗi phần của buổi tiệc được xếp hạng riêng, nên phần ít ảnh vẫn có ảnh ở mức cao. Điểm dựa vào độ nét trên khuôn mặt, thẩm mỹ của tấm ảnh và chất lượng khuôn mặt.</p>
+   <p>Ảnh nhắm mắt chỉ bị trừ điểm, vì máy hay nhầm người cười híp mắt.</p></div>
+  <dl id="thang"></dl>
+ </div>
+ <div class="hua">
+  <div><h3>Ảnh gốc giữ nguyên</h3><p>App chỉ đọc ảnh gốc, không sửa, không di chuyển và không xóa.</p></div>
+  <div><h3>Ảnh ở lại trên máy</h3><p>Mặc định app chấm ảnh bằng Apple Vision có sẵn trong macOS, không cần mạng. Ảnh thu nhỏ chỉ được gửi đi khi bạn tự bật thêm một AI bên ngoài.</p></div>
+  <div><h3>Tự lưu sau mỗi thao tác</h3><p>Bạn đặt tên được cho từng phiên bản, ví dụ bản gửi khách lần 1, để quay lại khi cần.</p></div>
+ </div>
+</div></section>
+
+<section class="phan"><div class="khung">
+ <div class="dau-phan"><h2>Có sẵn khổ cho mạng xã hội và xưởng in</h2><p>224 mẫu bố cục, tính cả bản lật: 99 cho bài đăng, 35 cho carousel, 90 cho album. Khổ khác thì tự nhập.</p></div>
+ <h3 class="nhom">Mạng xã hội</h3><ul class="kho" id="kho-mang"></ul>
+ <h3 class="nhom">Album, vẽ theo trang đôi khi mở ra</h3><ul class="kho" id="kho-album"></ul>
+ <p class="in">File album là JPG 300 DPI, sRGB, bleed 5 mm. Bleed, lề và khoảng an toàn ở gáy đều sửa được. Xưởng cần CMYK thì thêm file ICC của xưởng.</p>
+</div></section>
+
+<section class="phan" id="le"><div class="khung">
+ <div class="dau-phan"><h2>Logo đổi theo 18 ngày lễ Việt Nam</h2><p>Tết có bánh chưng với hoa mai, Trung thu có đèn ông sao. App tự tính cả ngày âm lịch. Không thích thì tắt trong Tùy chọn.</p></div>
+ <ul></ul>
+</div></section>
+
+<section class="phan" id="cai-dat"><div class="khung hai">
+ <div><h2>Cài Twofold trên Mac</h2>
+  <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg">Tải Twofold 1.0 cho Mac</a>
+  <dl><div><dt>Máy</dt><dd>Mac chip Apple, M1 trở lên. Không chạy trên Mac chip Intel và Windows.</dd></div>
+  <div><dt>macOS</dt><dd>13 trở lên. Từ macOS 15, app chấm được cả thẩm mỹ của ảnh.</dd></div>
+  <div><dt>Ảnh</dt><dd>JPG, HEIC, PNG, TIFF, WebP. Ảnh RAW cần xuất sang JPG trước.</dd></div></dl></div>
+ <ol>
+  <li><div><h3>Kéo Twofold vào Applications</h3><p>Mở file .dmg vừa tải rồi kéo biểu tượng Twofold sang thư mục Applications.</p></div></li>
+  <li><div><h3>Mở lần đầu, bấm Xong</h3><p>macOS sẽ chặn vì app chưa đăng ký với Apple. Bấm Xong, đừng bấm chuyển vào Thùng rác.</p></div></li>
+  <li><div><h3>Cho phép trong Cài đặt hệ thống</h3><p>Vào Quyền riêng tư &amp; Bảo mật, kéo xuống dưới, bấm Vẫn mở cạnh dòng nhắc tới Twofold rồi nhập mật khẩu máy. Việc này chỉ làm một lần.</p></div></li>
+  <li><div><h3>Cho app đọc thư mục ảnh</h3><p>Khi macOS hỏi quyền mở thư mục, bấm Cho phép.</p></div></li>
+ </ol>
+</div></section>
+<footer><div class="khung"><span>Twofold 1.0</span><span>Ảnh trên trang là hình minh họa. Giao diện app và các mẫu bố cục là thật.</span></div></footer>
+
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* ---- ban dan trang: khung lay nguyen tu app/khung/khung.json, cach tinh le theo app/dan_trang.py ---- */
+const TAM={"ao-dai":"50% 42%","hoang-hon":"64% 82%","cong-hoa":"50% 50%","bo-hoa":"50% 45%",banh:"50% 45%",ly:"50% 50%",nhan:"52% 52%","ban-tiec":"50% 72%","san-khau":"54% 60%","ban-be":"50% 62%"};
+/* [so trang, luoi hay tu do, cac o [x, y, rong, cao, vien, chan, xoay], anh cho tung o] */
+const pola=(x,y,w,h,q)=>[x,y,w,h,.02,.06,q];
+const MAU={
+ bai:{ti:.8,ten:"Bài đăng 1080 x 1350 px",ds:[
+  [1,1,[[0,0,.5,.6],[.5,0,.5,.6],[0,.6,.3333,.4],[.3333,.6,.3333,.4],[.6667,.6,.3333,.4]],"ao-dai hoang-hon banh ly bo-hoa"],
+  [1,0,[pola(.07,.06,.46,.38,-4),pola(.48,.27,.45,.38,5),pola(.1,.54,.46,.38,-2)],"hoang-hon ban-be nhan"],
+  [1,1,[[0,0,.6667,.6667],[.6667,0,.3333,.3333],[.6667,.3333,.3333,.3333],[0,.6667,.3333,.3333],[.3333,.6667,.3333,.3333],[.6667,.6667,.3333,.3333]],"cong-hoa ly banh ban-tiec ao-dai bo-hoa"],
+  [1,0,[[0,0,1,1],[.08,.68,.4,.25,.012],[.52,.68,.4,.25,.012]],"san-khau nhan ly"]]},
+ carousel:{ti:.8,ten:"Carousel",ds:[
+  [3,1,[[0,0,.7,1],[.7,0,.8,1],[1.5,0,.8,1],[2.3,0,.7,1]],"ao-dai cong-hoa ban-tiec hoang-hon"],
+  [3,0,[pola(.1,.12,.6,.5,-3),pola(.72,.4,.6,.5,4),pola(1.4,.1,.6,.5,-4),pola(2.08,.38,.6,.5,3)],"bo-hoa nhan ban-be hoang-hon"],
+  [2,1,[[0,0,.62,.5],[0,.5,.62,.5],[.62,0,.76,1],[1.38,0,.62,.5],[1.38,.5,.62,.5]],"ly ban-tiec cong-hoa nhan ban-be"],
+  [3,0,[[.08,.08,.7,.6],[.62,.62,.62,.3,.01],[1.3,.1,.62,.74],[2.06,.42,.56,.5],[2.42,.08,.5,.38,.01]],"cong-hoa ban-tiec hoang-hon banh ly"]]},
+ album:{ti:25/35,ten:"Album 25 x 35 cm, mở ra 50 x 35 cm",ds:[
+  [2,0,[[.16,.14,.68,.72],[1.12,.12,.37,.37],[1.51,.12,.37,.37],[1.12,.51,.37,.37],[1.51,.51,.37,.37]],"ao-dai cong-hoa bo-hoa nhan ly"],
+  [2,0,[[0,0,1,1],[1.17,.1,.66,.385],[1.17,.515,.66,.385]],"hoang-hon ban-be ban-tiec"],
+  [2,1,[[0,0,1,.5],[0,.5,1,.5],[1,0,.6,1],[1.6,0,.4,.5],[1.6,.5,.4,.5]],"san-khau ban-be cong-hoa banh ao-dai"],
+  [2,0,[[0,0,2,1],[1.62,.08,.3,.26,.01],[1.62,.37,.3,.26,.01],[1.62,.66,.3,.26,.01]],"ban-tiec nhan bo-hoa ly"]]}};
+const to=$("#to"),san=$("#san"),nep=$("#nep"),anh={};
+for(const[k,t]of Object.entries(TAM)){const e=new Image;e.alt="";e.src=`img/${k}.webp`;e.style.objectPosition=t;anh[k]=e;to.append(e)}
+let loai="bai",so={bai:0,carousel:0,album:0};
+const dat=(e,o)=>{for(const k in o)e.style[k]=typeof o[k]==="number"&&k!=="opacity"&&k!=="zIndex"?o[k]+"px":o[k]};
+function giuaTo(W,H,i,n){return{left:W/2-H*.17+((i*37)%50-25)*H/420,top:H/2-H*.22+((i*53)%40-20)*H/420,width:H*.34,height:H*.44,rotate:((i*47)%34-17)+"deg",borderWidth:H*.012,zIndex:i}}
+function ve(xep){
+ const m=MAU[loai],[n,luoi,o,ds]=m.ds[so[loai]],dung=ds.split(" "),tl=m.ti*n,H=Math.min(san.clientHeight,san.clientWidth/tl),W=H*tl,p=W/n,al=loai==="album",le=al?.06:.03,khe=(al?.016:.01)/2;
+ dat(to,{width:W,height:H});
+ Object.entries(anh).forEach(([k,e],i)=>{
+  const j=dung.indexOf(k);
+  if(xep)return dat(e,{...giuaTo(W,H,i),opacity:1});
+  if(j<0)return dat(e,{...giuaTo(W,H,i),opacity:0,zIndex:0});
+  let[x,y,w,h,vien=0,chan=0,xoay=0]=o[j],x2=x+w,y2=y+h;
+  const gay=v=>al&&Math.abs(v-1)<.001,b=v=>Math.abs(v)<.002,L={left:x*p,top:y*H,width:w*p,height:h*H};
+  if(luoi){const a=(b(x)||gay(x)?le:khe)*p,c=(b(y)?le:khe)*p,d=(b(x2-n)||gay(x2)?le:khe)*p,g=(b(y2-1)?le:khe)*p;L.left+=a;L.top+=c;L.width-=a+d;L.height-=c+g}
+  dat(e,{...L,rotate:xoay+"deg",opacity:1,zIndex:j+1,borderWidth:vien*p,borderBottomWidth:Math.max(vien,chan)*p,boxShadow:xoay?"0 6px 16px #0003":"none"})});
+ nep.innerHTML=xep?"":al?'<i class="gay" style="left:50%"></i>':Array.from({length:n-1},(_,i)=>`<i style="left:${(i+1)/n*100}%"></i>`).join("");
+ $$(".chon button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===loai));
+ $("#chu").textContent=m.ten+(loai==="carousel"?` ${n} slide, đường đứt là mép slide`:"")}
+/* mo trang: anh nam thanh chong giua to giay roi xep vao khung, chi chay mot lan */
+let dangXep=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+ve(dangXep);
+if(dangXep){const mo=()=>setTimeout(()=>{dangXep=false;ve()},650);Promise.race([Promise.all(Object.values(anh).map(e=>e.decode().catch(()=>0))),new Promise(r=>setTimeout(r,2500))]).then(mo)}
+$$(".chon button").forEach(b=>b.onclick=()=>{loai=b.dataset.l;ve()});
+$("#doi").onclick=()=>{so[loai]=(so[loai]+1)%MAU[loai].ds.length;ve()};
+const doRong=new ResizeObserver(()=>ve(dangXep));doRong.observe(san);
+
+/* ---- bon buoc ---- */
+const nut=$$("#buoc button"),man=$("#man"),tenBuoc=["Nhập ảnh","Thư viện","Dàn trang","Xuất"];
+nut.forEach((b,i)=>b.onclick=()=>{nut.forEach(x=>x.setAttribute("aria-pressed",x===b));man.src=`img/buoc-${i+1}.webp`;man.alt=`Màn hình ${tenBuoc[i]} của Twofold`});
+
+/* ---- thang sao, kho, logo ---- */
+$("#thang").innerHTML=[[5,5,"% đẹp nhất"],[4,10,"%"],[3,20,"%"],[2,30,"%"],[1,35,"%"]].map(([s,v,t])=>`<div><dt aria-label="${s} sao">${"★".repeat(s)}</dt><dd><i style="width:${v*1.8}%"></i>${v}${t}</dd></div>`).join("")
+ +'<div class="khong"><dt>0 sao</dt><dd>Ảnh trùng trong một loạt bấm và ảnh mờ, nhòe rõ. Bạn vẫn lấy lại được.</dd></div>';
+$("#kho-mang").innerHTML=[["Bài Instagram",1080,1350],["Instagram cao",1080,1440],["Story",1080,1920],["Bài Facebook",1080,1350],["Ảnh TikTok",1080,1920],["Threads",1080,1350],["Pinterest",1000,1500]].map(([t,w,h])=>`<li><i style="--w:${w};--h:${h}"></i><strong>${t}</strong><span>${w} x ${h}</span></li>`).join("");
+$("#kho-album").innerHTML=[[20,30],[25,25],[25,35],[30,30],[30,40],[30,45],[35,30],[35,35],[40,30],[40,40]].map(([w,h])=>`<li class="album"><i style="--w:${w*2};--h:${h}"></i><strong>${w} x ${h} cm</strong></li>`).join("");
+$("#le ul").innerHTML=[["tet-duong","Tết Dương lịch"],["tet","Tết Nguyên đán"],["ram-gieng","Rằm tháng Giêng"],["8-3","Quốc tế Phụ nữ"],["gio-to","Giỗ Tổ Hùng Vương"],["30-4","Ngày Chiến thắng"],["1-5","Quốc tế Lao động"],["phat-dan","Lễ Phật đản"],["1-6","Quốc tế Thiếu nhi"],["doan-ngo","Tết Đoan Ngọ"],["27-7","Thương binh, Liệt sĩ"],["vu-lan","Lễ Vu Lan"],["2-9","Quốc khánh"],["trung-thu","Tết Trung thu"],["20-10","Phụ nữ Việt Nam"],["20-11","Nhà giáo Việt Nam"],["24-11","Ngày Văn hóa Việt Nam"],["noel","Giáng sinh"]].map(([k,t])=>`<li><img src="img/le-${k}.webp" width="72" height="72" alt="">${t}</li>`).join("");
+}</script>
+</body>
+</html>
