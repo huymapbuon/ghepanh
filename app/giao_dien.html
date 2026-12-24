@@ -166,6 +166,8 @@ body.co-tab #vung{padding-top:136px;scroll-padding-top:136px}
 .bc .duoi .nut{width:36px;padding:0;font-size:17px;line-height:1}
 .bc .o{position:absolute;touch-action:none;cursor:grab}
 .bc .o:hover{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #0007}
+.bc .hong,.bc .o.hong{box-shadow:inset 0 0 0 4px #ff3b30,inset 0 0 0 5px #0007}  /* anh can xem lai */
+.bc i.hong{position:absolute;pointer-events:none}
 .bc .o.co,.bc .o.dich{box-shadow:inset 0 0 0 4px var(--chon),inset 0 0 0 5px #0007}
 .bc .o.dich{background:#ffc40055}
 .bc .o:focus-visible{outline-offset:-3px}
@@ -177,7 +179,7 @@ body.keo,body.keo *{cursor:grabbing!important;-webkit-user-select:none;user-sele
 .bc .o .cat{position:absolute;overflow:hidden;pointer-events:none}
 .bc .o .cat img{position:absolute;max-width:none}
 .bc .o.co{cursor:move}
-.bc .o.co::after{content:"";position:absolute;inset:0;box-shadow:inherit;pointer-events:none}  /* vien chon nam tren hinh dang keo */
+.bc .o.co::after,.bc .o.hong::after{content:"";position:absolute;inset:0;box-shadow:inherit;pointer-events:none}  /* vien chon nam tren hinh dang keo */
 #lui-toi{display:flex;gap:8px;margin-bottom:10px}
 #lui-toi .nut{flex:1}
 #khay{left:calc(var(--ben) + 30px);right:16px;bottom:14px;border-radius:22px;padding:12px 14px}
@@ -188,7 +190,6 @@ body.keo,body.keo *{cursor:grabbing!important;-webkit-user-select:none;user-sele
 #khay .dai button:hover{box-shadow:0 0 0 3px var(--chon)}
 #khay .dai em{position:absolute;left:5px;bottom:5px;font-style:normal;font-size:10.5px;background:#000000b8;color:#fff;border-radius:6px;padding:0 5px}
 #khay .dai img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.bc.can .xem{outline:3px solid var(--do);outline-offset:3px}
 
 #tin{top:130px;left:calc(50% + var(--ben)/2 + 5px);transform:translateX(-50%);border-radius:18px;padding:11px 12px 11px 18px;display:flex;gap:14px;align-items:center;max-width:min(680px,calc(100vw - var(--ben) - 60px));white-space:pre-line;z-index:8;background:var(--kinh-dac)}
 #tin span{overflow-wrap:anywhere}
@@ -243,7 +244,6 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #sua .cao-thap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:10px}
 #sua input[type=range]{width:100%;accent-color:var(--chon)}
 .bc.dang .xem{box-shadow:0 0 0 3px var(--xanh),0 6px 22px #0000003d}
-.bc.can.dang .xem{outline-offset:6px}
 .bc .o .canh{position:absolute;z-index:2;touch-action:none}
 .bc .o .canh::after{content:"";position:absolute;inset:0;margin:auto;background:var(--chon);border-radius:4px;box-shadow:0 0 0 1px #0008}
 .bc .o .canh[data-c="0"],.bc .o .canh[data-c="2"]{top:0;bottom:0;width:18px;cursor:ew-resize}
@@ -511,7 +511,7 @@ $("#ten-moc").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#luu-moc")
 
 /* ---- dieu huong ---- */
 const toi=n=>n===1||n===2&&!!A||n===3&&!!B||n===4&&!!B&&!cu;
-const canXem=()=>B.trang.filter(t=>t.can.length).length;
+const canXem=()=>new Set(B.trang.flatMap(t=>t.can.map(c=>c.split(": ")[0]))).size;
 const viec=()=>{
   if(buoc===1&&!A&&D.save)return[L("Resume Project","Mở tiếp dự án"),()=>moDuAn(D.save)];
   if(buoc===1)return A&&!locCu?[L("Next: Library","Tiếp: Thư viện"),()=>sang(2)]:[A?L("Update Selection","Cập nhật lựa chọn"):L("Import","Nhập ảnh"),locAnh,!D.cd.thu_muc_anh||!khoTot];
@@ -526,7 +526,7 @@ function capNhat(){
   $("#hang-so").hidden=$("#can-anh").hidden=G.so!=="loc";$("#ten-so-bai").textContent={"bai-dang":L("Posts","Số bài"),carousel:L("Slides","Số slide"),album:L("Spreads","Số trang đôi")}[loaiSp()];$("#can-anh").textContent=L(`About ${canAnh()} photos.`,`Khoảng ${canAnh()} ảnh.`);for(const k of["mang","kieu","so","xem"])gat($("#"+k),G[k]);
   if(A){$("#dem-chon").textContent=L(`${chon.size} of ${A.anh.length} Selected`,`Đã chọn ${chon.size} / ${A.anh.length}`);$("#dan-chon").textContent=D.cd.thu_muc_anh.split("/").pop();veGoi()}
   veTab();document.body.classList.toggle("co-sua",buoc===3&&!!B);$("#sua").hidden=buoc!==3||!B;
-  if(B){$("#dem-bc").textContent=so1(B.trang.length,"Page","Pages","trang");$("#dan-bc").textContent=cu?L("The selection has changed. Update the layout.","Lựa chọn đã thay đổi. Hãy cập nhật bố cục."):canXem()?L(`${canXem()} need attention, outlined in red.`,`${canXem()} trang cần kiểm tra, có viền đỏ.`):so1(B.chon.length,"photo placed","photos placed","ảnh đã dùng")}}
+  if(B){$("#dem-bc").textContent=so1(B.trang.length,"Page","Pages","trang");$("#dan-bc").textContent=cu?L("The selection has changed. Update the layout.","Lựa chọn đã thay đổi. Hãy cập nhật bố cục."):canXem()?L(`${canXem()} ${canXem()===1?"photo needs":"photos need"} attention, outlined in red.`,`${canXem()} ảnh cần kiểm tra, có viền đỏ.`):so1(B.chon.length,"photo placed","photos placed","ảnh đã dùng")}}
 function sang(n){buoc=n;boNhac();boDau();chiGoi=false;if(n>2&&tab&&!B.trang.some(t=>t.tab===tab))tab="";capNhat();$("#cuon").scrollTop=0;if(n===2){veAnh();$(".anh")?.focus({preventScroll:true})}else if(n>2){veBc();if(n===3)chonTrang(oTrang)}else veDau();$("#vung").scrollTop=0}
 const demDoan=(t,d)=>{let n=0,c=0;A.anh.forEach((a,i)=>{if(a.tab===t&&a.doan===d){n++;c+=chon.has(i)}});return`${c} / ${n}`};
 
@@ -594,12 +594,13 @@ function veBc(){
   for(const[ma,ten]of A.tab){if(tab&&ma!==tab)continue;const cua=B.trang.map((t,i)=>[t,i]).filter(([t])=>t.tab===ma);if(!cua.length)continue;
    if(!tab)khung.append(el("h2",{className:"ten-tab",textContent:ten}));
    khung.append(el("div",{className:"luoi-bc",style:`grid-template-columns:repeat(auto-fill,minmax(min(100%,${rong}),1fr))`},...cua.map(([t,i])=>{
+    const hong=o=>t.can.some(c=>c.startsWith(A.anh[o.anh].ten+": ")),cho=o=>`left:${100*o.x}%;top:${100*o.y}%;width:${100*o.w}%;height:${100*o.h}%`+(o.xoay?`;transform:rotate(${-o.xoay}deg)`:"");
     const sua=buoc===3,anh=theAnh(hinh("xem",i,t.ma),t.ma);
-    const x=sua?el("div",{className:"xem",style:`aspect-ratio:${t.tl};background:${D.cd.nen}`},anh,...t.o.map((o,s)=>el("button",{className:"o","data-t":i,"data-s":s,"data-anh":o.anh,title:A.anh[o.anh].ten,"aria-label":A.anh[o.anh].ten,
-        style:`left:${100*o.x}%;top:${100*o.y}%;width:${100*o.w}%;height:${100*o.h}%`+(o.xoay?`;transform:rotate(${-o.xoay}deg)`:""),onclick:e=>bamO(e.currentTarget,e),ondblclick:e=>dupO(e.currentTarget)})))
-      :el("button",{className:"xem","aria-label":mo,style:`aspect-ratio:${t.tl}`,onclick:()=>soi("xem",i)},anh);
+    const x=sua?el("div",{className:"xem",style:`aspect-ratio:${t.tl};background:${D.cd.nen}`},anh,...t.o.map((o,s)=>el("button",{className:"o"+(hong(o)?" hong":""),"data-t":i,"data-s":s,"data-anh":o.anh,title:A.anh[o.anh].ten,"aria-label":A.anh[o.anh].ten,
+        style:cho(o),onclick:e=>bamO(e.currentTarget,e),ondblclick:e=>dupO(e.currentTarget)})))
+      :el("button",{className:"xem","aria-label":mo,style:`aspect-ratio:${t.tl}`,onclick:()=>soi("xem",i)},anh,...t.o.filter(hong).map(o=>el("i",{className:"hong",style:cho(o)})));
     if(B.loai==="carousel")for(let s=1;s<t.trang;s++)x.append(el("i",{className:"vach",style:`left:${100*s/t.trang}%`}));
-    return el("article",{className:"bc"+(t.can.length?" can":""),"data-i":i},x,el("div",{className:"duoi"},el("span",{textContent:`${i+1}. ${so1(t.o.length,"photo","photos","ảnh")}${t.tu?L(", custom",", tùy chỉnh"):""}`}),...(sua?[el("button",{className:"nut",textContent:"⤢",title:mo,"aria-label":mo,onclick:e=>{e.stopPropagation();soi("xem",i)}}),lat(i,false),lat(i,true)]:[])),...t.can.map(c=>el("p",{className:"loi",textContent:c})))})))}
+    return el("article",{className:"bc","data-i":i},x,el("div",{className:"duoi"},el("span",{textContent:`${i+1}. ${so1(t.o.length,"photo","photos","ảnh")}${t.tu?L(", custom",", tùy chỉnh"):""}`}),...(sua?[el("button",{className:"nut",textContent:"⤢",title:mo,"aria-label":mo,onclick:e=>{e.stopPropagation();soi("xem",i)}}),lat(i,false),lat(i,true)]:[])),...t.can.map(c=>el("p",{className:"loi",textContent:c})))})))}
   $("#vung").replaceChildren(khung)}
 
 /* ---- buoc 3: chon trang, chon o. Bam mot lan chi chon; bam dup vao anh khac moi doi cho ---- */
@@ -813,7 +814,7 @@ const HD=[
     [L("Split or remove","Chia hoặc bỏ khung"),L("Split Vertical and Split Horizontal divide a frame and add a photo. Remove Photo lets neighbors fill the space.","Chia dọc và Chia ngang tách khung làm hai và thêm ảnh. Bỏ ảnh thì khung kế bên lấp chỗ trống.")],
     [L("Crop","Vùng cắt"),L("Drag inside the selected frame to pan. Use Zoom to enlarge and Reset Crop to start over.","Kéo bên trong khung đang chọn để dời ảnh. Dùng Phóng để phóng to, Đặt lại vùng cắt để làm lại.")],
     [L("Pages","Trang"),L("Add, delete or move pages within their collection.","Thêm, xóa hoặc chuyển trang trong bộ sưu tập của nó.")],
-    [L("Red outline","Viền đỏ"),L("The page needs a look. The reason is written below it.","Trang cần kiểm tra. Lý do ghi ngay bên dưới.")]]],
+    [L("Red outline","Viền đỏ"),L("This photo needs a look. The reason is written below the page.","Ảnh này cần kiểm tra. Lý do ghi ngay dưới trang.")]]],
   [L("Export","Xuất"),L("Files are named in reading order, without accents.","File được đặt tên theo thứ tự, không dấu."),[
     [L("Outputs","Sản phẩm"),L("Tick one or several. Each gets its own folder inside Export.","Chọn một hoặc nhiều. Mỗi sản phẩm có thư mục riêng trong Export.")],
     [L("Selects","Ảnh đã chọn"),L("Copies of the selected originals, sorted by collection.","Bản sao ảnh gốc đã chọn, chia theo bộ sưu tập.")],
