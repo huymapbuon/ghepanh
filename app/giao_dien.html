@@ -931,9 +931,9 @@ function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x]
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
 
-/* ---- man hinh khoi dong: logo mo ra mot lan roi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
+/* ---- man hinh khoi dong: logo mo ra mot lan, app san sang thi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
 {const m=$("#mo-dau"),het=()=>{m.classList.add("het");setTimeout(()=>m.remove(),250)};if(location.hash)m.remove();else{requestAnimationFrame(()=>{if(!yen())for(const g of m.querySelectorAll("g g"))g.animate([{transform:"scaleX(.15)",opacity:0},{transform:"none",opacity:1}],{duration:620,easing:RA});  /* hai trang mo ra tu nep gap */
-  requestAnimationFrame(()=>setTimeout(het,1150))});setTimeout(het,4000);  /* tinh gio tu luc cua so ve hinh dau tien, vi tren Mac cua so hien tre hon trang; cua so bi che thi khong ve, nen co them moc 4 giay */
+  requestAnimationFrame(()=>setTimeout(()=>khoi.then(het),1150))});setTimeout(het,4000);  /* tinh gio tu luc cua so ve hinh dau tien, vi tren Mac cua so hien tre hon trang; cua so bi che thi khong ve, nen co them moc 4 giay */
   addEventListener("pointerdown",het,{once:true});addEventListener("keydown",het,{once:true})}}
 /* ---- cap nhat: chi chay khi bam. Mot nut chinh doi theo tung buoc: kiem tra, cap nhat ---- */
 let banMoi="";  /* so ban moi vua tim thay */
@@ -947,7 +947,7 @@ $("#ban-moi").onclick=()=>lamBan(async()=>{
 $("#ban-file").onclick=()=>lamBan(async()=>{const{file}=await goi("chon-file",{goi:true});if(file){await goi("cap-nhat",{viec:"file",file});xongBan("Update installed.","Đã cài bản cập nhật.")}});
 hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước"),L("Click again to confirm","Bấm lần nữa để xác nhận"),()=>lamBan(async()=>{await goi("cap-nhat",{viec:"lui"});xongBan("Previous version restored.","Đã khôi phục bản trước.")}));
 $("#luu-key").onclick=()=>lamAi(async()=>{const k=$("#ai_key").value;await luuCd("ai_key",k);if(k.trim())await noiAi();else tinAi(L("Key removed.","Đã xóa key."))});
-thu(async()=>{dienCd(await goi("dau"));dienKho();await xemKho();goiY();sang(1);const mo=decodeURIComponent(location.hash.slice(1));if(mo)history.replaceState(null,"",location.pathname+location.search);if(mo.length>1)moDuAn(mo);else if(D.mo_ngay)moDuAn(D.mo_ngay)})();
+const khoi=thu(async()=>{dienCd(await goi("dau"));dienKho();await xemKho();goiY();sang(1);const mo=decodeURIComponent(location.hash.slice(1));if(mo)history.replaceState(null,"",location.pathname+location.search);if(mo.length>1)moDuAn(mo);else if(D.mo_ngay)moDuAn(D.mo_ngay)})();
 </script>
 </body>
 </html>
