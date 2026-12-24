@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Twofold: dàn ảnh cưới trên Mac</title>
+<meta name="description" content="App Mac chọn ảnh đẹp từ thư mục ảnh tiệc rồi dàn thành bài đăng, carousel và album in.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffefc4">
+<link rel="icon" href="img/favicon.png">
+<style>
+:root{color-scheme:light;--nen:#ffefc4;--vang:#f8b830;--muc:#1f1c18;--phu:#5f564b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--muc);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+h1,h2{font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,68px)}
+h2{font-size:clamp(28px,3.3vw,42px)}
+h3{font-size:18px;line-height:1.35;margin:0;font-weight:650}
+p{margin:0;color:var(--phu);text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--muc);outline-offset:3px}
+.vo{width:min(1112px,100% - 40px);margin-inline:auto}
+header{display:flex;align-items:center;gap:28px;padding-block:14px}
+header a{text-decoration:none;font-size:15px;padding-block:8px}
+header a:hover{text-decoration:underline;text-underline-offset:4px}
+header .ten{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin-right:auto;padding:0}
+header .ten:hover{text-decoration:none}
+.ten img{width:42px}
+.tai{display:inline-flex;align-items:center;gap:12px;background:var(--muc);color:#fff;text-decoration:none;font-size:18px;font-weight:650;padding:16px 30px;border-radius:14px;transition:background .15s}
+.tai:hover{background:#45403a}
+.tai svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.may{font-size:15px;margin-top:14px}
+
+#mo{display:flow-root;background:var(--nen);text-align:center;position:relative}
+#mo .loi{padding-block:clamp(36px,5vw,60px) clamp(36px,5vw,60px)}
+#mo .loi p:first-of-type{font-size:clamp(18px,1.7vw,21px);max-width:34rem;margin:18px auto 28px}
+#mo .doi{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+#mo .cua-so{position:relative;width:min(980px,100% - 40px);margin:0 auto -90px}
+.cua-so img{border-radius:14px;width:100%;box-shadow:0 0 0 1px #1f1c181f,0 30px 70px -20px #6b430099}
+
+#tinh-nang{padding-top:clamp(170px,19vw,230px);display:grid;gap:clamp(64px,8vw,104px)}
+.muc{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,72px);align-items:center}
+.muc:nth-child(even){grid-template-columns:7fr 5fr}
+.muc:nth-child(even) .chu{order:1}
+.muc p{margin-top:14px}
+.o{background:var(--nen);border-radius:22px;overflow:hidden;aspect-ratio:1.36}
+.o.tren img{width:auto;height:100%;max-width:none;margin:9% 0 0 9%;border-radius:12px;box-shadow:0 0 0 1px #1f1c181f,0 18px 44px -12px #6b430080}
+.o.xuat{position:relative}
+.o.xuat img{position:absolute;box-shadow:0 0 0 1px #1f1c1814,0 14px 34px -10px #6b430080}
+
+.ba{display:grid;grid-template-columns:repeat(3,1fr);gap:32px clamp(24px,4vw,56px);padding-block:clamp(72px,9vw,112px)}
+.ba p{margin-top:6px;font-size:16px}
+
+#cach-cai{background:var(--nen);padding-block:clamp(60px,7vw,88px)}
+#cach-cai .vo{display:grid;grid-template-columns:5fr 7fr;gap:clamp(36px,5vw,72px);align-items:start}
+#cach-cai h2+p{margin:14px 0 26px}
+ol{list-style:none;margin:0;padding:0;counter-reset:b;display:grid;gap:24px}
+li{counter-increment:b;display:grid;grid-template-columns:38px 1fr;gap:18px}
+li::before{content:counter(b);width:38px;height:38px;border-radius:50%;background:var(--vang);display:grid;place-items:center;font-weight:700}
+li h3{padding-top:6px}
+li p{font-size:16px;margin-top:2px}
+footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+
+@media(max-width:760px){
+ .muc,.muc:nth-child(even),#cach-cai .vo,.ba{grid-template-columns:minmax(0,1fr)}
+ .muc:nth-child(even) .chu{order:0}
+ .ba{gap:24px}
+ header{gap:18px}
+ #mo .cua-so{margin-bottom:-50px}
+ #tinh-nang{padding-top:120px}
+ #mo .doi{height:30%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section id="mo">
+ <svg class="doi" viewBox="0 0 1280 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffe19a" d="M0 150C180 40 330 70 520 140S900 230 1280 60V400H0Z"/><path fill="#fdcf66" d="M0 270C240 160 420 250 660 240S1060 130 1280 210V400H0Z"/><path fill="#f8b830" d="M0 340C200 380 420 290 680 330S1100 360 1280 300V400H0Z"/></svg>
+ <header class="vo" style="position:relative"><a class="ten" href="#mo"><img src="img/logo.webp" width="42" height="42" alt="">Twofold</a><a href="#tinh-nang">Tính năng</a><a href="#cach-cai">Cách cài</a></header>
+ <div class="vo loi" style="position:relative">
+  <h1>Dàn ảnh cưới thành bài đăng và album</h1>
+  <p>Đưa cả thư mục ảnh vào. Twofold chọn ảnh đẹp và dàn trang sẵn, bạn chỉ việc chỉnh lại.</p>
+  <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải cho Mac</a>
+  <p class="may">macOS 13 trở lên, Mac chip Apple</p>
+ </div>
+ <div class="cua-so"><img src="img/app.webp" width="1920" height="1200" alt="Twofold đang dàn một trang đôi album từ năm ảnh cưới"></div>
+</section>
+
+<main class="vo" id="tinh-nang">
+ <section class="muc">
+  <div class="chu"><h2>Chọn sẵn ảnh đẹp</h2><p>App chấm mỗi ảnh từ 0 đến 5 sao và chia theo từng phần của buổi tiệc. Ảnh mờ và ảnh trùng được để riêng, cần thì bạn vẫn lấy lại được.</p></div>
+  <div class="o tren"><img src="img/chon-anh.webp" width="1440" height="1000" alt="Thư viện ảnh đã chấm sao, ảnh được chọn có viền vàng"></div>
+ </section>
+ <section class="muc">
+  <div class="chu"><h2>Không ưng thì chỉnh</h2><p>Có 224 mẫu bố cục để đổi qua lại. Bấm đúp để thay ảnh, kéo cạnh để đổi cỡ khung, sai thì hoàn tác.</p></div>
+  <div class="o tren"><img src="img/chinh-trang.webp" width="1432" height="950" alt="Một khung ảnh đang được chọn để thay ảnh và chỉnh kích thước"></div>
+ </section>
+ <section class="muc">
+  <div class="chu"><h2>Một buổi tiệc, đủ bài đăng, carousel và album</h2><p>Có sẵn khổ cho Instagram, Facebook, TikTok và mười khổ album. File in 300 DPI, có bleed cho xưởng.</p></div>
+  <div class="o xuat"><img src="img/album.webp" style="left:6%;top:9%;width:62%" alt="Trang đôi album"><img src="img/carousel.webp" style="left:12%;bottom:9%;width:66%" alt="Carousel ba slide"><img src="img/bai-dang.webp" style="right:6%;top:18%;width:30%" alt="Bài đăng năm ảnh"></div>
+ </section>
+</main>
+
+<section class="vo ba">
+ <div><h3>Ảnh gốc giữ nguyên</h3><p>App chỉ đọc ảnh, không sửa, không di chuyển và không xóa.</p></div>
+ <div><h3>Không cần mạng</h3><p>Ảnh được chấm và dàn ngay trên máy của bạn.</p></div>
+ <div><h3>Logo đổi theo ngày lễ</h3><p>Tết có bánh chưng, Trung thu có đèn ông sao.</p></div>
+</section>
+
+<section id="cach-cai"><div class="vo">
+ <div><h2>Ba bước là dùng được</h2><p>App chưa đăng ký với Apple nên macOS sẽ chặn ở lần mở đầu tiên. Bạn cho phép một lần là xong.</p>
+  <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải cho Mac</a><p class="may">macOS 13 trở lên, Mac chip Apple</p></div>
+ <ol>
+  <li><div><h3>Kéo Twofold vào Applications</h3><p>Mở file Twofold-1.0.dmg vừa tải là thấy.</p></div></li>
+  <li><div><h3>Mở Twofold, bấm Xong khi macOS chặn</h3><p>Đừng bấm chuyển vào Thùng rác.</p></div></li>
+  <li><div><h3>Bấm Vẫn mở trong Cài đặt hệ thống</h3><p>Nút nằm ở cuối mục Quyền riêng tư &amp; Bảo mật. Từ lần sau chỉ cần bấm đúp.</p></div></li>
+ </ol>
+</div></section>
+<footer class="vo"><span>Twofold 1.0</span><span>Ảnh cưới trên trang là hình minh họa.</span></footer>
+</body>
+</html>
