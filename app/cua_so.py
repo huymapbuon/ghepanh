@@ -240,6 +240,8 @@ class Phien:
         def mot(k, nhom, tab):
             o = [{"anh": so[a["ten"]], **self.vung_cat(a, q), "x": q["hop"][0] / k["W"], "y": q["hop"][1] / k["H"], "w": (q["hop"][2] - q["hop"][0]) / k["W"],
                   "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"]} for a, q in zip(nhom, k["o"])]
+            for so_anh, i in enumerate(dt._thu_tu_doc(k), 1):  # so hien tren anh khi trang co cho can xem lai
+                o[i]["so"] = so_anh
             return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat)}
 
         return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
@@ -580,7 +582,7 @@ class Phien:
                 so.update(ten=d2["ten"], ngay=d2["ngay"])
             else:
                 self.cd["thu_muc_ra"] = str(f.parent.parent)
-                if so["ban_goc"] < tv.PHIEN_BAN or f.suffix != tv.DUOI:
+                if so["ban_goc"] < 3 or f.suffix != tv.DUOI:
                     self.f = tv.doi_thu_muc_cu(f, so)
             return self.ap_dung(so["hien_tai"])
         self.chay(lam)

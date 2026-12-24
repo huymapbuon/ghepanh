@@ -353,16 +353,18 @@ def thu_nho(k, canh):
 
 
 def canh_bao(k, nhom, loai, cat={}):
-    """Nhung cho nen xem lai cua mot bo cuc. cat: {ten anh: vung cat nguoi dung tu chinh}."""
+    """Nhung cho nen xem lai cua mot bo cuc: [(o thu may, ly do)]. cat: {ten anh: vung cat nguoi dung tu chinh}."""
     kq = []
-    for a, o in zip(nhom, k["o"]):
+    mat = {"album": L("a face is cropped, covered or too close to the fold", "khuôn mặt bị cắt, bị che hoặc sát đường gấp"),
+           "carousel": L("a face is cropped, covered or too close to a slide edge", "khuôn mặt bị cắt, bị che hoặc sát mép slide")}.get(loai, L("a face is cropped or covered", "khuôn mặt bị cắt hoặc bị che"))
+    for i, (a, o) in enumerate(zip(nhom, k["o"])):
         _, _, pham, phong = cat_anh(a, o, cat.get(a["ten"]))
         if pham:
-            kq.append(L(f"{a['ten']}: a face is cropped, covered or too close to the fold", f"{a['ten']}: khuôn mặt bị cắt, bị che hoặc sát đường gấp"))
+            kq.append((i, mat))
         if loai == "album" and phong > 1.5:
-            kq.append(L(f"{a['ten']}: only {DPI / phong:.0f} ppi at this size", f"{a['ten']}: chỉ đạt {DPI / phong:.0f} ppi ở kích thước này"))
+            kq.append((i, L(f"only {DPI / phong:.0f} ppi at this size", f"chỉ đạt {DPI / phong:.0f} ppi ở kích thước này")))
         elif loai != "album" and phong > 1.2:
-            kq.append(L(f"{a['ten']}: upscaled {phong:.1f}x", f"{a['ten']}: bị phóng lớn {phong:.1f} lần"))
+            kq.append((i, L(f"upscaled {phong:.1f}x", f"bị phóng lớn {phong:.1f} lần")))
     return kq
 
 
@@ -435,7 +437,7 @@ def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}):
             ten = f"post_{i:02}_{ma}.jpg"
             _luu(im, ra / ten, 72)
         dong.append(f"{ten} | {TAB[tab]} | {k['id']}: " + ", ".join(a["ten"] for a in nhom))
-        loi = canh_bao(k, nhom, loai, cat)
+        loi = [f"{nhom[i]['ten']}: {ly_do}" for i, ly_do in canh_bao(k, nhom, loai, cat)]
         dong += [f"   CHECK: {l}" for l in loi]
         can_xem += len(loi)
         bao(i, len(trang))

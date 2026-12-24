@@ -7,7 +7,7 @@ File save la JSON, khong chua anh, chi ghi anh nao o dau:
 {phan_mem, phien_ban, ten, ngay, thu_muc, thu_muc_canh,      thu muc anh goc: duong dan day du va duong dan tinh tu du an
  sua_luc, bia,                                                bia: anh nho base64 de nhan ra du an
  anh: [duong dan tinh tu thu muc anh],                        cho khac chi ghi so thu tu trong danh sach nay
- ly_do: {so: vi sao bi loai o tang 1}, pheu: {so: [tang, thu tu trong tab]}, da_xuat: {san pham: gio},
+ ly_do: {so: vi sao 0 sao}, pheu: {so: [so sao, thu tu trong tab]}, da_xuat: {san pham: gio},
  hien_tai: trang_thai, lich_su: [{luc, viec, tu_dong, trang_thai}]}
 trang_thai: {nhan, in, tab: {tab: [so]}, tay: [so], nghi: {so: tab}, chon: [so], cu, buoc, dang_mo,
              san_pham: {ten: {mang, nen_tang, kho, loai, sat_mep, tab, bo_cuc: [[khung, [so], tab]], khung tu sua them hinh dang va so trang, cat: {so: [x, y, phong]}}}}
@@ -28,7 +28,7 @@ import viec
 from viec import L, bo_dau, ten_file
 
 DUOI, DUOI_CU = ".ghp", ".ghepanh"
-PHIEN_BAN = 3  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
+PHIEN_BAN = 4  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
 SO_TU_DONG = 20  # giu bay nhieu ban auto save gan nhat; ban nguoi dung tu luu thi giu mai
 CACH_TU_DONG = 5 * 60
 KHOA_IN = ("nen", "bleed_mm", "le_mm", "khe_mm", "gay_mm", "tung_trang", "icc", "max_slide")
@@ -157,7 +157,18 @@ def _nang_2(d):
     return dict(d, phien_ban=3, ten=sach_ten(d["ten"]), da_xuat=da_xuat, doi_sp=doi)  # doi_sp chi dung trong bo nho, xem doi_thu_muc_cu
 
 
-NANG = {1: _nang_1, 2: _nang_2}
+def _nang_3(d):
+    """Ban 3: chi co 3 muc sao. Xep lai thang 5 sao theo thu tu da co trong tab."""
+    from chon_anh import sao
+    for ds in ((d["hien_tai"] or {}).get("tab") or {}).values():
+        for so in map(str, ds):
+            tang, thu_tu = d["pheu"].get(so, (0, 0))
+            if tang:
+                d["pheu"][so] = [sao(thu_tu, len(ds)), thu_tu]
+    return dict(d, phien_ban=4)
+
+
+NANG = {1: _nang_1, 2: _nang_2, 3: _nang_3}
 
 
 def doi_thu_muc_cu(f, d):

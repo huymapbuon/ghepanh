@@ -1,4 +1,4 @@
-"""Cham diem va loc anh tiec theo pheu 3 tang, rieng tung tab."""
+"""Cham diem va xep hang anh tiec tu 0 den 5 sao, rieng tung tab."""
 import math
 from collections import Counter
 from datetime import datetime
@@ -6,8 +6,8 @@ from datetime import datetime
 from viec import L
 
 NGHI = 8 * 60       # nghi chup lau hon 8 phut thi tinh la sang phan khac cua buoi tiec
-MUC = (.6, .3, .15)  # moi tang giu khoang bay nhieu so anh cua tab
-SAN = (6, 4, 3)      # nhung khong it hon bay nhieu tam, de tab it anh khong bi loc sach
+MUC = (.6, .45, .3, .15, .07)  # tu 1 sao, 2 sao... tro len chiem khoang bay nhieu so anh cua tab
+SAN = (6, 5, 4, 3, 1)          # nhung khong it hon bay nhieu tam, de tab it anh khong bi loc sach
 DOAN_DAI = 25 * 60  # phan dai hon 25 phut thi chia nho tiep
 
 
@@ -117,13 +117,22 @@ def chu_ly_do(s):
     return s
 
 
+def moc_sao(n):
+    """Trong tab co n anh, bao nhieu anh duoc tu 1, 2, 3, 4, 5 sao tro len."""
+    return [min(n, max(san, math.ceil(muc * n))) for muc, san in zip(MUC, SAN)]
+
+
+def sao(i, n):
+    """So sao cua anh dung thu i trong tab co n anh. Anh khong bi loai thi it nhat 1 sao."""
+    return max(1, sum(i < g for g in moc_sao(n)))
+
+
 def pheu(anh):
-    """Gan a['tang'] (0: loai o tang 1, 1 den 3: qua duoc tang do) va a['thu_tu'] trong tab. Tra ve {ten: vi sao bi loai o tang 1}.
-    Tang 1 bo anh trung va kem net, tang 2 giu moi phan cua buoi tiec, tang 3 lay dep nhat."""
+    """Gan a['tang'] (so sao, 0: anh trung hoac kem net) va a['thu_tu'] trong tab. Tra ve {ten: vi sao 0 sao}.
+    Anh con lai xep thu tu sao cho phan nao cua buoi tiec cung co mat som, roi toi dep nhat."""
     ly_do = {}
     for tab in dict.fromkeys(a["tab"] for a in anh):
         v = [a for a in anh if a["tab"] == tab]
-        giu = [min(len(v), max(san, math.ceil(muc * len(v)))) for muc, san in zip(MUC, SAN)]
         con = {}
         for c in gom_chum(v):
             d = dai_dien(c)
@@ -133,7 +142,7 @@ def pheu(anh):
                     ly_do[a["ten"]] = f"dup|{d['ten']}|{int(a['nham'] > d['nham'])}"
         dem = Counter(a["doan"] for a in con.values())
         for a in sorted(con.values(), key=lambda a: a["net_hang"]):
-            if len(con) <= giu[0]:
+            if len(con) <= moc_sao(len(v))[0]:
                 break
             if dem[a["doan"]] > 1:  # khong bo tam cuoi cung cua mot phan
                 dem[a["doan"]] -= 1
@@ -142,13 +151,13 @@ def pheu(anh):
         for a in v:
             a["tang"], a["thu_tu"] = 0, 0
         for i, a in enumerate(_thu_tu(list(con.values()))):
-            a["tang"], a["thu_tu"] = 3 if i < giu[2] else 2 if i < giu[1] else 1, i
+            a["tang"], a["thu_tu"] = sao(i, len(v)), i
     return ly_do
 
 
 def chon(anh, n):
-    """Lay n anh theo pheu: tab nao cung du mot bo cuc (3 anh) truoc, phan con lai chia theo so anh cua tab.
-    Trong tab lay tang 3 truoc, thieu moi lay toi tang 2 roi tang 1."""
+    """Lay n anh theo hang sao: tab nao cung du mot bo cuc (3 anh) truoc, phan con lai chia theo so anh cua tab.
+    Trong tab lay anh nhieu sao truoc, thieu moi xuong it sao hon."""
     kho, tong = {}, Counter(a["tab"] for a in anh)
     for a in sorted((a for a in anh if a["tang"]), key=lambda a: a["thu_tu"]):
         kho.setdefault(a["tab"], []).append(a)

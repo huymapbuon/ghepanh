@@ -69,17 +69,22 @@ ghepanh social ~/Pictures/EventA --nen-tang tiktok --carousel --so-anh 15
 ghepanh album ~/Pictures/EventA --kho 25x35 --so-anh 55 --luu-vao ~/Desktop/EventA
 ```
 
-## Cách chọn ảnh: 3 tầng
+## Cách chọn ảnh: thang 0 đến 5 sao
 
-App lọc riêng từng bộ sưu tập, nên bộ ít ảnh không bị mất hết. Phần trăm là mức nhắm tới.
+App xếp hạng riêng từng bộ sưu tập, nên bộ ít ảnh không bị mất hết. Phần trăm là mức nhắm tới.
 
-1. **★, còn khoảng 60%:** bỏ ảnh trùng trong một loạt bấm (giữ tấm đẹp nhất, ưu tiên mở mắt), rồi bỏ ảnh kém nét nhất. Không bỏ tấm cuối cùng của một phần buổi tiệc.
-2. **★★, còn khoảng 30%:** phần nào của buổi tiệc cũng có ảnh, cảnh chưa có được ưu tiên trước.
-3. **★★★, còn khoảng 15%:** đẹp nhất trong số đó.
+| Mức | Số ảnh trong bộ sưu tập |
+|---|---|
+| ★★★★★ | khoảng 7% đẹp nhất |
+| ★★★★ trở lên | khoảng 15% |
+| ★★★ trở lên | khoảng 30% |
+| ★★ trở lên | khoảng 45% |
+| ★ trở lên | khoảng 60% |
+| 0 sao | ảnh trùng trong một loạt bấm và ảnh kém nét nhất |
 
-Bộ sưu tập ít ảnh thì giữ tối thiểu 6, 4 và 3 tấm ở ba tầng.
+Phần nào của buổi tiệc cũng có ảnh ở mức cao, và app không cho 0 sao tấm cuối cùng của một phần. Bộ sưu tập ít ảnh thì giữ tối thiểu 6, 5, 4, 3 và 1 tấm từ 1 đến 5 sao.
 
-Cần bao nhiêu ảnh thì lấy ★★★ trước, thiếu mới xuống ★★ rồi ★. Bộ sưu tập nào cũng được ít nhất 3 ảnh nếu có. Ảnh bị loại nằm trong mục Rejected, bấm để lấy lại.
+Cần bao nhiêu ảnh thì lấy từ 5 sao xuống. Bộ sưu tập nào cũng được ít nhất 3 ảnh nếu có. Ảnh 0 sao vẫn bấm để lấy lại được.
 
 Điểm của ảnh gồm độ nét trên khuôn mặt 40%, thẩm mỹ 35%, chất lượng khuôn mặt 25%. Ảnh nhắm mắt chỉ bị trừ điểm, không bị loại thẳng, vì app hay nhầm người cúi mặt hoặc cười híp mắt.
 

@@ -120,8 +120,8 @@ def lech_canh(nhom):
 
 
 def xep_thay(o, con_lai, bo_cuc, tab):
-    """Xep cac anh chua dung theo do hop de thay anh o trong bo cuc: cung canh, cung tab, cung chieu, dep, tang cao."""
+    """Xep cac anh chua dung theo do hop de thay anh o trong bo cuc: cung canh, cung tab, cung chieu, dep, nhieu sao."""
     ban = [a["v"] for a in bo_cuc if a is not o] or [o["v"]]
     tam = np.mean(ban, 0)
-    diem = lambda a: 2 * float(a["v"] @ tam) + .3 * (a["tab"] == tab) + .1 * ((a["tl"] > 1) == (o["tl"] > 1)) + .08 * a["diem"] + .03 * a["tang"]
+    diem = lambda a: 2 * float(a["v"] @ tam) + .3 * (a["tab"] == tab) + .1 * ((a["tl"] > 1) == (o["tl"] > 1)) + .08 * a["diem"] + .018 * a["tang"]
     return sorted(con_lai, key=lambda a: -diem(a))
