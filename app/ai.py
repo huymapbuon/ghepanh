@@ -12,6 +12,7 @@ from viec import L, Loi
 
 # kieu: cach noi chuyen voi may chu. hop: model nen chon san, lay tu danh sach cua chinh hang do de khong bao gio tro toi model da bi go
 HANG = {
+    "vision": {"ten": "Apple Vision", "noi": "", "kieu": "", "dia_chi": "", "hop": ""},  # mac dinh: co san trong macOS, khong hoi AI nao
     "gemini": {"ten": "Gemini", "noi": "Google", "kieu": "gemini", "dia_chi": "https://generativelanguage.googleapis.com/v1beta", "hop": r"flash-lite"},
     "openai": {"ten": "ChatGPT", "noi": "OpenAI", "kieu": "openai", "dia_chi": "https://api.openai.com/v1", "hop": r"^gpt-[\d.]+-(luna|mini)$"},
     "claude": {"ten": "Claude", "noi": "Anthropic", "kieu": "claude", "dia_chi": "https://api.anthropic.com/v1", "hop": r"haiku"},

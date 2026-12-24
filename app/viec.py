@@ -1,6 +1,8 @@
 """Cai dat, kiem tra dau vao va ba buoc lam viec: loc anh, xep khung, xuat file. Dung chung cho cua so va lenh."""
+import importlib.util
 import json
 import os
+import platform
 import re
 import shutil
 import unicodedata
@@ -12,7 +14,7 @@ F_CD = NHA / "caidat.json"
 MAC_DINH = {
     "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "GhepAnh"), "nen": "#FFFFFF", "max_slide": 10,
     "bleed_mm": 5, "le_mm": 15, "khe_mm": 4, "gay_mm": 20, "tung_trang": False, "icc": "",
-    "ai_hang": "gemini", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en",  # key va model luu rieng tung hang
+    "ai_hang": "vision", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en",  # key va model luu rieng tung hang
 }
 TS = json.loads((Path(__file__).resolve().parent / "thong_so.json").read_text(encoding="utf-8"))
 SO_ANH_TB = {"bai-dang": 4, "carousel": 1.5, "album": 3.5}  # so anh muon co moi bai / moi slide / moi trang doi
@@ -51,6 +53,7 @@ def doc_cd():
         cu = json.loads(F_CD.read_text(encoding="utf-8"))
         cd = {**MAC_DINH, **cu}
         if cu.get("gemini_key"):  # ban truoc chi co Gemini
+            cd["ai_hang"] = cu.get("ai_hang", "gemini")
             cd["ai_key"] = {"gemini": cu["gemini_key"], **cd["ai_key"]}
             cd["ai_model"] = {"gemini": cu["gemini_model"], **cd["ai_model"]}
     except (OSError, ValueError):
@@ -143,6 +146,13 @@ def kho_social(s):
     if w / h < 0.6:  # toan man hinh: chua cho giao dien app
         kho.update(tren=round(h * 0.13), duoi=round(h * 0.13))
     return kho
+
+
+def muc_vision():
+    """Apple Vision tren may nay: 2 cham ca tham my va khuon mat, 1 chi khuon mat (macOS cu hon 15), 0 khong co."""
+    if not importlib.util.find_spec("Vision"):
+        return 0
+    return 2 if int(platform.mac_ver()[0].split(".")[0] or 0) >= 15 else 1
 
 
 def ai_san_sang(cd):

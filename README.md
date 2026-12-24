@@ -104,9 +104,9 @@ App không đổi tên, không di chuyển và không xóa ảnh gốc.
 
 ## Chấm điểm bằng AI (không bắt buộc)
 
-App tự chấm ảnh trên máy. Muốn chấm thêm bằng AI thì mở **Preferences**, chọn hãng ở mục **AI Rating**: Gemini, ChatGPT, Claude, Grok, OpenRouter, hoặc **On This Mac**. Lưu key xong app tự kiểm tra kết nối và chọn sẵn một model gọn nhẹ.
+Mặc định app chấm ảnh bằng **Apple Vision** có sẵn trong macOS, không cần cài đặt hay kết nối mạng. Muốn chấm thêm bằng AI khác thì mở **Preferences**, chọn ở mục **Photo Rating**: Gemini, ChatGPT, Claude, Grok, OpenRouter, hoặc **Local Server (localhost)**. Lưu key xong app tự kiểm tra kết nối và chọn sẵn một model gọn nhẹ.
 
-- **On This Mac** dùng LM Studio hoặc Ollama với một model đọc được ảnh. Miễn phí, ảnh không rời khỏi máy.
+- **Local Server (localhost)** là LM Studio hoặc Ollama do bạn tự mở trên máy, với một model đọc được ảnh. Đây không phải Apple Vision. Miễn phí, ảnh không rời khỏi máy.
 - Các hãng còn lại nhận bản thu nhỏ của ảnh và tính tiền theo lượt dùng API, tách khỏi gói chat hằng tháng. Với ảnh khách hàng, xem điều khoản dữ liệu của hãng trước.
 - Mỗi AI chấm một kiểu, nên dùng một hãng cho cả buổi tiệc.
 

@@ -92,7 +92,8 @@ class Phien:
         """Thong tin AI cho giao dien. Key khong bao gio gui ra."""
         import ai
         h = self.cd["ai_hang"]
-        return {"hang": h, "cac": [(m, L("On This Mac", "Trên máy này") if m == "may" else v["ten"]) for m, v in ai.HANG.items()], "noi": ai.HANG[h]["noi"],
+        ten = {"vision": L("Apple Vision (built in)", "Apple Vision (có sẵn)"), "may": L("Local Server (localhost)", "Server trên máy (localhost)")}
+        return {"hang": h, "vision": viec.muc_vision(), "cac": [(m, ten.get(m, v["ten"])) for m, v in ai.HANG.items()], "noi": ai.HANG[h]["noi"],
                 "co_key": bool(self.cd["ai_key"].get(h)), "model": self.cd["ai_model"].get(h, ""), "dia_chi": self.cd["ai_dia_chi"], "san_sang": viec.ai_san_sang(self.cd)}
 
     def ai_noi(self, d):
