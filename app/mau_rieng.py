@@ -80,7 +80,7 @@ def tu_nho(noi, trang, ds):
     import dan_trang as dt
     try:
         for k, _, _ in trang:
-            if k["id"] == dt.TU:
+            if k["id"] == dt.TU and not k.get("chu"):
                 nho(noi, k, dt.cac_mau(k, ds))
     except OSError:
         traceback.print_exc()
