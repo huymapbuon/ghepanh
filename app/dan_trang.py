@@ -9,7 +9,7 @@ from PIL import Image, ImageCms, ImageFilter
 
 import chu
 import hinh
-from canh import TAB, lech_canh
+from canh import TAB, lech_canh, lech_tong
 from viec import SO_ANH_TB, L, Loi
 from phan_tich import SRGB, SRGB_ICC, mo_anh
 
@@ -65,16 +65,18 @@ def nap_khung(loai, kho, cd):
         mep = [(bl + i * pw - nep, 0, bl + i * pw + nep, H) for i in range(1, n)]
         if phai_app:  # cot nut bam cua app
             mep += [((i + 1) * pw - phai_app, 0, (i + 1) * pw, H) for i in range(n)]
-        _tranh(cac_o, mep)
+        _tranh(cac_o, mep, W)
         ds.append({"id": k["id"], "ten": k["ten"], "goc": k["ten"].split(" (lật")[0], "n": k["so_anh"], "trang": n,
                    "W": W, "H": H, "o": cac_o, "mep": mep, "khe": khe, "vung": (bl, tren, duoi, loai == "album"), "bong": any(o["bong"] for o in cac_o)})
     return ds
 
 
-def _tranh(cac_o, mep):
-    """Mat khong duoc roi vao gay, mep slide hoac duoi anh khac."""
+def _tranh(cac_o, mep, W):
+    """Mat khong duoc roi vao gay, mep slide hoac duoi anh khac. vao: huong nhin vao trong trang, 0 la o nam giua."""
     for i, o in enumerate(cac_o):
         o["tranh"] = mep + [q["hop"] for q in cac_o[i + 1:]]
+        lech = (o["hop"][0] + o["hop"][2]) / 2 / W - .5
+        o["vao"] = 0 if abs(lech) < .08 else -1 if lech > 0 else 1
 
 
 # ---------- khung nguoi dung tu sua ----------
@@ -105,7 +107,7 @@ def khung_rieng(goc, qs, trang_chu=None):
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
         cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
-    _tranh(cac_o, goc["mep"])
+    _tranh(cac_o, goc["mep"], W)
     k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
     if trang_chu or goc.get("chu"):
         k["chu"] = trang_chu or goc["chu"]
@@ -317,6 +319,16 @@ def cat_anh(a, o, tay=None):
     return tot[0] + mat_di + 2 * max(0, mat_di - .25) + .3 * max(0, min(phong, 3) - 1), tot[1], tot[2], phong
 
 
+QUAY = .1  # mui lech tu 10% be ngang mat tro len moi coi la quay sang ben
+
+
+def nhin_ra(a, o):
+    """1 neu nguoi trong anh quay mat ra mep ngoai cua trang. Mat to tinh nhieu hon, hai nguoi nhin nhau thi bu tru."""
+    nang = [(m["hop"][2] - m["hop"][0]) * (m["hop"][3] - m["hop"][1]) for m in a["mat"]]
+    huong = sum(n * m["huong"] for n, m in zip(nang, a["mat"])) / (sum(nang) or 1)
+    return int(abs(huong) >= QUAY and huong * o["vao"] < 0)
+
+
 def gan(nhom, khung):
     """Ghep anh voi o cung dang (ngang, vuong, doc); cung dang thi anh diem cao vao o lon, uu tien anh co nguoi."""
     bac = lambda tl: round(math.log(tl) * 4)
@@ -327,6 +339,11 @@ def gan(nhom, khung):
         i = dang.index(d)
         j = i + dang.count(d)
         o[i:j] = sorted(o[i:j], key=lambda o: o["dt"])
+        for x in range(i, j):  # hai o cung dang, gan bang nhau thi doi cho neu nho vay nguoi trong anh nhin vao trang
+            for y in range(x + 1, j):
+                if (bac(o[x]["tl"]) == bac(o[y]["tl"]) and o[x]["dt"] > .85 * o[y]["dt"]
+                        and nhin_ra(a[x], o[y]) + nhin_ra(a[y], o[x]) < nhin_ra(a[x], o[x]) + nhin_ra(a[y], o[y])):
+                    o[x], o[y] = o[y], o[x]
     return list(zip(a, o))
 
 
@@ -364,7 +381,7 @@ def xep(anh, ds, loai):
             if n > i or tot[i - n] is None:
                 continue
             truoc, duong = tot[i - n]
-            truoc += lech_canh(anh[i - n:i])  # tranh ghep anh khac khong gian, khac luc
+            truoc += lech_canh(anh[i - n:i]) + lech_tong(anh[i - n:i])  # tranh ghep anh khac khong gian, khac luc, khac tong mau
             dem, gan_day = Counter(k["goc"] for k, _ in duong), [k["goc"] for k, _ in duong[-4:]]
             for k in khungs:
                 muc = SO_ANH_TB[loai] * (k["trang"] if loai == "carousel" else 1)
@@ -374,7 +391,7 @@ def xep(anh, ds, loai):
                         break
                     ma = (a["ten"], id(o))
                     if ma not in nho:
-                        nho[ma] = cat_anh(a, o)[0]
+                        nho[ma] = cat_anh(a, o)[0] + .35 * nhin_ra(a, o)
                     c += nho[ma]
                 if tot[i] is None or c < tot[i][0]:
                     tot[i] = (c, duong + [(k, (i - n, i))])

@@ -112,9 +112,9 @@ App xếp hạng riêng từng bộ sưu tập, nên bộ ít ảnh không bị 
 
 Cần bao nhiêu ảnh thì lấy từ 5 sao xuống. Bộ sưu tập nào cũng được ít nhất 3 ảnh nếu có. Ảnh 0 sao vẫn bấm để lấy lại được.
 
-Điểm của ảnh gồm độ nét trên khuôn mặt 40%, thẩm mỹ 35%, chất lượng khuôn mặt 25%. Ảnh nhắm mắt chỉ bị trừ điểm, không bị loại thẳng, vì app hay nhầm người cúi mặt hoặc cười híp mắt.
+Điểm của ảnh gồm độ nét trên khuôn mặt 40%, thẩm mỹ 35%, chất lượng khuôn mặt 25%. Ảnh đủ nét là gần như trọn phần điểm độ nét, nét hơn nữa không được cộng thêm bao nhiêu. Ảnh nhắm mắt chỉ bị trừ điểm, không bị loại thẳng, vì app hay nhầm người cúi mặt hoặc cười híp mắt.
 
-Khi ghép, app tránh để chung một bố cục những ảnh khác không gian hoặc chụp cách xa nhau.
+Khi ghép, app tránh để chung một bố cục những ảnh khác không gian, chụp cách xa nhau, chênh sáng tối nhiều, hoặc trộn đen trắng với màu. Người trong ảnh được ưu tiên nhìn vào trong trang. Ảnh không có mặt người được cắt quanh vùng gây chú ý do Apple Vision tìm.
 
 Điểm thẩm mỹ và chất lượng khuôn mặt lấy từ Apple Vision. Thẩm mỹ cần macOS 15 trở lên; máy cũ hơn thì app bỏ phần đó và vẫn chạy.
 Nếu chụp bằng nhiều máy, hãy chỉnh đồng hồ các máy khớp nhau, vì thứ tự ảnh dựa vào giờ chụp.
