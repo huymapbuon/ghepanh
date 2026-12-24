@@ -2,15 +2,26 @@
 
 Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền mạch và album in. Chạy offline trên máy Mac.
 
-## Cài
+## Cài đặt
 
-Cần máy Mac chip Apple (M1 trở lên), macOS 13 trở lên.
+**Yêu cầu**
 
-1. Mở `GhepAnh.dmg`, kéo **Ghép ảnh** vào thư mục **Applications**.
-2. Bấm đúp Ghép ảnh trong Applications. macOS báo không xác minh được, vì app không đăng ký với Apple. Bấm **Xong**, đừng bấm chuyển vào Thùng rác.
-3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật**, kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Ghép ảnh, rồi nhập mật khẩu máy.
+| | |
+|---|---|
+| Máy | Mac chip Apple (M1 trở lên). Không chạy trên Mac chip Intel và Windows |
+| macOS | 13 trở lên |
+| Apple Vision | macOS 15 trở lên chấm cả thẩm mỹ lẫn khuôn mặt. macOS 13 và 14 chỉ chấm khuôn mặt, nên số sao có thể khác nhau giữa các máy |
 
-Từ lần sau bấm đúp là mở. Lần đầu đọc ảnh, macOS hỏi quyền mở thư mục: bấm **Cho phép**.
+**Các bước**
+
+1. Mở `GhepAnh-1.0.dmg`, kéo **Ghép ảnh** vào thư mục **Applications**.
+2. Bấm đúp Ghép ảnh trong Applications. macOS sẽ chặn, vì app không đăng ký với Apple. Bấm **Xong** (Done), đừng bấm chuyển vào Thùng rác.
+3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật** (System Settings > Privacy & Security), kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Ghép ảnh, rồi nhập mật khẩu máy.
+4. Khi macOS hỏi quyền mở thư mục ảnh, bấm **Cho phép** (Allow). Lỡ từ chối thì bật lại ở **Quyền riêng tư & Bảo mật > Tệp và thư mục**.
+
+Bước 2 và 3 chỉ làm một lần, từ lần sau bấm đúp là mở.
+
+**Chuyển dự án sang máy khác:** chép cả thư mục dự án và thư mục ảnh, rồi bấm **Open Project**. Không thấy ảnh thì bấm **Locate** để chỉ lại chỗ. API key không đi theo dự án, phải nhập lại trên từng máy.
 
 App không mở được thì gửi file `~/.ghepanh/nhat_ky.txt` để tìm lỗi (trong Finder bấm ⇧⌘G rồi dán đường dẫn).
 
