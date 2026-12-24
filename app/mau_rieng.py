@@ -80,7 +80,7 @@ def tu_nho(noi, trang, ds):
     import dan_trang as dt
     try:
         for k, _, _ in trang:
-            if k["id"] == dt.TU:
+            if k["id"] == dt.TU and not k.get("chu"):
                 tron, san = dict(tu_khung(k), o=[{**o, "d": ""} for o in dt.ta_o(k)]), dt.cac_mau(k, ds)
                 if not any(giong(tron, tu_khung(q)) for q in san):
                     nho(noi, k)

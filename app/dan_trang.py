@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageCms, ImageFilter
 
+import chu
 import hinh
 from canh import TAB, lech_canh
 from viec import SO_ANH_TB, L, Loi
@@ -66,7 +67,7 @@ def nap_khung(loai, kho, cd):
             mep += [((i + 1) * pw - phai_app, 0, (i + 1) * pw, H) for i in range(n)]
         _tranh(cac_o, mep)
         ds.append({"id": k["id"], "ten": k["ten"], "goc": k["ten"].split(" (lật")[0], "n": k["so_anh"], "trang": n,
-                   "W": W, "H": H, "o": cac_o, "mep": mep, "khe": khe, "bong": any(o["bong"] for o in cac_o)})
+                   "W": W, "H": H, "o": cac_o, "mep": mep, "khe": khe, "vung": (bl, tren, duoi, loai == "album"), "bong": any(o["bong"] for o in cac_o)})
     return ds
 
 
@@ -93,8 +94,8 @@ def ta_o(k):
              "v": [round((abs(o["anh"][i] - o["hop"][i]) - (_ngoai(o["hop"], o["dang"]) if o.get("rieng") else 0)) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"m": o["mau"]} if o.get("mau") else {}), **({"d": o["dang"]} if o.get("dang") else {}), **({"r": 1} if o.get("rieng") else {})} for o in k["o"]]
 
 
-def khung_rieng(goc, qs):
-    """Khung tu hinh dang qs, tren trang cung co voi khung goc."""
+def khung_rieng(goc, qs, trang_chu=None):
+    """Khung tu hinh dang qs, tren trang cung co voi khung goc. Chu cua khung goc (hoac trang_chu) di theo, xem chu.py."""
     W, H, cac_o = goc["W"], goc["H"], []
     for q in qs:
         h = [round(q["h"][0] * W), round(q["h"][1] * H), round(q["h"][2] * W), round(q["h"][3] * H)]
@@ -105,7 +106,27 @@ def khung_rieng(goc, qs):
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
         cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
     _tranh(cac_o, goc["mep"])
-    return {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
+    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
+    if trang_chu or goc.get("chu"):
+        k["chu"] = trang_chu or goc["chu"]
+        cho = chu.vung_chu(k)
+        for o in cac_o:
+            o["tranh"] = o["tranh"] + cho
+    return k
+
+
+def khung_chu(nen, trang_chu):
+    """Trang chu moi tren trang cung co voi khung nen."""
+    return khung_rieng(nen, chu.o_anh(nen, trang_chu["k"], trang_chu["l"]), trang_chu)
+
+
+def doi_co(k, nen):
+    """Khung tu sua k tren co trang moi (doi kho, le, bleed). Trang chu con du o thi dat lai tu dau, vi vung an toan cung doi."""
+    if k.get("chu") and (k["W"], k["H"], k["vung"]) != (nen["W"], nen["H"], nen["vung"]):
+        moi = khung_chu(nen, k["chu"])
+        if moi["n"] == k["n"]:
+            return moi
+    return khung_rieng(nen, ta_o(k), k.get("chu"))
 
 
 def khung_nen(k, ds):
@@ -229,7 +250,7 @@ def con_lai(k, nhom, giu, ds):
     """Bo cuc sau khi mot so anh khong con dung. giu(anh) -> bool. None neu khong con anh nao."""
     con = [a for a in doc_anh(k, nhom) if a and giu(a)]
     if not con:
-        return None
+        return (khung_rieng(k, []), []) if k.get("chu") else None
     if k["id"] == TU:
         for i in reversed(range(len(nhom))):
             if not (nhom[i] and giu(nhom[i])):
@@ -418,7 +439,7 @@ def thu_nho(k, canh):
     t = min(1, canh / max(k["W"], k["H"]))
     nho = lambda hop: [round(v * t) for v in hop]
     o = [dict(o, hop=nho(o["hop"]), anh=nho(o["anh"]), tranh=[nho(q) for q in o["tranh"]], vien=max(1, round(o["vien"] * t)) if o["vien"] else 0) for o in k["o"]]
-    return dict(k, W=round(k["W"] * t), H=round(k["H"] * t), o=o)
+    return dict(k, W=round(k["W"] * t), H=round(k["H"] * t), o=o, vung=(*(v * t for v in k["vung"][:3]), k["vung"][3]))
 
 
 def canh_bao(k, nhom, loai, cat={}):
@@ -447,9 +468,11 @@ def _nap_o(viec):
     return hinh.den_trang(im, den, hat) if den else im
 
 
-def ve(khung, nhom, nen, cat={}, den={}):
-    """den: {ten anh: kieu den trang}, xem hinh.DEN."""
+def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
+    """den: {ten anh: kieu den trang}, xem hinh.DEN. nhap: ban xem truoc, hien chu mau o truong chua go."""
     to = Image.new("RGB", (khung["W"], khung["H"]), nen)
+    if khung.get("chu"):
+        chu.ve_nen(to, khung)
     viec = [(a, o, cat.get(a["ten"]), den.get(a["ten"]), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
     with ThreadPoolExecutor(4) as p:
         for i, (o, im) in enumerate(zip(khung["o"], p.map(_nap_o, viec))):
@@ -471,7 +494,7 @@ def ve(khung, nhom, nen, cat={}, den={}):
                 mo.paste(the.getchannel("A").point(lambda v: v * 80 // 255), (3 * r, 3 * r))
                 to.paste((40, 35, 30), (px - 3 * r, py - 3 * r + r // 2), mo.filter(ImageFilter.GaussianBlur(r)))
             to.paste(the, (px, py), the)
-    return to
+    return chu.ve_chu(to, khung, nhap) if khung.get("chu") else to
 
 
 def _luu(im, path, dpi, icc=""):
@@ -511,8 +534,10 @@ def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}, den={}):
         else:
             ten = f"post_{i:02}_{ma}.jpg"
             _luu(im, ra / ten, 72)
-        dong.append(f"{ten} | {TAB[tab]} | {k['id']}: " + ", ".join(a["ten"] for a in nhom))
+        dong.append(f"{ten} | {TAB[tab]} | {L(*chu.KIEU[k['chu']['k']][0]) if k.get('chu') else k['id']}: " + ", ".join(a["ten"] for a in nhom))
         loi = [f"{nhom[i]['ten']}: {ly_do}" for i, ly_do in canh_bao(k, nhom, loai, cat)]
+        if k.get("chu"):
+            loi += [L(f"{t} is empty and was left out", f"{t} còn trống nên không in ra") for t in chu.con_mau(k["chu"])]
         dong += [f"   CHECK: {l}" for l in loi]
         can_xem += len(loi)
         bao(i, len(trang))
