@@ -1,4 +1,4 @@
-"""Cua so cua ghepanh: may chu nho chi nghe tren may nay, giao dien nam trong giao_dien.html."""
+"""Cua so cua Twofold: may chu nho chi nghe tren may nay, giao dien nam trong giao_dien.html."""
 import json
 import secrets
 import shutil
@@ -616,7 +616,7 @@ class Phien:
         if self.cua_so:
             import webview
             kq = self.cua_so.create_file_dialog(webview.FileDialog.FOLDER) if thu_muc else \
-                self.cua_so.create_file_dialog(webview.FileDialog.OPEN, file_types=("Ghép ảnh Update (*.zip)" if goi else "Ghép ảnh Project (*.ghp;*.ghepanh)",))
+                self.cua_so.create_file_dialog(webview.FileDialog.OPEN, file_types=("Twofold Update (*.zip)" if goi else "Twofold Project (*.tfp;*.ghp;*.ghepanh)",))
             return {"file": kq[0] if kq else ""}
         if sys.platform != "darwin":
             raise viec.Loi(L("No file dialog here.", "Không có hộp thoại chọn file."))
@@ -775,7 +775,7 @@ class MayChu(ThreadingHTTPServer):
 
 
 def nhan_mo_file():
-    """Bam dup file .ghp trong Finder thi mo ngay trong cua so nay."""
+    """Bam dup file .tfp trong Finder thi mo ngay trong cua so nay."""
     try:
         import objc
         from webview.platforms.cocoa import BrowserView
@@ -797,7 +797,7 @@ def mo(file_save=""):
     url = f"http://127.0.0.1:{may.server_port}/?k={KHOA}"
     try:
         import webview
-        P.cua_so = webview.create_window("Ghép ảnh", url, width=1360, height=880, min_size=(1000, 640), background_color="#121214")  # cung mau man hinh khoi dong, khoi chop trang
+        P.cua_so = webview.create_window("Twofold", url, width=1360, height=880, min_size=(1000, 640), background_color="#121214")  # cung mau man hinh khoi dong, khoi chop trang
         P.cua_so.events.closing += P.luu_khi_dong
         if sys.platform == "darwin":
             nhan_mo_file()

@@ -1,7 +1,7 @@
-"""Du an: moi buoi tiec mot thu muc, trong do co file du an .ghp, anh da loc va cac ban xuat.
+"""Du an: moi buoi tiec mot thu muc, trong do co file du an .tfp, anh da loc va cac ban xuat.
 
 2026-12-12_Nhan-Thu/
-    2026-12-12_Nhan-Thu.ghp, Selects/<bo suu tap>/, Export/<san pham>/, Previous/<gio>_<san pham>/
+    2026-12-12_Nhan-Thu.tfp, Selects/<bo suu tap>/, Export/<san pham>/, Previous/<gio>_<san pham>/
 
 File save la JSON, khong chua anh, chi ghi anh nao o dau:
 {phan_mem, phien_ban, ten, ngay, thu_muc, thu_muc_canh,      thu muc anh goc: duong dan day du va duong dan tinh tu du an
@@ -27,7 +27,7 @@ from PIL import Image
 import viec
 from viec import L, bo_dau, ten_file
 
-DUOI, DUOI_CU = ".ghp", ".ghepanh"
+DUOI, DUOI_CU = ".tfp", (".ghp", ".ghepanh")  # Twofold Project; hai duoi cu cua luc app con ten Ghep anh, mo ra se doi sang .tfp
 PHIEN_BAN = 5  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
 SO_TU_DONG = 20  # giu bay nhieu ban auto save gan nhat; ban nguoi dung tu luu thi giu mai
 CACH_TU_DONG = 5 * 60
@@ -191,7 +191,7 @@ def doc(f):
     except OSError:
         raise viec.Loi(L(f"Could not open {f}", f"Không mở được {f}"))
     except (ValueError, KeyError, TypeError):
-        raise Hong(L(f"{Path(f).name} is not a Ghép ảnh project, or it is damaged.", f"{Path(f).name} không phải dự án của Ghép ảnh, hoặc đã hỏng."))
+        raise Hong(L(f"{Path(f).name} is not a Twofold project, or it is damaged.", f"{Path(f).name} không phải dự án của Twofold, hoặc đã hỏng."))
     if d["phien_ban"] > PHIEN_BAN:
         raise viec.Loi(L("This project was made with a newer version. Update the app to open it.", "Dự án này được tạo bằng phiên bản mới hơn. Cập nhật app rồi mở lại."))
     d["ban_goc"] = d["phien_ban"]  # chi dung trong bo nho, de biet file vua duoc nang cap
@@ -317,7 +317,7 @@ def tim(thu_muc):
     """File save cua du an gan nhat dung thu muc anh nay, hoac None."""
     f = next((Path(t["file"]) for t in danh_sach() if t["thu_muc"] == str(thu_muc)), None)
     if not f and thu_muc and Path(thu_muc).is_dir():  # ban cu luu thang trong thu muc anh
-        f = next((p for p in sorted(Path(thu_muc).glob("*" + DUOI_CU)) if not p.name.startswith(".")), None)
+        f = next((p for p in sorted(Path(thu_muc).glob("*" + DUOI_CU[1])) if not p.name.startswith(".")), None)
     return f
 
 

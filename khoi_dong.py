@@ -1,4 +1,4 @@
-"""Chon ban code de chay: ban cai kem, hoac ban cap nhat moi hon trong ~/.ghepanh/ban.
+"""Chon ban code de chay: ban cai kem, hoac ban cap nhat moi hon trong ~/.twofold/ban.
 Ban cap nhat khong mo len duoc thi lan sau tu lui ve ban truoc. File nay khong nam trong goi cap nhat."""
 import json
 import os
@@ -10,7 +10,7 @@ from pathlib import Path
 
 NEN = 1  # doi thu vien di kem thi tang so nay: goi cap nhat can nen moi hon se duoc bao cai lai tu dau
 GOC = Path(__file__).resolve().parent / "app"
-NHA = Path(os.environ.get("GHEPANH_HOME", Path.home() / ".ghepanh"))
+NHA = Path(os.environ.get("GHEPANH_HOME", Path.home() / ".twofold"))
 F = NHA / "tinh_trang.json"
 
 
@@ -38,6 +38,9 @@ def chon(t):
 
 def main():
     app = os.environ.get("GHEPANH_APP")
+    cu = Path.home() / ".ghepanh"  # cai dat cua luc app con ten Ghep anh
+    if cu.is_dir() and not NHA.exists():
+        cu.rename(NHA)
     if app:  # mo tu .app thi khong co Terminal de doc loi
         NHA.mkdir(parents=True, exist_ok=True)
         fd = os.open(NHA / "nhat_ky.txt", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -51,7 +54,7 @@ def main():
     os.environ.update(GHEPANH_NEN=str(NEN), GHEPANH_GOC=str(GOC))
     sys.path.insert(0, str(p))
     try:
-        runpy.run_path(str(p / "ghepanh.py"), run_name="__main__")
+        runpy.run_path(str(p / "twofold.py"), run_name="__main__")
     except Exception:
         traceback.print_exc()
         t = {**t, **doc(F, {})}
@@ -61,7 +64,7 @@ def main():
             lenh = [app] if app else [sys.executable, str(Path(__file__).resolve())]
             os.execv(lenh[0], [*lenh, *sys.argv[1:]])
         if app:
-            subprocess.run(["osascript", "-e", f'display alert "Ghép ảnh could not open" message "Không mở được app. Log / Nhật ký: {NHA}/nhat_ky.txt"'])
+            subprocess.run(["osascript", "-e", f'display alert "Twofold could not open" message "Không mở được app. Log / Nhật ký: {NHA}/nhat_ky.txt"'])
         sys.exit(1)
 
 

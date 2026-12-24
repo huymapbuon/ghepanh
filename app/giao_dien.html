@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light dark">
-<title>Ghép ảnh</title>
+<title>Twofold</title>
 <style>
 /* Kinh chi nam o lop dieu khien. Vung xem anh la xam trung tinh de khong lam sai cam nhan mau. */
 :root{
@@ -306,11 +306,12 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #mo-dau{position:fixed;inset:0;z-index:99;background:#121214;color:#f6f6f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:default;transition:opacity .25s}
 #mo-dau.het{opacity:0}
 #mo-dau svg{height:112px}
+#mo-dau g g{transform-origin:512px 0}
 #mo-dau h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em}
 </style>
 </head>
 <body>
-<div id="mo-dau" aria-hidden="true"><svg viewBox="0 0 500 560"><rect width="284" height="560" rx="30" fill="#f6f6f4"/><rect x="320" width="180" height="262" rx="30" fill="#a3a3a4"/><rect x="320" y="298" width="180" height="262" rx="30" fill="#ffc21f"/><g fill="none" stroke="#1b1b1d" stroke-width="26"><circle cx="110" cy="264" r="62"/><circle cx="174" cy="296" r="62"/></g></svg><h1>Ghép ảnh</h1></div>
+<div id="mo-dau" aria-hidden="true"><svg viewBox="222 222 580 582"><g stroke-width="26" stroke-linejoin="round"><g class="trai"><path d="M236 236 L492 314 L492 790 L236 712Z" fill="#f6f6f4" stroke="#f6f6f4"/></g><g class="phai"><path d="M532 314 L788 236 L788 448 L532 526Z" fill="#b4b4b5" stroke="#b4b4b5"/><path d="M532 578 L788 500 L788 712 L532 790Z" fill="#ffc21f" stroke="#ffc21f"/></g></g></svg><h1>Twofold</h1></div>
 <main id="vung" tabindex="-1"></main>
 
 <nav class="kinh" id="buoc"><div class="gat">
@@ -417,7 +418,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <label class="ten" for="ten-moc" style="margin-top:14px" data-l="Tên phiên bản">Version Name</label><div class="hang"><input type="text" id="ten-moc" spellcheck="false"><button class="nut" id="luu-moc" data-l="Lưu">Save</button></div><div id="ls-ds"></div>
   <button class="chinh" id="dong-ls" data-l="Xong">Done</button></dialog>
 <dialog id="da"><h2></h2><p class="nhac" id="da-file" style="overflow-wrap:anywhere"></p>
-  <label class="ten" for="da-ten" style="margin-top:14px" data-l="Tên dự án">Project Name</label><div class="hang"><input type="text" id="da-ten" spellcheck="false"><button class="nut" id="da-luu" data-l="Đổi tên">Rename</button></div><p class="nhac" data-l="Đổi cả tên thư mục và file .ghp.">Renames the project folder and the .ghp file.</p>
+  <label class="ten" for="da-ten" style="margin-top:14px" data-l="Tên dự án">Project Name</label><div class="hang"><input type="text" id="da-ten" spellcheck="false"><button class="nut" id="da-luu" data-l="Đổi tên">Rename</button></div><p class="nhac" data-l="Đổi cả tên thư mục và file .tfp.">Renames the project folder and the .tfp file.</p>
   <div class="muc" style="margin-top:14px"><button class="nut" id="da-bo" data-l="Bỏ khỏi danh sách">Remove from List</button><p class="nhac" data-l="File giữ nguyên, mở lại được bằng Mở dự án.">Files stay in place. Use Open Project to open it again.</p></div>
   <div class="muc"><button class="nut" id="da-rac"></button><p class="nhac" data-l="Chuyển cả thư mục dự án, gồm Selects và Export. Ảnh gốc không bị đụng tới.">Moves the whole project folder, including Selects and Export. Source photos are not touched.</p></div>
   <p class="loi" id="da-tin"></p><button class="chinh" id="dong-da" data-l="Xong">Done</button></dialog>
@@ -872,7 +873,7 @@ $("#ngon_ngu").onchange=async e=>{const v=e.target.value;try{if(dang)throw Error
 
 /* ---- tro giup: moi phan mot muc, mo dung phan dang lam ---- */
 const HD=[
-  [L("Getting Started","Bắt đầu"),L("Ghép ảnh prepares a first layout. Every decision after that is yours.","Ghép ảnh dàn sẵn bố cục đầu tiên. Từ đó trở đi bạn toàn quyền quyết định."),[
+  [L("Getting Started","Bắt đầu"),L("Twofold prepares a first layout. Every decision after that is yours.","Twofold dàn sẵn bố cục đầu tiên. Từ đó trở đi bạn toàn quyền quyết định."),[
     ["1. "+L("Import","Nhập"),L("Choose a photo folder, name the project and pick an output size.","Chọn thư mục ảnh, đặt tên dự án và chọn kích thước sản phẩm.")],
     ["2. "+L("Library","Thư viện"),L("Review the photos picked for you, sorted into Decor, Backdrop, Ceremony and Party.","Xem lại ảnh đã chọn sẵn, chia theo Trang trí, Backdrop, Lễ cưới và Tiệc.")],
     ["3. "+L("Layout","Dàn trang"),L("Change photos, templates, frames and pages.","Đổi ảnh, mẫu bố cục, khung và trang.")],
@@ -906,7 +907,7 @@ const HD=[
     [L("Selects","Ảnh đã chọn"),L("Copies of the selected originals, sorted by collection.","Bản sao ảnh gốc đã chọn, chia theo bộ sưu tập.")],
     [L("Previous exports","Bản xuất cũ"),L("Exporting again moves the earlier files to Previous.","Xuất lại thì file cũ được chuyển vào Previous.")],
     [L("Print","In ấn"),L("Set bleed, margin, fold and CMYK profile in Layout, following your print lab.","Đặt bleed, lề, gáy và ICC CMYK ở bước Dàn trang, theo xưởng in.")]]],
-  [L("Versions and Storage","Phiên bản và lưu trữ"),L("One .ghp file holds the whole project.","Một file .ghp chứa toàn bộ dự án."),[
+  [L("Versions and Storage","Phiên bản và lưu trữ"),L("One .tfp file holds the whole project.","Một file .tfp chứa toàn bộ dự án."),[
     [L("Auto Save","Tự động lưu"),L("Every change is saved within seconds. Restore points are kept as you work.","Mọi thay đổi được lưu sau vài giây. Các mốc khôi phục được giữ trong lúc làm.")],
     [L("Save","Lưu"),L("Click Save or press ⌘S to name a version. Named versions stay until you delete the project.","Bấm Lưu hoặc nhấn ⌘S để đặt tên phiên bản. Phiên bản có tên được giữ tới khi xóa dự án.")],
     [L("Undo","Hoàn tác"),L("⌘Z and ⇧⌘Z, up to 60 steps.","⌘Z và ⇧⌘Z, tối đa 60 bước.")],
@@ -915,11 +916,11 @@ const HD=[
     [L("Check for Updates","Kiểm tra cập nhật"),L("The app looks for updates only when you click. If there is one, click Update, then quit and reopen the app.","App chỉ tìm bản mới khi bạn bấm. Có bản mới thì bấm Cập nhật, rồi thoát và mở lại app.")],
     [L("Install from File","Cài từ file"),L("In More Options. Installs an update .zip without internet.","Trong Tùy chọn khác. Cài gói .zip khi không có mạng.")],
     [L("Restore Previous Version","Khôi phục bản trước"),L("In More Options. Returns to the version you used before. A version that fails to open is skipped automatically.","Trong Tùy chọn khác. Quay về bản bạn dùng trước đó. Bản không mở được sẽ tự bị bỏ qua.")]]],
-  [L("Installation","Cài đặt máy khác"),L("Install Ghép ảnh on another Mac with the .dmg file.","Cài Ghép ảnh lên máy Mac khác bằng file .dmg."),[
+  [L("Installation","Cài đặt máy khác"),L("Install Twofold on another Mac with the .dmg file.","Cài Twofold lên máy Mac khác bằng file .dmg."),[
     [L("Requirements","Yêu cầu"),L("A Mac with Apple silicon (M1 or later) and macOS 13 or later. Intel Macs and Windows are not supported.","Mac chip Apple (M1 trở lên) và macOS 13 trở lên. Không chạy trên Mac chip Intel và Windows.")],
     ["Apple Vision",L("On macOS 15 or later it rates the overall look and the faces. On macOS 13 and 14 it rates faces only, so star ratings can differ between Macs.","macOS 15 trở lên chấm cả thẩm mỹ lẫn khuôn mặt. macOS 13 và 14 chỉ chấm khuôn mặt, nên số sao có thể khác nhau giữa các máy.")],
-    [L("Install","Cài"),L("Open the .dmg and drag Ghép ảnh into Applications.","Mở file .dmg, kéo Ghép ảnh vào Applications.")],
-    [L("First launch","Lần đầu mở"),L("macOS blocks the app because it is not registered with Apple. Click Done, not Move to Trash. Open System Settings > Privacy & Security, scroll down, click Open Anyway next to Ghép ảnh and enter the Mac password. This is needed once.","macOS sẽ chặn vì app không đăng ký với Apple. Bấm Xong, đừng chuyển vào Thùng rác. Mở Cài đặt hệ thống > Quyền riêng tư & Bảo mật, kéo xuống, bấm Vẫn mở cạnh dòng Ghép ảnh rồi nhập mật khẩu máy. Chỉ cần làm một lần.")],
+    [L("Install","Cài"),L("Open the .dmg and drag Twofold into Applications.","Mở file .dmg, kéo Twofold vào Applications.")],
+    [L("First launch","Lần đầu mở"),L("macOS blocks the app because it is not registered with Apple. Click Done, not Move to Trash. Open System Settings > Privacy & Security, scroll down, click Open Anyway next to Twofold and enter the Mac password. This is needed once.","macOS sẽ chặn vì app không đăng ký với Apple. Bấm Xong, đừng chuyển vào Thùng rác. Mở Cài đặt hệ thống > Quyền riêng tư & Bảo mật, kéo xuống, bấm Vẫn mở cạnh dòng Twofold rồi nhập mật khẩu máy. Chỉ cần làm một lần.")],
     [L("Folder access","Quyền mở thư mục"),L("When macOS asks to access a folder, click Allow. To change it later, go to System Settings > Privacy & Security > Files and Folders.","Khi macOS hỏi quyền mở thư mục, bấm Cho phép. Muốn đổi lại thì vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Tệp và thư mục.")],
     [L("Move a project","Chuyển dự án"),L("Copy both the project folder and the photo folder to the other Mac, then click Open Project. If the photos are not found, click Locate.","Chép cả thư mục dự án và thư mục ảnh sang máy kia, rồi bấm Mở dự án. Không thấy ảnh thì bấm Chỉ vị trí.")],
     [L("Other AI services","Các AI khác"),L("Keys are saved on each Mac and are not part of a project. API use is billed separately from chat plans such as Claude Pro or ChatGPT Plus. Online services receive reduced copies of your photos.","Key lưu riêng trên từng máy, không nằm trong dự án. API tính tiền riêng, không gồm trong gói chat như Claude Pro hay ChatGPT Plus. Các hãng online nhận bản thu nhỏ của ảnh.")]]],
@@ -930,8 +931,9 @@ function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x]
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
 
-/* ---- man hinh khoi dong: logo dung yen mot lat roi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
-{const m=$("#mo-dau"),het=()=>{m.classList.add("het");setTimeout(()=>m.remove(),250)};if(location.hash)m.remove();else{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(het,900)));setTimeout(het,4000);  /* tinh gio tu luc cua so ve hinh dau tien, vi tren Mac cua so hien tre hon trang; cua so bi che thi khong ve, nen co them moc 4 giay */
+/* ---- man hinh khoi dong: logo mo ra mot lan roi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
+{const m=$("#mo-dau"),het=()=>{m.classList.add("het");setTimeout(()=>m.remove(),250)};if(location.hash)m.remove();else{requestAnimationFrame(()=>{if(!yen())for(const g of m.querySelectorAll("g g"))g.animate([{transform:"scaleX(.15)",opacity:0},{transform:"none",opacity:1}],{duration:620,easing:RA});  /* hai trang mo ra tu nep gap */
+  requestAnimationFrame(()=>setTimeout(het,1150))});setTimeout(het,4000);  /* tinh gio tu luc cua so ve hinh dau tien, vi tren Mac cua so hien tre hon trang; cua so bi che thi khong ve, nen co them moc 4 giay */
   addEventListener("pointerdown",het,{once:true});addEventListener("keydown",het,{once:true})}}
 /* ---- cap nhat: chi chay khi bam. Mot nut chinh doi theo tung buoc: kiem tra, cap nhat ---- */
 let banMoi="";  /* so ban moi vua tim thay */

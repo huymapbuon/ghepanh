@@ -9,10 +9,10 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-NHA = Path(os.environ.get("GHEPANH_HOME", Path.home() / ".ghepanh"))
+NHA = Path(os.environ.get("GHEPANH_HOME", Path.home() / ".twofold"))
 F_CD = NHA / "caidat.json"
 MAC_DINH = {
-    "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "GhepAnh"), "nen": "#FFFFFF", "max_slide": 10,
+    "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "Twofold"), "nen": "#FFFFFF", "max_slide": 10,
     "bleed_mm": 5, "le_mm": 15, "khe_mm": 4, "gay_mm": 20, "tung_trang": False, "icc": "",
     "ai_hang": "vision", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en",  # key va model luu rieng tung hang
 }
@@ -20,7 +20,7 @@ TS = json.loads((Path(__file__).resolve().parent / "thong_so.json").read_text(en
 SO_ANH_TB = {"bai-dang": 4, "carousel": 1.5, "album": 3.5}  # so anh muon co moi bai / moi slide / moi trang doi
 SO_BAI_GOI_Y = {"bai-dang": 8, "carousel": 10, "album": 15}  # so bai, so slide, so trang doi
 GIOI_HAN = {"bleed_mm": (0, 20), "le_mm": (0, 50), "khe_mm": (0, 30), "gay_mm": (0, 50), "max_slide": (4, 35)}
-APP = "Ghép ảnh" if os.environ.get("GHEPANH_APP") else "Terminal"  # chay tu .app hay tu lenh
+APP = "Twofold" if os.environ.get("GHEPANH_APP") else "Terminal"  # chay tu .app hay tu lenh
 
 
 class Loi(Exception):

@@ -1,4 +1,4 @@
-# ghepanh
+# Twofold
 
 Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền mạch và album in. Chạy offline trên máy Mac.
 
@@ -14,16 +14,16 @@ Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền m�
 
 **Các bước**
 
-1. Mở `GhepAnh-1.0.dmg`, kéo **Ghép ảnh** vào thư mục **Applications**.
-2. Bấm đúp Ghép ảnh trong Applications. macOS sẽ chặn, vì app không đăng ký với Apple. Bấm **Xong** (Done), đừng bấm chuyển vào Thùng rác.
-3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật** (System Settings > Privacy & Security), kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Ghép ảnh, rồi nhập mật khẩu máy.
+1. Mở `Twofold-1.0.dmg`, kéo **Twofold** vào thư mục **Applications**.
+2. Bấm đúp Twofold trong Applications. macOS sẽ chặn, vì app không đăng ký với Apple. Bấm **Xong** (Done), đừng bấm chuyển vào Thùng rác.
+3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật** (System Settings > Privacy & Security), kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Twofold, rồi nhập mật khẩu máy.
 4. Khi macOS hỏi quyền mở thư mục ảnh, bấm **Cho phép** (Allow). Lỡ từ chối thì bật lại ở **Quyền riêng tư & Bảo mật > Tệp và thư mục**.
 
 Bước 2 và 3 chỉ làm một lần, từ lần sau bấm đúp là mở.
 
 **Chuyển dự án sang máy khác:** chép cả thư mục dự án và thư mục ảnh, rồi bấm **Open Project**. Không thấy ảnh thì bấm **Locate** để chỉ lại chỗ. API key không đi theo dự án, phải nhập lại trên từng máy.
 
-App không mở được thì gửi file `~/.ghepanh/nhat_ky.txt` để tìm lỗi (trong Finder bấm ⇧⌘G rồi dán đường dẫn).
+App không mở được thì gửi file `~/.twofold/nhat_ky.txt` để tìm lỗi (trong Finder bấm ⇧⌘G rồi dán đường dẫn).
 
 ## Dùng
 
@@ -52,7 +52,7 @@ Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Pr
 
 ```
 2026-12-12_Nhan-Thu/
-    2026-12-12_Nhan-Thu.ghp       file dự án
+    2026-12-12_Nhan-Thu.tfp       file dự án
     Selects/                      Decor, Backdrop, Ceremony, Party
     Export/
         Facebook-Post-1080x1350/
@@ -62,22 +62,22 @@ Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Pr
 
 - Tên thư mục và file luôn không dấu, ngày theo dạng năm-tháng-ngày để tự xếp đúng thứ tự.
 - App tự lưu sau mỗi thao tác. **Save** (⌘S) đặt tên cho một phiên bản để quay lại sau.
-- Dự án của bản trước (`.ghepanh`) mở ra sẽ được đổi sang `.ghp` và tên không dấu.
+- Dự án của bản trước (`.ghp`, `.ghepanh`) mở ra sẽ được đổi sang `.tfp`.
 - Muốn lên Google Drive: cài Google Drive cho máy tính rồi chọn một thư mục trong Drive ở mục Location.
 - Mỗi lần xuất có `report.txt`: ảnh nào ở đâu, ảnh nào bị loại và vì sao, chỗ nào cần kiểm tra (tìm chữ `CHECK`).
 
 ## Dung lượng
 
-App không lưu bản sao ảnh. Ảnh xem trước nằm trong bộ nhớ (tối đa 300 MB) và mất khi thoát. Thư mục `~/.ghepanh` chỉ có cài đặt, danh sách dự án và số liệu phân tích. File `.ghp` có một ảnh bìa nhỏ khoảng 20 đến 40 KB để nhận ra dự án.
+App không lưu bản sao ảnh. Ảnh xem trước nằm trong bộ nhớ (tối đa 300 MB) và mất khi thoát. Thư mục `~/.twofold` chỉ có cài đặt, danh sách dự án và số liệu phân tích. File `.tfp` có một ảnh bìa nhỏ khoảng 20 đến 40 KB để nhận ra dự án.
 
 ## Chạy bằng Terminal (tùy chọn)
 
-Giải nén `ghepanh.zip`, gõ `bash ` (có dấu cách), kéo file `cai_dat.sh` vào Terminal, bấm Return, rồi mở cửa sổ Terminal mới.
+Giải nén `twofold.zip`, gõ `bash ` (có dấu cách), kéo file `cai_dat.sh` vào Terminal, bấm Return, rồi mở cửa sổ Terminal mới.
 
 ```
-ghepanh social ~/Pictures/EventA --nen-tang instagram --so-anh 30
-ghepanh social ~/Pictures/EventA --nen-tang tiktok --carousel --so-anh 15
-ghepanh album ~/Pictures/EventA --kho 25x35 --so-anh 55 --luu-vao ~/Desktop/EventA
+twofold social ~/Pictures/EventA --nen-tang instagram --so-anh 30
+twofold social ~/Pictures/EventA --nen-tang tiktok --carousel --so-anh 15
+twofold album ~/Pictures/EventA --kho 25x35 --so-anh 55 --luu-vao ~/Desktop/EventA
 ```
 
 ## Cách chọn ảnh: thang 0 đến 5 sao
@@ -133,10 +133,10 @@ Khổ tự nhập là khổ **một trang**, không phải khổ khi mở ra. T�
 
 ## Cập nhật
 
-Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **Update**. App chỉ hỏi GitHub khi bạn bấm. Trong **More Options** có **Install from File…** (file `ghepanh.zip`, dùng khi không có mạng) và **Restore Previous Version**.
+Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **Update**. App chỉ hỏi GitHub khi bạn bấm. Trong **More Options** có **Install from File…** (file `twofold.zip`, dùng khi không có mạng) và **Restore Previous Version**.
 
 App kiểm từng file trong gói trước khi cài. Cài xong thì thoát (⌘Q) rồi mở lại. Phiên bản không mở được thì app tự về bản trước. Phiên bản nào đổi cả thư viện đi kèm thì app báo cài lại bằng `.dmg`.
 
 ## Gỡ
 
-Xóa Ghép ảnh trong Applications và thư mục `~/.ghepanh`. Dự án của bạn nằm ở nơi lưu đã chọn, không bị xóa. Nếu có cài lệnh Terminal thì xóa thêm `~/.local/bin/ghepanh` và hai dòng "them boi ghepanh" cuối file `~/.zshrc`.
+Xóa Twofold trong Applications và thư mục `~/.twofold`. Dự án của bạn nằm ở nơi lưu đã chọn, không bị xóa. Nếu có cài lệnh Terminal thì xóa thêm `~/.local/bin/twofold` và hai dòng "them boi twofold" cuối file `~/.zshrc`.

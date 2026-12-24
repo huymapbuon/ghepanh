@@ -1,5 +1,5 @@
-"""Cap nhat code cua tool tu file ghepanh.zip tren may, hoac tu trang phat hanh GitHub (KHO).
-Chi chay khi nguoi dung bam. Ban moi nam rieng trong ~/.ghepanh/ban, ban cu giu nguyen de lui ve."""
+"""Cap nhat code cua tool tu file twofold.zip tren may, hoac tu trang phat hanh GitHub (KHO).
+Chi chay khi nguoi dung bam. Ban moi nam rieng trong ~/.twofold/ban, ban cu giu nguyen de lui ve."""
 import hashlib
 import json
 import os
@@ -76,7 +76,7 @@ def cai(f):
         with zipfile.ZipFile(f) as z:
             ten = min((n for n in z.namelist() if re.fullmatch(r"([^/]+/)?app/ban\.json", n)), key=len, default="")
             if not ten:
-                raise viec.Loi(viec.L("This is not an update package. Choose ghepanh.zip.", "Đây không phải gói cập nhật. Chọn file ghepanh.zip."))
+                raise viec.Loi(viec.L("This is not an update package. Choose twofold.zip.", "Đây không phải gói cập nhật. Chọn file twofold.zip."))
             b = _kiem_ban(json.loads(z.read(ten)))
             if thu_tu(b["so"]) <= thu_tu(SO):
                 raise viec.Loi(viec.L(f"This package is version {b['so']}. You already have {SO}.", f"Gói này là phiên bản {b['so']}. Máy đang dùng {SO}."))
@@ -133,5 +133,5 @@ def xem_moi():
 
 def cai_tu_xa():
     with tempfile.TemporaryDirectory() as d:
-        _tai("ghepanh.zip", f := Path(d) / "ghepanh.zip")
+        _tai("twofold.zip", f := Path(d) / "twofold.zip")
         return cai(f)

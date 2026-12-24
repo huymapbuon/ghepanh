@@ -183,10 +183,10 @@ def tim_file(goc):
     for noi, con, files in os.walk(goc):
         con[:] = [c for c in con if not c.startswith(".") and not c.endswith((".lrdata", ".photoslibrary", ".app"))
                   and not (re.match(r"\d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d ", c) and os.path.exists(os.path.join(noi, c, "bao_cao.txt")))]
-        if any(f.endswith((".ghp", ".ghepanh")) for f in files) and noi != str(goc):  # thu muc du an nam trong thu muc anh
+        if any(f.endswith((".tfp", ".ghp", ".ghepanh")) for f in files) and noi != str(goc):  # thu muc du an nam trong thu muc anh
             con[:] = []
             continue
-        kq += [Path(noi, f) for f in files if not f.startswith(".") and not f.endswith((".ghp", ".ghepanh"))]
+        kq += [Path(noi, f) for f in files if not f.startswith(".") and not f.endswith((".tfp", ".ghp", ".ghepanh"))]
     return sorted(kq, key=lambda p: str(p).lower())
 
 

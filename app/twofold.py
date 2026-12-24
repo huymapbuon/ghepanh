@@ -1,4 +1,4 @@
-"""ghepanh: ghep anh tiec cho social va album in. Khong tham so thi mo cua so."""
+"""twofold: ghep anh tiec cho social va album in. Khong tham so thi mo cua so."""
 import argparse
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ def thanh_chu(ten, i, n):
 def main():
     cd = viec.doc_cd()  # doc truoc de biet ngon ngu
     nen_tang = {k["ma"]: k for k in viec.TS["social"]}
-    p = argparse.ArgumentParser(prog="ghepanh", description=L("Lay out event photos. Run 'ghepanh' alone to open the window.", "Ghép ảnh tiệc. Gõ 'ghepanh' không kèm gì để mở cửa sổ."))
+    p = argparse.ArgumentParser(prog="twofold", description=L("Lay out event photos. Run 'twofold' alone to open the window.", "Ghép ảnh tiệc. Gõ 'twofold' không kèm gì để mở cửa sổ."))
     p.add_argument("mang", nargs="?", choices=["social", "album"], help=L("leave empty to open the window", "bỏ trống để mở cửa sổ"))
     p.add_argument("thu_muc", nargs="?", help=L("photo folder", "thư mục ảnh"))
     p.add_argument("--nen-tang", choices=list(nen_tang), help=L("social: preset (default instagram)", "social: chọn preset (mặc định instagram)"))
@@ -24,7 +24,7 @@ def main():
     p.add_argument("--sat-mep", action="store_true", help=L("full bleed, no margins", "tràn viền, không lề"))
     p.add_argument("--ai", action="store_true", help=L("also rate with the AI set in Preferences", "chấm thêm bằng AI đã chọn trong Tùy chọn"))
     p.add_argument("--luu-vao", metavar="THU_MUC", help=L("output folder for this run (default: the one set in the window)", "nơi lưu cho lần chạy này (mặc định: nơi đã chọn trong cửa sổ)"))
-    if len(sys.argv) == 2 and sys.argv[1].endswith((".ghp", ".ghepanh")):  # mo thang mot file save
+    if len(sys.argv) == 2 and sys.argv[1].endswith((".tfp", ".ghp", ".ghepanh")):  # mo thang mot file save
         import cua_so
         return cua_so.mo(Path(sys.argv[1]).expanduser().resolve())
     a = p.parse_args()
@@ -32,7 +32,7 @@ def main():
         import cua_so
         return cua_so.mo()
     if not a.thu_muc or not Path(a.thu_muc).expanduser().is_dir():
-        p.error(L("a photo folder is required, e.g. ghepanh album ~/Pictures/EventA", "cần thư mục ảnh, ví dụ: ghepanh album ~/Pictures/TiecA"))
+        p.error(L("a photo folder is required, e.g. twofold album ~/Pictures/EventA", "cần thư mục ảnh, ví dụ: twofold album ~/Pictures/TiecA"))
     album = a.mang == "album"
     if album and (a.carousel or a.nen_tang):
         p.error(L("--carousel and --nen-tang are for social only", "--carousel và --nen-tang chỉ dùng cho social"))
