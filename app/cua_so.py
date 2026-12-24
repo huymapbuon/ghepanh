@@ -318,7 +318,8 @@ class Phien:
 
     def sua_trang(self, d):
         """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
-        hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), them-trang, xoa-trang, doi-cho (d["toi"])."""
+        hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), tha (them khung d["h"] cho anh d["anh"]),
+        them-trang, trang-trang, xoa-trang, doi-cho (d["toi"])."""
         import dan_trang as dt
         self.sua_duoc()
         sp, i, v = self.sp, d["i"], d["viec"]
@@ -334,9 +335,12 @@ class Phien:
             moi = self.con_trong(nhom, tab)[0]
             trang[i] = (dt.chia_o(k, chon_o, d["ngang"]), nhom[:chon_o + 1] + [moi] + nhom[chon_o + 1:], tab)
         elif v == "bot":
-            if k["n"] < 2:
+            if k["n"] < 2 and k["id"] == dt.TU:  # trang tu dan: con lai trang trang
+                trang[i] = (dt.khung_rieng(k, []), [], tab)
+            elif k["n"] < 2:
                 return self.sua_trang({"viec": "xoa-trang", "i": i})
-            trang[i] = (*dt.doi_so(k, nhom, sp.ds, bot=chon_o), tab)
+            else:
+                trang[i] = (*dt.doi_so(k, nhom, sp.ds, bot=chon_o), tab)
         elif v == "hinh":
             qs = dt.ta_o(k)
             for q, h in zip(qs, d["o"]):
@@ -348,6 +352,16 @@ class Phien:
             for j in range(len(trang)) if d["cho"] == "het" else [i]:
                 q, n, t = trang[j]
                 trang[j] = (dt.dat_vien(q, [chon_o] if d["cho"] == "o" else range(q["n"]), min(.08, max(0, float(d["day"]))), bool(d["pola"]), d["mau"]), n, t)
+        elif v == "tha":
+            a = self.kq["anh"][d["anh"]]
+            if any(a is b for _, n, _ in trang for b in n):
+                raise viec.Loi(L("This photo is already placed.", "Ảnh này đã được dùng."))
+            h = [round(min(1, max(0, float(x))), 5) for x in d["h"]]
+            trang[i] = (dt.khung_rieng(k, dt.ta_o(k) + [{"h": h, "v": [0] * 4, "x": 0, "b": 0}]), nhom + [a], tab)
+            sp.cat.pop(a["ten"], None)
+        elif v == "trang-trang":
+            trang.insert(i + 1, (dt.khung_rieng(k, []), [], tab))
+            i += 1
         elif v == "them-trang":
             con = [a for a in self.con_trong([], tab) if a["tab"] == tab] or self.con_trong([], tab)
             ung = [q for q in sp.ds if q["trang"] == k["trang"] and q["n"] <= len(con)]
@@ -390,6 +404,8 @@ class Phien:
         """So thu tu cac anh chua dung, anh hop voi bo cuc nhat dung truoc."""
         import canh
         _, nhom, tab = self.sp.trang[d["tu"][0]]
+        if d["tu"][1] is None:  # chua chon khung nao
+            return {"anh": [i for i, a in sorted(enumerate(self.kq["anh"]), key=lambda x: (x[1]["tab"] != tab, -x[1]["tang"], x[1]["thu_tu"])) if not any(a is b for b in self.sp.dung)]}
         co = {a["ten"] for a in self.sp.dung}
         so = {a["ten"]: i for i, a in enumerate(self.kq["anh"])}
         con = [a for a in self.kq["anh"] if a["ten"] not in co]

@@ -44,7 +44,9 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Thay ảnh:** chọn khung, bấm đúp ảnh ở dải ảnh bên dưới.
 - **Số ảnh mỗi trang:** nút − và + ở bảng bên phải.
 - **Mẫu bố cục:** bấm hình mẫu ở bảng bên phải.
-- **Đổi kích thước khung:** chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. Giữ ⌘ và kéo bên trong khung để di chuyển.
+- **Đổi kích thước khung:** chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. 
+- **Di chuyển ảnh:** chọn ảnh rồi kéo nút tròn ở mép dưới, hoặc giữ ⌘ và kéo bên trong khung. Đường xanh hiện ra khi thẳng hàng.
+- **Trang trắng:** bấm Blank Page, kéo ảnh từ dải bên dưới thả vào trang. Khung nằm đúng chỗ thả, theo tỉ lệ ảnh. Giữ ⌥ để đặt đè lên ảnh khác.
 - **Chia khung, bỏ ảnh:** Split Vertical, Split Horizontal, Remove Photo (phím Delete).
 - **Vùng cắt:** kéo bên trong khung đang chọn, dùng thanh Zoom, Reset Crop để trả về.
 - **Viền:** chọn ảnh, chỉnh Width, Color, Even hoặc Polaroid ở mục Border. Width về 0 là bỏ viền. Kéo nút tròn ở mép trên của ảnh cũng đổi độ dày. Áp dụng được cho cả trang hoặc mọi trang.

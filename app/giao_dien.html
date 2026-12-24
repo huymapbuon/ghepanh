@@ -277,6 +277,8 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #vien-mau{display:flex;gap:8px;align-items:center}
 #vien-mau button{width:26px;height:26px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #8888}
 #vien-mau button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #8888,0 0 0 3px var(--chon)}
+.trong-khong{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#777;pointer-events:none}
+.o-moi{position:absolute;z-index:3;pointer-events:none;box-shadow:0 0 0 2px var(--chon);opacity:.85;background-size:cover}
 #sua .cao-thap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:10px}
 #sua input[type=range]{width:100%;accent-color:var(--chon)}
 .bc.dang .xem{box-shadow:0 0 0 3px var(--xanh),0 6px 22px #0000003d}
@@ -295,7 +297,8 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .bc .o .canh:is([data-c="4"],[data-c="5"],[data-c="6"],[data-c="7"])::after{width:10px;height:10px;border-radius:50%}
 .bc .o .nut-o{position:absolute;z-index:3;left:50%;width:24px;height:24px;margin-left:-12px;display:grid;place-items:center;border-radius:50%;background:var(--kinh-dac);color:var(--chu);box-shadow:0 1px 4px #0006;touch-action:none}
 .bc .o .nut-o svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.bc .o .nut-o[data-v="vien"]{cursor:ns-resize}
+.bc .o .nut-o[data-v="vien"]{cursor:ns-resize}.bc .o .nut-o[data-v="doi"]{cursor:move;bottom:12px}
+.giong{position:absolute;z-index:4;background:var(--xanh);pointer-events:none}
 .xem.keo-o{overflow:visible}.xem.keo-o>img{visibility:hidden}
 .bc .o .cat{background:var(--mo) center/cover}
 #khay .dai button.nham{box-shadow:0 0 0 3px var(--chon)}
@@ -422,8 +425,9 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   </section>
   <section>
     <h2 data-l="Trang">Page</h2>
-    <div class="o4"><button class="nut" id="them-trang" data-l="Thêm trang">Add Page</button><button class="nut" id="xoa-trang" data-l="Xóa trang">Delete Page</button>
-      <button class="nut" id="len" data-l="Chuyển lên">Move Up</button><button class="nut" id="xuong" data-l="Chuyển xuống">Move Down</button></div>
+    <div class="o4"><button class="nut" id="them-trang" data-l="Thêm trang">Add Page</button><button class="nut" id="trang-trang" data-l="Trang trắng">Blank Page</button>
+      <button class="nut" id="len" data-l="Chuyển lên">Move Up</button><button class="nut" id="xuong" data-l="Chuyển xuống">Move Down</button>
+      <button class="nut" id="xoa-trang" data-l="Xóa trang">Delete Page</button></div>
   </section>
 </aside>
 <div class="kinh" id="khay" hidden><div class="hang"><p></p><button class="nut" id="dong-khay" data-l="Bỏ chọn">Deselect</button></div><div class="dai"></div></div>
@@ -712,7 +716,7 @@ function veBc(){
     const hong=s=>t.can.some(c=>c[0]===s)?" hong":"",so=o=>t.can.length?[el("b",{className:"so-o",textContent:o.so})]:[],cho=o=>`left:${100*o.x}%;top:${100*o.y}%;width:${100*o.w}%;height:${100*o.h}%`+(o.xoay?`;transform:rotate(${-o.xoay}deg)`:"");
     const sua=buoc===3,anh=theAnh(hinh("xem",i,t.ma),t.ma);
     const x=sua?el("div",{className:"xem",style:`aspect-ratio:${t.tl};background:${D.cd.nen}`},anh,...t.o.map((o,s)=>el("button",{className:"o"+hong(s),"data-t":i,"data-s":s,"data-anh":o.anh,title:A.anh[o.anh].ten,"aria-label":A.anh[o.anh].ten,
-        style:cho(o),onclick:e=>bamO(e.currentTarget,e),ondblclick:e=>dupO(e.currentTarget)},...so(o))))
+        style:cho(o),onclick:e=>bamO(e.currentTarget,e),ondblclick:e=>dupO(e.currentTarget)},...so(o))),...(t.o.length?[]:[el("p",{className:"trong-khong",textContent:L("Drag photos here from the strip below.","Kéo ảnh từ dải bên dưới vào đây.")})]))
       :el("button",{className:"xem","aria-label":mo,style:`aspect-ratio:${t.tl}`,onclick:()=>soi("xem",i)},anh,...(t.can.length?t.o.map((o,s)=>el("i",{className:"chi"+hong(s),style:cho(o)},...so(o))):[]));
     if(B.loai==="carousel")for(let s=1;s<t.trang;s++)x.append(el("i",{className:"vach",style:`left:${100*s/t.trang}%`}));
     return el("article",{className:"bc","data-i":i},x,el("div",{className:"duoi"},el("span",{textContent:`${i+1}. ${so1(t.o.length,"photo","photos","ảnh")}${t.tu?L(", custom",", tùy chỉnh"):""}`}),...(sua?[el("button",{className:"nut",textContent:"⤢",title:mo,"aria-label":mo,onclick:e=>{e.stopPropagation();soi("xem",i)}}),lat(i,false),lat(i,true)]:[])),...t.can.map(([s,c])=>[t.o[s].so,c]).sort((a,b)=>a[0]-b[0]).map(([s,c])=>el("p",{className:"loi",textContent:L(`Photo ${s}: `,`Ảnh ${s}: `)+c})))})))}
@@ -732,7 +736,7 @@ async function veLai(b){
 const chonTrang=thu(async(i,cuon)=>{
   if(!B||buoc!==3)return;const hien=B.trang.flatMap((t,j)=>!tab||t.tab===tab?[j]:[]);oTrang=hien.includes(i)?i:hien[0];
   $$(".bc").forEach(b=>b.classList.toggle("dang",+b.dataset.i===oTrang));veSua();if(cuon)$(`.bc[data-i="${oTrang}"]`)?.scrollIntoView({block:"center"});
-  const n=++lanMau,m=await goi("mau",{i:oTrang});if(n===lanMau&&buoc===3)veMau(m)});
+  const n=++lanMau,m=await goi("mau",{i:oTrang});if(n===lanMau&&buoc===3){veMau(m);if(!nhat&&B.trang[oTrang].tu)moKhay(oTrang,null)}});
 function veMau(m){
   const tl=m.ds[0]?.tl??1,k=$("#mau");k.classList.toggle("rong",tl>1.4);
   k.replaceChildren(...m.ds.map((q,j)=>{const b=el("button",{"aria-pressed":q.id===m.dang,"aria-label":L("Template ","Mẫu ")+(j+1),title:L("Template ","Mẫu ")+(j+1),onclick:()=>sua({viec:"mau",khung:q.id})});
@@ -750,7 +754,7 @@ const sua=thu(async(d,giu)=>{try{kiemCu();const r=await goi("sua-trang",{i:oTran
 $("#them-anh").onclick=()=>sua({viec:"them"});$("#bot-anh").onclick=()=>sua({viec:"bot",s:nhat?+nhat.dataset.s:B.trang[oTrang].o.length-1});
 const boAnh=()=>nhat&&sua({viec:"bot",s:+nhat.dataset.s});$("#bo-anh").onclick=boAnh;
 $("#chia-doc").onclick=()=>nhat&&sua({viec:"chia",s:+nhat.dataset.s,ngang:true},+nhat.dataset.s);$("#chia-ngang").onclick=()=>nhat&&sua({viec:"chia",s:+nhat.dataset.s,ngang:false},+nhat.dataset.s);
-$("#them-trang").onclick=()=>sua({viec:"them-trang"});$("#xoa-trang").onclick=()=>sua({viec:"xoa-trang"});$("#len").onclick=()=>sua({viec:"doi-cho",toi:false});$("#xuong").onclick=()=>sua({viec:"doi-cho",toi:true});
+$("#them-trang").onclick=()=>sua({viec:"them-trang"});$("#trang-trang").onclick=()=>sua({viec:"trang-trang"});$("#xoa-trang").onclick=()=>sua({viec:"xoa-trang"});$("#len").onclick=()=>sua({viec:"doi-cho",toi:false});$("#xuong").onclick=()=>sua({viec:"doi-cho",toi:true});
 
 function boNhac(){if(nhat){nhat.classList.remove("co");nhat.querySelectorAll(".canh,.nut-o,.cat").forEach(x=>x.remove());nhat=vc=null}$("#khay").hidden=true;$("#vung").style.paddingBottom=$("#vung").style.scrollPaddingBottom="";if(buoc===3)veSua()}
 function bamO(o,e){if(vuaKeo)return;if(e.detail<2)mucDup=nhat&&nhat!==o?+nhat.dataset.anh:null;if(nhat!==o)chonO(o)}
@@ -763,12 +767,19 @@ const chonO=thu(async o=>{
   if(!q.xoay)o.append(...[0,1,2,3,4,5,6,7].map(c=>el("span",{className:"canh","data-c":c})));
   datNutO(o,q);
   t===oTrang?veSua():chonTrang(t);
-  const con=(await goi("goi-y-thay",{tu:[t,s]})).anh;if(nhat!==o)return;  /* anh hop nhat dung truoc */
-  $("#khay p").textContent=L("Double-click another photo in the layout to swap.","Bấm đúp ảnh khác trong bố cục để đổi chỗ.")+" "+(con.length?L("Double-click a photo below to replace.","Bấm đúp ảnh dưới đây để thay."):L("All photos are already placed.","Mọi ảnh đều đã được dùng."));
+  await moKhay(t,s);if(nhat===o&&khayMoi)o.scrollIntoView({block:"nearest"})});
+let khayMoi=false;
+async function moKhay(t,s){  /* dai anh chua dung. s null: chua chon khung nao, dai anh de keo vao trang */
+  const o=nhat,con=(await goi("goi-y-thay",{tu:[t,s]})).anh;if(nhat!==o||oTrang!==t)return;  /* anh hop nhat dung truoc */
+  $("#khay p").textContent=!con.length?L("All photos are already placed.","Mọi ảnh đều đã được dùng."):o?L("Double-click a photo to replace the selected one, or drag it onto the page to add a frame.","Bấm đúp một ảnh để thay ảnh đang chọn, hoặc kéo ảnh vào trang để thêm khung."):L("Drag a photo onto the page. Hold ⌥ to place it on top of another photo.","Kéo ảnh vào trang. Giữ ⌥ để đặt đè lên ảnh khác.");
   $("#khay .dai").replaceChildren(...con.map(i=>el("button",{"data-anh":i,title:A.anh[i].ten,"aria-label":L("Replace with ","Thay bằng ")+A.anh[i].ten,style:`--tl:${Math.min(2.2,Math.max(.5,A.anh[i].tl))}`,
-    onclick:e=>{if(vuaKeo)return;if(!e.detail)return thay(nhat,i);$$("#khay .nham").forEach(x=>x.classList.remove("nham"));e.currentTarget.classList.add("nham")},ondblclick:()=>vuaKeo||thay(nhat,i)},
+    onclick:e=>{if(vuaKeo)return;if(!e.detail)return dungAnh(i);$$("#khay .nham").forEach(x=>x.classList.remove("nham"));e.currentTarget.classList.add("nham")},ondblclick:()=>vuaKeo||dungAnh(i)},
     theAnh(hinh("thu",i,A.lan)),...(A.anh[i].tab===B.trang[t].tab?[]:[el("em",{textContent:tenTab(A.anh[i].tab)})]))));
-  const moi=$("#khay").hidden;$("#khay").hidden=false;$("#khay .dai").scrollLeft=0;$("#vung").style.paddingBottom=$("#vung").style.scrollPaddingBottom=$("#khay").offsetHeight+40+"px";if(moi)o.scrollIntoView({block:"nearest"})});
+  khayMoi=$("#khay").hidden;$("#khay").hidden=false;$("#dong-khay").textContent=o?L("Deselect","Bỏ chọn"):L("Close","Đóng");$("#khay .dai").scrollLeft=0;$("#vung").style.paddingBottom=$("#vung").style.scrollPaddingBottom=$("#khay").offsetHeight+40+"px"}
+/* khung moi cho anh i tren trang t, dung ti le anh, tam o x,y */
+function hopMoi(t,i,x,y){const tl=A.anh[i].tl;let w=.5*Math.min(1,tl)/t.trang,h=w*t.tl/tl;if(h>.8){w*=.8/h;h=.8}
+  const a=Math.min(1-w,Math.max(0,x-w/2)),b=Math.min(1-h,Math.max(0,y-h/2));return[a,b,a+w,b+h]}
+const dungAnh=i=>nhat?thay(nhat,i):thaAnh(oTrang,i,hopMoi(B.trang[oTrang],i,.5/B.trang[oTrang].trang,.5)),thaAnh=(t,anh,h)=>sua({i:t,viec:"tha",anh,h},B.trang[t].o.length);
 $("#vung").addEventListener("click",e=>{if(buoc!==3||vuaKeo||e.target.closest(".o,.nut"))return;boNhac();const b=e.target.closest(".bc");if(b)chonTrang(+b.dataset.i)});
 
 /* ---- vung cat: keo de doi anh trong khung, thanh truot de phong ---- */
@@ -786,14 +797,15 @@ $("#phong-anh").onchange=()=>vc&&guiVungCat([vc.x,vc.y,vc.z]);
 $("#cat-lai").onclick=()=>vc&&guiVungCat(null);
 
 /* ---- vien khung: chinh bang thanh truot, hoac keo cham o mep tren cua anh vao trong. Hien ngay, tha ra moi luu ---- */
-const VE_VIEN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12M8 5.5v8M5 10.5l3 3 3-3"/></svg>';
+const VE_DOI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/></svg>',VE_VIEN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12M8 5.5v8M5 10.5l3 3 3-3"/></svg>';
 let vien=null;  /* [do day theo be ngang trang, Polaroid, mau] dang hien trong bang */
-function datNutO(o,q){if(o.offsetHeight<70||o.offsetWidth<60)return;
-  const b=el("span",{className:"nut-o","data-v":"vien",title:L("Drag down for a wider border","Kéo xuống để viền dày hơn"),style:`top:calc(${100*q.trong[1]}% + 12px)`});b.innerHTML=VE_VIEN;o.append(b)}
+function datNutO(o,q){
+  const d=el("span",{className:"nut-o","data-v":"doi",title:L("Drag to move the photo anywhere on the page","Kéo để dời ảnh tới chỗ khác trên trang")});d.innerHTML=VE_DOI;o.append(d);
+  if(o.offsetHeight<90)return;const b=el("span",{className:"nut-o","data-v":"vien",title:L("Drag down for a wider border","Kéo xuống để viền dày hơn"),style:`top:calc(${100*q.trong[1]}% + 12px)`});b.innerHTML=VE_VIEN;o.append(b)}
 function veVien(v){vien=[...v];$("#vien-day").value=100*v[0];$("#vien-so").textContent=(100*v[0]).toFixed(1)+"%";$("#vien-chon").value=v[2];gat($("#vien-kieu"),v[1]?"pola":"deu");$$("#vien-mau button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v[2].toLowerCase()))}
 function thuVien(v){  /* cung cach tinh voi dat_vien ben dan_trang.py */
   veVien(v);const t=B.trang[nhat.dataset.t],q=t.o[nhat.dataset.s],w=q.w,h=q.h/t.tl,d=Math.min(v[0]/t.trang,.2*Math.min(w,h)),trong=[d/w,d/h,1-2*d/w,1-(v[1]?4:2)*d/h];
-  nhat.querySelector(".cat")?.remove();nhat.style.background=v[2];latLai(nhat,{...q,trong},w,h);const b=nhat.querySelector(".nut-o");if(b)b.style.top=`calc(${100*trong[1]}% + 12px)`}
+  nhat.querySelector(".cat")?.remove();nhat.style.background=v[2];latLai(nhat,{...q,trong},w,h);const b=nhat.querySelector('.nut-o[data-v="vien"]');if(b)b.style.top=`calc(${100*trong[1]}% + 12px)`}
 const guiVien=(cho="o")=>nhat&&sua({viec:"vien",s:+nhat.dataset.s,day:vien[0],pola:vien[1],mau:vien[2],cho},+nhat.dataset.s);
 $("#vien-day").oninput=e=>nhat&&thuVien([e.target.value/100,vien[1],vien[2]]);$("#vien-day").onchange=()=>guiVien();
 $("#vien-chon").oninput=e=>nhat&&thuVien([vien[0],vien[1],e.target.value]);$("#vien-chon").onchange=()=>guiVien();
@@ -806,6 +818,14 @@ const NHO=.08,GOC={4:[0,1],5:[2,1],6:[2,3],7:[0,3]};  /* canh 0 trai, 1 tren, 2 
 function batKhung(o,c){
   const t=B.trang[o.dataset.t],s=+o.dataset.s,x=o.parentNode,r=x.getBoundingClientRect();
   return{o,t,s,c,x,W:r.width,H:r.height,R:t.o.map(q=>[q.x,q.y,q.x+q.w,q.y+q.h])}}
+function hutO(g,b,d,bo){  /* doi ca o b mot doan d, hut theo hai mep roi theo tam */
+  const r=[...b];[0,1].forEach(i=>{const w=b[i+2]-b[i],a=b[i]+d[i],n=2*(i?1:g.t.trang);let p=hut(g,i,a,bo,0);if(p===a){const c=hut(g,i,a+w,bo,2);if(c!==a+w)p=c-w}
+    if(p===a){const m=Math.round((a+w/2)*n)/n;if(Math.abs(m-a-w/2)*(i?g.H:g.W)<6)p=m-w/2}p=Math.min(1-w,Math.max(0,p));r[i]=p;r[i+2]=p+w});return r}
+function veGiong(g,b,canh,bo){  /* duong giong o cho cac canh dang keo (hoac tam, khi doi ca o) thang voi khung khac hay giua trang */
+  g.x.querySelectorAll(".giong").forEach(x=>x.remove());
+  for(const i of[0,1]){const n=2*(i?1:g.t.trang),trang=[...Array(n-1).keys()].map(k=>(k+1)/n),khac=g.R.flatMap((r,j)=>bo.has(j)?[]:[r[i],r[i+2]]).filter(v=>v>.001&&v<.999),trung=(v,ds)=>ds.some(m=>Math.abs(m-v)<.0005);
+    const ds=(canh||[i,i+2]).filter(c=>c%2===i).map(c=>b[c]).filter(v=>trung(v,[...trang,...khac])),tam=(b[i]+b[i+2])/2;if(!canh&&trung(tam,trang))ds.push(tam);
+    for(const v of new Set(ds))g.x.append(el("i",{className:"giong",style:i?`top:${100*v}%;left:0;right:0;height:1px`:`left:${100*v}%;top:0;bottom:0;width:1px`}))}}
 function lienKet(g,c,cheo){  /* cac canh cham nhau qua khe voi canh c. cheo: ke ca o cham cheo goc, de keo goc khong de len no */
   const{R,t}=g,ds=[[g.s,c]],i=c%2,khe=t.khe[i]*1.6+.006,chung=cheo?-t.khe[1-i]*1.6-.006:.004;
   for(const[a,e]of ds)R.forEach((b,j)=>{const d=e^2,cach=e>1?b[d]-R[a][e]:R[a][e]-b[d];
@@ -828,11 +848,12 @@ function keoGoc(g,dx,dy,rieng,M){  /* phong khung k lan quanh goc doi dien. Tra 
   return bo}
 function keoKhung(g,e){
   const dx=(e.clientX-g.x0)/g.W,dy=(e.clientY-g.y0)/g.H,M=g.R.map(b=>[...b]),toi=[];
-  if(g.c==null){const b=g.R[g.s];[dx,dy].forEach((d,i)=>{const w=b[i+2]-b[i],bo=new Set([g.s]);let p=hut(g,i,b[i]+d,bo,0);if(p===b[i]+d)p=hut(g,i,b[i+2]+d,bo,2)-w;p=Math.min(1-w,Math.max(0,p));M[g.s][i]=p;M[g.s][i+2]=p+w});toi.push(g.s)}
+  if(g.c==null){M[g.s]=hutO(g,g.R[g.s],[dx,dy],new Set([g.s]));toi.push(g.s)}
   else if(g.c>3)toi.push(...keoGoc(g,dx,dy,e.altKey,M));
   else{const i=g.c%2,ds=e.altKey?[[g.s,g.c]]:g.lien,p0=g.R[g.s][g.c];let d=hut(g,i,p0+(i?dy:dx),new Set(ds.map(x=>x[0])),g.c)-p0;
     for(const[a,f]of ds){const b=g.R[a];d=f>1?Math.min(1-b[f],Math.max(b[f-2]+NHO-b[f],d)):Math.max(-b[f],Math.min(b[f+2]-NHO-b[f],d))}
     for(const[a,f]of ds){M[a][f]+=d;toi.push(a)}}
+  veGiong(g,M[g.s],g.c==null?null:GOC[g.c]||[g.c],new Set([g.s,...toi]));
   g.M=M;if(!g.x.classList.contains("keo-o")){g.x.classList.add("keo-o");g.t.o.forEach((_,j)=>toi.push(j))}
   for(const j of new Set([...toi,...(g.cuoi||[])])){const b=M[j],q=g.t.o[j],o=g.x.querySelector(`.o[data-s="${j}"]`),w=b[2]-b[0],h=b[3]-b[1];
     Object.assign(o.style,{left:100*b[0]+"%",top:100*b[1]+"%",width:100*w+"%",height:100*h+"%",background:q.trong[2]<.999?q.vien[2]:""});latLai(o,q,w*g.W,h*g.H)}
@@ -841,12 +862,18 @@ function keoKhung(g,e){
 /* ---- buoc 2 keo anh len bo suu tap, buoc 3 keo anh sang o khac ---- */
 let keo=null,vuaKeo=false;
 const duoiChuot=e=>{const o=document.elementFromPoint(e.clientX,e.clientY)?.closest(buoc===2?"#tab button":".o");return o&&o!==keo.o&&o.dataset.v!==""?o:null};
+function noiTha(e){  /* keo anh tu dai len cho trong cua trang (⌥: len ca anh khac): hien khung se them. Tra ve true neu tha duoc */
+  $$(".o-moi,.giong").forEach(x=>x.remove());keo.tha=null;if(buoc!==3||!keo.o.closest("#khay"))return false;
+  const n=document.elementFromPoint(e.clientX,e.clientY),x=n?.closest(".xem");if(!x||!e.altKey&&n.closest(".o"))return false;
+  const i=+x.closest(".bc").dataset.i,t=B.trang[i],r=x.getBoundingClientRect(),anh=+keo.o.dataset.anh,g={t,x,W:r.width,H:r.height,R:t.o.map(q=>[q.x,q.y,q.x+q.w,q.y+q.h])},bo=new Set;
+  const h=hutO(g,hopMoi(t,anh,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height),[0,0],bo);keo.tha=[i,anh,h];
+  x.append(el("div",{className:"o-moi",style:`left:${100*h[0]}%;top:${100*h[1]}%;width:${100*(h[2]-h[0])}%;height:${100*(h[3]-h[1])}%;background-image:url("${hinh("thu",anh,A.lan)}")`}));veGiong(g,h,null,bo);return true}
 const dangKeo=()=>{const i=+keo.o.dataset.i;return dau.has(i)?[...dau]:[i]},xongKeo=()=>{vuaKeo=true;setTimeout(()=>vuaKeo=false)};
 setInterval(()=>{if(!keo?.bong||buoc!==3)return;const v=$("#vung"),d=keo.cy<125?keo.cy-125:keo.cy>innerHeight-50?keo.cy-innerHeight+50:0;if(d)v.scrollTop+=d/3},16);  /* keo toi mep tren hoac duoi thi tu cuon */
-function thaKeo(){if(keo?.doi){const{t,s}=nhat.dataset;keo=null;boNhac();veBc();chonO(oTai(t,s))}if(keo?.khung?.M){const g=keo.khung;keo=null;veBc();const o=oTai(g.o.dataset.t,g.s);nhat=null;chonTrang(oTrang);if(o)chonO(o)}keo?.bong?.remove();document.body.classList.remove("keo");$$(".dich").forEach(o=>o.classList.remove("dich"));keo=null}
+function thaKeo(){if(keo?.doi){const{t,s}=nhat.dataset;keo=null;boNhac();veBc();chonO(oTai(t,s))}if(keo?.khung?.M){const g=keo.khung;keo=null;veBc();const o=oTai(g.o.dataset.t,g.s);nhat=null;chonTrang(oTrang);if(o)chonO(o)}keo?.bong?.remove();$$(".o-moi,.giong").forEach(x=>x.remove());document.body.classList.remove("keo");$$(".dich").forEach(o=>o.classList.remove("dich"));keo=null}
 addEventListener("pointerdown",e=>{const o=e.target.closest?.(buoc===2?".anh":".o,#khay .dai button");if(!o||e.button||buoc!==2&&buoc!==3)return;keo={o,x:e.clientX,y:e.clientY};
-  if(o===nhat&&e.target.closest(".nut-o")){keo.vien=vien[0];return}
-  if(o===nhat){const c=e.target.closest(".canh");if(c||e.metaKey&&!B.trang[o.dataset.t].o[o.dataset.s].xoay){const g=keo.khung=batKhung(o,c?+c.dataset.c:null);g.x0=e.clientX;g.y0=e.clientY;if(c)g.lien=g.c>3?GOC[g.c].map(f=>lienKet(g,f,true)):lienKet(g,g.c)}}});
+  const nut=o===nhat&&e.target.closest(".nut-o")?.dataset.v;if(nut==="vien"){keo.vien=vien[0];return}
+  if(o===nhat){const c=e.target.closest(".canh");if(c||nut||e.metaKey){const g=keo.khung=batKhung(o,c?+c.dataset.c:null);g.x0=e.clientX;g.y0=e.clientY;if(c)g.lien=g.c>3?GOC[g.c].map(f=>lienKet(g,f,true)):lienKet(g,g.c)}}});
 addEventListener("pointermove",e=>{if(!keo)return;
   if(keo.khung){if(keo.khung.M||Math.hypot(e.clientX-keo.x,e.clientY-keo.y)>=3)keoKhung(keo.khung,e);return}
   if(keo.vien!=null){keo.doi=true;return thuVien([Math.min(.08,Math.max(0,keo.vien+(e.clientY-keo.y)*B.trang[nhat.dataset.t].trang/nhat.parentNode.offsetWidth)),vien[1],vien[2]])}
@@ -855,11 +882,12 @@ addEventListener("pointermove",e=>{if(!keo)return;
     const q=vc.q,r=-q.xoay*Math.PI/180,dx=e.clientX-(keo.lx??keo.x),dy=e.clientY-(keo.ly??keo.y),W=nhat.offsetWidth*q.trong[2],H=nhat.offsetHeight*q.trong[3];
     keo.cat=true;keo.lx=e.clientX;keo.ly=e.clientY;vc.x-=(dx*Math.cos(r)+dy*Math.sin(r))/W*vc.w/vc.z;vc.y-=(dy*Math.cos(r)-dx*Math.sin(r))/H*vc.h/vc.z;return veVungCat()}
   if(!keo.bong){if(Math.hypot(e.clientX-keo.x,e.clientY-keo.y)<6)return;keo.bong=el("div",{id:"bong"},el("img",{src:hinh("thu",+(keo.o.dataset.i??keo.o.dataset.anh),A.lan),alt:""}));if(buoc===2&&dangKeo().length>1)keo.bong.append(el("b",{textContent:dangKeo().length}));document.body.append(keo.bong);document.body.classList.add("keo")}
-  keo.cy=e.clientY;keo.bong.style.left=e.clientX+"px";keo.bong.style.top=e.clientY+"px";const d=duoiChuot(e);$$(".dich").forEach(o=>o!==d&&o.classList.remove("dich"));d?.classList.add("dich")});
+  keo.cy=e.clientY;keo.bong.style.left=e.clientX+"px";keo.bong.style.top=e.clientY+"px";const d=noiTha(e)?null:duoiChuot(e);$$(".dich").forEach(o=>o!==d&&o.classList.remove("dich"));d?.classList.add("dich")});
 addEventListener("pointerup",e=>{if(!keo)return;
   if(keo.khung){const g=keo.khung;keo=null;if(g.M){xongKeo();sua({viec:"hinh",o:g.M},g.s)}return}
   if(keo.vien!=null){const doi=keo.doi;keo=null;xongKeo();return doi&&guiVien()}
   if(keo.cat){keo=null;xongKeo();return guiVungCat([vc.x,vc.y,vc.z])}
+  if(keo.tha){const v=keo.tha;xongKeo();thaKeo();return thaAnh(...v)}
   const d=keo.bong&&duoiChuot(e),anh=+keo.o.dataset.anh,ds=buoc===2?dangKeo():0;if(keo.bong)xongKeo();thaKeo();if(d)ds?chuyen(ds,d.dataset.v):thay(d,anh,true)});
 addEventListener("pointercancel",thaKeo);
 addEventListener("keydown",e=>{if(coHop())return;
@@ -961,9 +989,10 @@ const HD=[
     [L("Photos per page","Số ảnh mỗi trang"),L("Use − and + in the right panel. Photos keep their order.","Dùng − và + ở bảng bên phải. Thứ tự ảnh được giữ nguyên.")],
     [L("Template","Mẫu bố cục"),L("Click a thumbnail to apply it, or use ‹ › under the page.","Bấm hình mẫu để áp dụng, hoặc dùng ‹ › dưới trang.")],
     [L("Resize a frame","Đổi kích thước khung"),L("Select a frame and drag its edge, or drag a corner to keep its proportions. Neighboring frames follow. Hold ⌥ to resize only this frame.","Chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ. Khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung này.")],
-    [L("Move a frame","Di chuyển khung"),L("Hold ⌘ and drag inside the selected frame.","Giữ ⌘ và kéo bên trong khung đang chọn.")],
+    [L("Move a photo","Di chuyển ảnh"),L("Select it and drag the round handle at the bottom, or hold ⌘ and drag inside the frame. Blue lines show when it lines up.","Chọn ảnh rồi kéo nút tròn ở mép dưới, hoặc giữ ⌘ và kéo bên trong khung. Đường xanh hiện ra khi thẳng hàng.")],
     [L("Split or remove","Chia hoặc bỏ khung"),L("Split Vertical and Split Horizontal divide a frame and add a photo. Remove Photo lets neighbors fill the space.","Chia dọc và Chia ngang tách khung làm hai và thêm ảnh. Bỏ ảnh thì khung kế bên lấp chỗ trống.")],
     [L("Crop","Vùng cắt"),L("Drag inside the selected frame to pan. Use Zoom to enlarge and Reset Crop to start over.","Kéo bên trong khung đang chọn để dời ảnh. Dùng Phóng để phóng to, Đặt lại vùng cắt để làm lại.")],
+    [L("Blank page","Trang trắng"),L("Click Blank Page, then drag photos from the strip onto the page. Each one gets a frame in its own proportions. Hold ⌥ to place a photo on top of another.","Bấm Trang trắng rồi kéo ảnh từ dải ảnh vào trang. Mỗi ảnh có khung đúng tỉ lệ của nó. Giữ ⌥ để đặt đè lên ảnh khác.")],
     [L("Border","Viền"),L("Select a photo and set the width, color and style under Border. Set the width to 0 to remove it, or drag the round handle at the top of the photo.","Chọn ảnh rồi chỉnh độ dày, màu và kiểu ở mục Viền. Kéo độ dày về 0 để bỏ viền, hoặc kéo nút tròn ở mép trên của ảnh.")],
     [L("Pages","Trang"),L("Add, delete or move pages within their collection.","Thêm, xóa hoặc chuyển trang trong bộ sưu tập của nó.")],
     [L("Red outline","Viền đỏ"),L("This photo needs a look. Photos on the page are numbered, and the reason is written below by number.","Ảnh này cần kiểm tra. Các ảnh trong trang được đánh số, lý do ghi bên dưới theo số.")]]],

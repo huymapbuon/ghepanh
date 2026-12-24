@@ -153,7 +153,7 @@ def bo_o(k, s):
 def doi_so(k, nhom, ds, them=None, bot=None):
     """Them mot anh hoac bo o so bot. Khung mau thi lay mau hop nhat cho so anh moi, giu thu tu doc; khung tu sua, hoac khong co mau, thi chia hoac bo o."""
     if them is not None:
-        vua = k["id"] != TU and khung_vua(k, doc_anh(k, nhom) + [them], ds)
+        vua = (k["id"] != TU or not nhom) and khung_vua(k, doc_anh(k, nhom) + [them], ds)
         if vua and vua[0]["trang"] == k["trang"]:
             return vua
         s = max(range(k["n"]), key=lambda i: k["o"][i]["dt"])
