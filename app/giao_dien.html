@@ -999,5 +999,6 @@ hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước")
 $("#luu-key").onclick=()=>lamAi(async()=>{const k=$("#ai_key").value;await luuCd("ai_key",k);if(k.trim())await noiAi();else tinAi(L("Key removed.","Đã xóa key."))});
 const khoi=thu(async()=>{dienCd(await goi("dau"));dienKho();await xemKho();goiY();sang(1);const mo=decodeURIComponent(location.hash.slice(1));if(mo)history.replaceState(null,"",location.pathname+location.search);if(mo.length>1)moDuAn(mo);else if(D.mo_ngay)moDuAn(D.mo_ngay)})();
 </script>
+__HUONG_DAN__
 </body>
 </html>

@@ -29,6 +29,8 @@ App không mở được thì gửi file `~/.twofold/nhat_ky.txt` để tìm l�
 
 Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Preferences** (nút góc trên bên phải). Nút **?** mở hướng dẫn cho từng bước ngay trong app.
 
+Lần đầu mở, app cho chọn ngôn ngữ rồi đi qua phần làm quen 6 bước, khoảng một phút. Bỏ qua được từng bước nhưng phải đi hết mới vào app. Xem lại bằng nút **?**, chọn **Replay the Tutorial**.
+
 1. **Import:** chọn thư mục ảnh, tên dự án, ngày, sản phẩm (Social hoặc Album) và số bài. Bấm **Import**.
 2. **Library:** app chọn sẵn ảnh và chia vào Decor, Backdrop, Ceremony, Party. Bấm ảnh để chọn hoặc bỏ chọn, kéo ảnh lên tên bộ sưu tập để chuyển.
 3. **Layout:** app dàn sẵn, bạn đổi tùy ý.
