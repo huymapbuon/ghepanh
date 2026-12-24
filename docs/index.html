@@ -46,24 +46,24 @@ header .ten:hover{text-decoration:none}
 #mo .cua-so{position:relative;width:min(980px,100% - 40px);margin:0 auto -90px}
 .cua-so img{border-radius:14px;width:100%;box-shadow:0 0 0 1px #1f1c181f,0 30px 70px -20px #6b430099}
 
-#tinh-nang{padding-top:clamp(160px,14vw,180px);display:grid;gap:clamp(64px,8vw,104px)}
-.muc{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,72px);align-items:center}
-.muc:nth-of-type(even){grid-template-columns:7fr 5fr}
+#tinh-nang{padding-block:clamp(160px,14vw,180px) clamp(72px,9vw,112px);display:grid;gap:clamp(64px,8vw,104px)}
+.muc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
 .muc:nth-of-type(even) .chu{order:1}
-.muc p{margin-top:14px}
+.muc h2{font-size:clamp(32px,4.2vw,54px)}
+.muc p{margin:14px auto 0;font-size:16px;max-width:27rem}
 .o{background:var(--nen);border-radius:22px;overflow:hidden;aspect-ratio:1.36}
 .o.tren img{width:auto;height:100%;max-width:none;margin:9% 0 0 9%;border-radius:12px;box-shadow:0 0 0 1px #1f1c181f,0 18px 44px -12px #6b430080}
 .o.xuat{position:relative}
 .o.xuat img{position:absolute;box-shadow:0 0 0 1px #1f1c1814,0 14px 34px -10px #6b430080}
 
-.ba{display:grid;grid-template-columns:repeat(2,1fr);gap:32px clamp(24px,4vw,56px);padding-block:clamp(72px,9vw,112px)}
-.ba p{margin-top:6px;font-size:16px}
-
-#cach-cai{background:var(--nen);padding-block:clamp(60px,7vw,88px)}
-#cach-cai h2+p{margin:14px 0 0}
+#cach-cai{background:var(--nen)}
+#cach-cai,#tieng-viet{padding-block:clamp(60px,7vw,88px)}
+#cach-cai h2+p,#tieng-viet h2+p{margin:14px 0 0}
+#tieng-viet ol{margin-bottom:0}
 ol{list-style:none;margin:40px 0;padding:0;counter-reset:b;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,3vw,40px)}
 li{counter-increment:b;display:grid;gap:14px;align-content:start;justify-items:center}
 li svg{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;order:-1;width:100%;max-width:420px;height:auto;margin-inline:auto;font-size:12px;fill:var(--muc);filter:drop-shadow(0 10px 18px rgb(120 80 0/.18))}
+li img{order:-1;width:100%;max-width:420px;margin-bottom:8px;border-radius:14px;box-shadow:0 0 0 1px #1f1c1814,0 10px 24px -8px #6b430060}
 li svg .d{font-weight:700}
 li svg .g{text-anchor:middle}
 li svg .v{fill:none;stroke:var(--vang);stroke-width:4}
@@ -73,9 +73,8 @@ li p{font-size:16px;margin-top:4px}
 footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
 
 @media(max-width:760px){
- .muc,.muc:nth-of-type(even),ol,.ba{grid-template-columns:minmax(0,1fr)}
+ .muc,ol{grid-template-columns:minmax(0,1fr)}
  .muc:nth-of-type(even) .chu{order:0}
- .ba{gap:24px}
  footer{justify-content:center}
  header{gap:18px}
  #mo .cua-so{margin-bottom:-50px}
@@ -111,12 +110,16 @@ footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap
   <div class="chu"><h2>Đúng khổ để đăng và in</h2><p>Có sẵn khổ Instagram, Facebook, TikTok, cả carousel, và mười khổ album. File in 300 DPI kèm bleed 5 mm, xưởng cần khác thì bạn chỉnh&nbsp;lại.</p></div>
   <div class="o xuat"><img src="img/album.webp" style="left:6%;top:9%;width:62%" alt="Trang đôi album"><img src="img/carousel.webp" style="left:12%;bottom:9%;width:66%" alt="Carousel ba slide"><img src="img/bai-dang.webp" style="right:6%;top:18%;width:30%" alt="Bài đăng năm ảnh"></div>
  </section>
+ <section class="muc">
+  <div class="chu"><h2>Không đụng vào ảnh gốc</h2><p>Twofold chỉ đọc ảnh.<br>File gốc không bị sửa, di chuyển hay xóa.</p></div>
+  <div class="o"><img src="img/anh-goc.webp" width="1200" height="882" alt="Thư mục ảnh gốc với tám ảnh giữ nguyên, có biểu tượng ổ khóa"></div>
+ </section>
+ <section class="muc">
+  <div class="chu"><h2>Không cần mạng</h2><p>Ảnh được chấm và dàn ngay trên máy,<br>không phải tải lên đâu.</p></div>
+  <div class="o"><img src="img/khong-mang.webp" width="1200" height="882" alt="Twofold chạy trên MacBook đã tắt mạng"></div>
+ </section>
 </main>
 
-<section class="vo ba">
- <div><h3>Không đụng vào ảnh gốc</h3><p>Twofold chỉ đọc ảnh. File gốc không bị sửa, di chuyển hay xóa.</p></div>
- <div><h3>Không cần mạng</h3><p>Ảnh được chấm và dàn ngay trên máy, không phải tải lên đâu.</p></div>
-</section>
 
 <section id="cach-cai"><div class="vo">
  <h2>Cài trong ba bước</h2><p>Twofold không đăng ký với Apple nên macOS sẽ chặn ở lần mở đầu tiên. Bạn cho phép một lần, sau đó app mở như bình&nbsp;thường.</p>
@@ -139,8 +142,16 @@ footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap
     <rect x="272" y="182" width="78" height="30" rx="7" fill="#fff"/><text class="d g" x="311" y="201.5" font-size="13">Vẫn mở</text><rect class="v" x="267" y="177" width="88" height="40" rx="11"/><rect x="156" y="240" width="208" height="24" rx="7" fill="#ececec"/></svg>
    <div><h3>Vào Cài đặt, bấm Vẫn mở</h3><p>Trong Cài đặt hệ thống, chọn Quyền riêng tư &amp; Bảo mật rồi kéo xuống mục Bảo mật. Máy hỏi lại thì đồng ý và nhập mật khẩu.</p></div></li>
  </ol>
- <p class="them">Khi macOS hỏi quyền mở thư mục ảnh, bạn bấm Cho phép. App ban đầu dùng tiếng Anh, muốn đổi sang tiếng Việt thì mở Preferences ở góc trên bên phải.</p>
+ <p class="them">Khi macOS hỏi quyền mở thư mục ảnh, bạn bấm Cho phép.</p>
  <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải Twofold cho Mac</a><p class="may">Cho Mac chip M1 trở lên, macOS 13 trở lên</p>
+</div></section>
+<section id="tieng-viet"><div class="vo">
+ <h2>Chuyển sang tiếng Việt</h2><p>Lần đầu mở, Twofold dùng tiếng Anh. Bạn đổi một lần là xong.</p>
+ <ol>
+  <li><img src="img/tieng-viet-1.webp" width="840" height="420" alt="Góc trên bên phải của app, nút Preferences được khoanh vàng"><div><h3>Mở Preferences</h3><p>Bấm nút ngoài cùng ở góc trên bên phải.</p></div></li>
+  <li><img src="img/tieng-viet-2.webp" width="840" height="420" alt="Bảng Preferences, ô Language / Ngôn ngữ đang chọn Tiếng Việt được khoanh vàng"><div><h3>Chọn Tiếng Việt</h3><p>Ở dòng đầu tiên, Language / Ngôn ngữ.</p></div></li>
+  <li><img src="img/tieng-viet-3.webp" width="840" height="420" alt="Màn hình Nhập ảnh bằng tiếng Việt"><div><h3>Dùng luôn</h3><p>App đổi sang tiếng Việt ngay.</p></div></li>
+ </ol>
 </div></section>
 <footer class="vo"><span>Twofold 1.0</span><span>Ảnh cưới trên trang là tranh minh họa. Hình cài đặt vẽ theo macOS 15, máy bạn có thể hơi khác.</span></footer>
 </body>
