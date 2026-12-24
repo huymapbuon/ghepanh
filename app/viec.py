@@ -14,7 +14,7 @@ F_CD = NHA / "caidat.json"
 MAC_DINH = {
     "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "Twofold"), "nen": "#FFFFFF", "max_slide": 10,
     "bleed_mm": 5, "le_mm": 15, "khe_mm": 4, "gay_mm": 20, "tung_trang": False, "icc": "",
-    "ai_hang": "vision", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en", "logo_le": True,  # key va model luu rieng tung hang
+    "ai_hang": "vision", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en", "logo_le": True, "da_tap": False,  # key va model luu rieng tung hang
 }
 TS = json.loads((Path(__file__).resolve().parent / "thong_so.json").read_text(encoding="utf-8"))
 SO_ANH_TB = {"bai-dang": 4, "carousel": 1.5, "album": 3.5}  # so anh muon co moi bai / moi slide / moi trang doi
@@ -83,7 +83,7 @@ def sua_cd(cd, khoa, gia_tri):
     elif khoa == "nen":
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", gia_tri):
             raise Loi(L("Use the #RRGGBB format, e.g. #FAF7F2.", "Mã màu dạng #RRGGBB, ví dụ #FAF7F2."))
-    elif khoa in ("tung_trang", "logo_le"):
+    elif khoa in ("tung_trang", "logo_le", "da_tap"):
         gia_tri = bool(gia_tri)
     elif khoa == "icc":
         kiem_icc(gia_tri)
@@ -288,7 +288,7 @@ def cho_xuat_le(cd, loai, kho):
     return Path(cd["thu_muc_ra"]).expanduser() / f"{datetime.now():%Y-%m-%d_%H%M%S}_{ten_file(ten_san_pham(loai, kho))}"
 
 
-def xuat(kq, dung, trang, loai, kho, cd, bao, ra, cat={}):
+def xuat(kq, dung, trang, loai, kho, cd, bao, ra, cat={}, den={}):
     """Ghi file vao thu muc ra (chua co). Tra ve so cho can xem lai."""
     import chon_anh as ca
     import dan_trang as dt
@@ -297,7 +297,7 @@ def xuat(kq, dung, trang, loai, kho, cd, bao, ra, cat={}):
     except OSError:
         raise Loi(L(f"Could not write to {ra.parent}. Check that the drive is connected, or choose another location.", f"Không ghi được vào {ra.parent}. Kiểm tra ổ đĩa hoặc chọn vị trí khác."))
     cd = dict(cd, max_slide=max(4, min(cd["max_slide"], kho.get("slide") or 4)))
-    dong, can_xem = dt.xuat(trang, loai, ra, cd, lambda i, n: bao("Export", i, n), cat)
+    dong, can_xem = dt.xuat(trang, loai, ra, cd, lambda i, n: bao("Export", i, n), cat, den)
     co = {a["ten"] for a in dung}
     bo = [a["ten"] for a in kq["anh"] if a["ten"] not in co]
     dau = [f"{ten_san_pham(loai, kho)} | source: {kq['thu_muc']}"]

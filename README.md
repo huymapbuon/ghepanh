@@ -29,6 +29,8 @@ App không mở được thì gửi file `~/.twofold/nhat_ky.txt` để tìm l�
 
 Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Preferences** (nút góc trên bên phải). Nút **?** mở hướng dẫn cho từng bước ngay trong app.
 
+Lần đầu mở, app cho chọn ngôn ngữ rồi đi qua phần làm quen 6 bước, khoảng một phút. Bỏ qua được từng bước nhưng phải đi hết mới vào app. Xem lại bằng nút **?**, chọn **Replay the Tutorial**.
+
 1. **Import:** chọn thư mục ảnh, tên dự án, ngày, sản phẩm (Social hoặc Album) và số bài. Bấm **Import**.
 2. **Library:** app chọn sẵn ảnh và chia vào Decor, Backdrop, Ceremony, Party. Bấm ảnh để chọn hoặc bỏ chọn, kéo ảnh lên tên bộ sưu tập để chuyển.
 3. **Layout:** app dàn sẵn, bạn đổi tùy ý.
@@ -44,9 +46,15 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Thay ảnh:** chọn khung, bấm đúp ảnh ở dải ảnh bên dưới.
 - **Số ảnh mỗi trang:** nút − và + ở bảng bên phải.
 - **Mẫu bố cục:** bấm hình mẫu ở bảng bên phải.
-- **Đổi kích thước khung:** chọn khung rồi kéo cạnh, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. Giữ ⌘ và kéo bên trong khung để di chuyển.
+- **Đổi kích thước khung:** chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. 
+- **Di chuyển ảnh:** chọn ảnh rồi kéo nút tròn ở mép dưới, hoặc giữ ⌘ và kéo bên trong khung. Đường xanh hiện ra khi thẳng hàng.
+- **Trang trắng:** bấm Blank Page, kéo ảnh từ dải bên dưới thả vào trang. Khung nằm đúng chỗ thả, theo tỉ lệ ảnh. Giữ ⌥ để đặt đè lên ảnh khác.
 - **Chia khung, bỏ ảnh:** Split Vertical, Split Horizontal, Remove Photo (phím Delete).
 - **Vùng cắt:** kéo bên trong khung đang chọn, dùng thanh Zoom, Reset Crop để trả về.
+- **Mẫu của tôi:** bố cục bạn tự chỉnh được nhớ lại khi lưu hoặc xuất, hoặc khi bấm Save to My Layouts. Nhích chút ít thì vẫn là một mẫu. Mỗi mẫu là một file trong thư mục `My Layouts`, nằm cạnh các dự án (mặc định `Pictures/Twofold`). Cập nhật hay cài lại app không mất. Đổi máy thì chép cả thư mục Twofold.
+- **Viền:** chọn ảnh, chỉnh Width, Color, Even hoặc Polaroid ở mục Border. Width về 0 là bỏ viền. Kéo nút tròn ở mép trên của ảnh cũng đổi độ dày. Áp dụng được cho cả trang hoặc mọi trang.
+- **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc. Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
+- **Đen trắng:** Soft (mềm), Bold (đậm, nhiều hạt), Warm (ngả ấm). Bấm Color hoặc phím B để về màu. **Apply to Whole Page** áp cho cả trang. Chỉ đổi trên bản ghép, ảnh gốc vẫn giữ màu.
 - **Trang:** Add Page, Delete Page, Move Up, Move Down.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
 

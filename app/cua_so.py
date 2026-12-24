@@ -1,5 +1,6 @@
 """Cua so cua Twofold: may chu nho chi nghe tren may nay, giao dien nam trong giao_dien.html."""
 import json
+import re
 import secrets
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import cap_nhat as cn
+import mau_rieng
 import ngay_le
 import thu_vien as tv
 import viec
@@ -24,6 +26,7 @@ from viec import L
 
 KHOA = secrets.token_urlsafe(24)  # trang web khac khong goi duoc vao day
 TRANG = Path(__file__).resolve().parent / "giao_dien.html"
+TAP = TRANG.parent / "huong_dan"  # huong dan lan dau mo app: giao dien va anh ve minh hoa
 
 
 class Dung(Exception):
@@ -207,7 +210,7 @@ class Phien:
             self.bao(L("Building layout", "Đang dàn trang"), 0, 0)
             trang, ds = viec.xep(dung, loai, kho, d["sat_mep"], self.cd, *((goc.trang, goc.tab) if goc else ()))
             self.sp = self.ban[ten] = SimpleNamespace(ten=ten, nhan={k: d[k] for k in ("mang", "nen_tang", "kho", "loai", "sat_mep")}, trang=trang, ds=ds, dung=dung,
-                                                      loai=loai, kho=kho, cd=dict(self.cd), tab={a["ten"]: a["tab"] for a in dung}, cat=dict(goc.cat) if goc else {})
+                                                      loai=loai, kho=kho, cd=dict(self.cd), tab={a["ten"]: a["tab"] for a in dung}, cat=dict(goc.cat) if goc else {}, den=dict(goc.den) if goc else {})
             return "dan"
         self.chay(lam)
 
@@ -248,7 +251,7 @@ class Phien:
 
     def ma_bo_cuc(self, k, nhom):
         """Ma theo noi dung: bo cuc khong doi thi trinh duyet dung lai anh xem truoc da tai."""
-        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"]) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"])) for a in nhom])).encode()))
+        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"], o.get("mau"), o.get("dang"), o.get("rieng")) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"]), self.sp.den.get(a["ten"])) for a in nhom])).encode()))
 
     def bo_cuc(self, _):
         import dan_trang as dt
@@ -258,7 +261,8 @@ class Phien:
 
         def mot(k, nhom, tab):
             o = [{"anh": so[a["ten"]], **self.vung_cat(a, q), "x": q["hop"][0] / k["W"], "y": q["hop"][1] / k["H"], "w": (q["hop"][2] - q["hop"][0]) / k["W"],
-                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"]} for a, q in zip(nhom, k["o"])]
+                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"], "dang": q.get("dang", ""), "den": self.sp.den.get(a["ten"], ""),
+                  "vien": dt.vien_o(k, q)} for a, q in zip(nhom, k["o"])]
             for so_anh, i in enumerate(dt._thu_tu_doc(k), 1):  # so hien tren anh khi trang co cho can xem lai
                 o[i]["so"] = so_anh
             return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat)}
@@ -285,6 +289,19 @@ class Phien:
             self.sp.cat.pop(ten, None)
         return self.bo_cuc(d)
 
+    def den(self, d):
+        """Doi anh trong o d["tu"], hoac ca trang khi d["ca_trang"], sang den trang kieu d["kieu"]. Rong la ve mau."""
+        import hinh
+        self.sua_duoc()
+        t, o = d["tu"]
+        nhom = self.sp.trang[t][1]
+        for a in nhom if d["ca_trang"] else [nhom[o]]:
+            if d["kieu"] in hinh.DEN:
+                self.sp.den[a["ten"]] = d["kieu"]
+            else:
+                self.sp.den.pop(a["ten"], None)
+        return self.bo_cuc(d)
+
     def sua_duoc(self):
         if self.viec["dang"] or not self.sp:
             raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
@@ -301,7 +318,26 @@ class Phien:
         import dan_trang as dt
         k = self.sp.trang[d["i"]][0]
         hinh = lambda q: [[o["hop"][0] / q["W"], o["hop"][1] / q["H"], (o["hop"][2] - o["hop"][0]) / q["W"], (o["hop"][3] - o["hop"][1]) / q["H"], o["xoay"]] for o in q["o"]]
-        return {"dang": k["id"], "ds": [{"id": q["id"], "tl": q["W"] / q["H"], "o": hinh(q)} for q in dt.cac_mau(k, self.sp.ds)]}
+        tl, tu = k["W"] / k["H"], k["id"] == dt.TU and mau_rieng.tu_khung(k)
+        toi = [q for q in mau_rieng.doc(self.noi_mau()) if q["trang"] == k["trang"] and len(q["o"]) == k["n"] and abs(q["tl"] / tl - 1) < .05]
+        return {"dang": k["id"], "ds": [{"id": q["id"], "tl": q["W"] / q["H"], "o": hinh(q)} for q in dt.cac_mau(k, self.sp.ds)],
+                "toi": [{"id": q["id"], "tl": tl, "dung": bool(tu) and mau_rieng.giong(tu, q), "o": [[o["h"][0], o["h"][1], o["h"][2] - o["h"][0], o["h"][3] - o["h"][1], o["x"], o.get("d", "")] for o in q["o"]]} for q in toi]}
+
+    def noi_mau(self):
+        """Noi giu mau rieng: canh du an dang mo (ghi vao day), roi noi luu dang chon, noi luu mac dinh va canh cac du an gan day."""
+        ds = [*([self.f.parent.parent] if self.f else []), *(Path(p).expanduser() for p in (self.cd["thu_muc_ra"], viec.MAC_DINH["thu_muc_ra"])), *(Path(t["file"]).parent.parent for t in tv.danh_sach())]
+        return list(dict.fromkeys(ds))
+
+    def mau_toi(self, d):
+        """d["viec"]: luu (khung cua trang d["i"]) hoac quen (mau d["id"])."""
+        try:
+            if d["viec"] == "quen":
+                mau_rieng.quen(self.noi_mau(), d["id"])
+            else:
+                mau_rieng.nho(self.noi_mau(), self.sp.trang[d["i"]][0])
+        except OSError as e:
+            raise viec.Loi(L(f"Could not change My Layouts: {e}", f"Không ghi được vào Mẫu của tôi: {e}"))
+        return self.mau(d)
 
     def con_trong(self, nhom, tab):
         """Anh chua dung, anh hop voi trang nay nhat dung truoc. Uu tien cung bo suu tap."""
@@ -315,8 +351,9 @@ class Phien:
         return sorted(con, key=lambda a: (a["tab"] != tab, -a["tang"], a["thu_tu"]))
 
     def sua_trang(self, d):
-        """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
-        hinh (cac o co hinh dang moi d["o"]), them-trang, xoa-trang, doi-cho (d["toi"])."""
+        """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), mau-toi (mau rieng d["id"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
+        dang (hinh dang d["dang"] cho o d["s"]), hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), tha (them khung d["h"] cho anh d["anh"]),
+        them-trang, trang-trang, xoa-trang, doi-cho (d["toi"])."""
         import dan_trang as dt
         self.sua_duoc()
         sp, i, v = self.sp, d["i"], d["viec"]
@@ -326,20 +363,47 @@ class Phien:
         if v == "mau":
             moi = next(q for q in sp.ds if q["id"] == d["khung"])
             trang[i] = (moi, dt._dat_doc(dt.doc_anh(k, nhom), moi), tab)
+        elif v == "mau-toi":
+            q = next((q for q in mau_rieng.doc(self.noi_mau()) if q["id"] == d["id"]), None)
+            if not q or len(q["o"]) != k["n"]:
+                raise viec.Loi(L("This layout is no longer in My Layouts.", "Mẫu này không còn trong Mẫu của tôi."))
+            moi = dt.khung_rieng(k, q["o"])
+            trang[i] = (moi, dt._dat_doc(dt.doc_anh(k, nhom), moi), tab)
         elif v == "them":
             trang[i] = (*dt.doi_so(k, nhom, sp.ds, them=self.con_trong(nhom, tab)[0]), tab)
         elif v == "chia":
             moi = self.con_trong(nhom, tab)[0]
             trang[i] = (dt.chia_o(k, chon_o, d["ngang"]), nhom[:chon_o + 1] + [moi] + nhom[chon_o + 1:], tab)
+        elif v == "dang":
+            trang[i] = (dt.doi_dang(k, chon_o, d["dang"]), nhom, tab)
         elif v == "bot":
-            if k["n"] < 2:
+            if k["n"] < 2 and k["id"] == dt.TU:  # trang tu dan: con lai trang trang
+                trang[i] = (dt.khung_rieng(k, []), [], tab)
+            elif k["n"] < 2:
                 return self.sua_trang({"viec": "xoa-trang", "i": i})
-            trang[i] = (*dt.doi_so(k, nhom, sp.ds, bot=chon_o), tab)
+            else:
+                trang[i] = (*dt.doi_so(k, nhom, sp.ds, bot=chon_o), tab)
         elif v == "hinh":
             qs = dt.ta_o(k)
             for q, h in zip(qs, d["o"]):
                 q["h"] = [round(min(1, max(0, float(x))), 5) for x in h]
             trang[i] = (dt.khung_rieng(k, qs), nhom, tab)
+        elif v == "vien":
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", d["mau"]):
+                raise viec.Loi(f"Unknown color: {d['mau']}")
+            for j in range(len(trang)) if d["cho"] == "het" else [i]:
+                q, n, t = trang[j]
+                trang[j] = (dt.dat_vien(q, [chon_o] if d["cho"] == "o" else range(q["n"]), min(.08, max(0, float(d["day"]))), bool(d["pola"]), d["mau"]), n, t)
+        elif v == "tha":
+            a = self.kq["anh"][d["anh"]]
+            if any(a is b for _, n, _ in trang for b in n):
+                raise viec.Loi(L("This photo is already placed.", "Ảnh này đã được dùng."))
+            h = [round(min(1, max(0, float(x))), 5) for x in d["h"]]
+            trang[i] = (dt.khung_rieng(k, dt.ta_o(k) + [{"h": h, "v": [0] * 4, "x": 0, "b": 0}]), nhom + [a], tab)
+            sp.cat.pop(a["ten"], None)
+        elif v == "trang-trang":
+            trang.insert(i + 1, (dt.khung_rieng(k, []), [], tab))
+            i += 1
         elif v == "them-trang":
             con = [a for a in self.con_trong([], tab) if a["tab"] == tab] or self.con_trong([], tab)
             ung = [q for q in sp.ds if q["trang"] == k["trang"] and q["n"] <= len(con)]
@@ -382,6 +446,8 @@ class Phien:
         """So thu tu cac anh chua dung, anh hop voi bo cuc nhat dung truoc."""
         import canh
         _, nhom, tab = self.sp.trang[d["tu"][0]]
+        if d["tu"][1] is None:  # chua chon khung nao
+            return {"anh": [i for i, a in sorted(enumerate(self.kq["anh"]), key=lambda x: (x[1]["tab"] != tab, -x[1]["tang"], x[1]["thu_tu"])) if not any(a is b for b in self.sp.dung)]}
         co = {a["ten"] for a in self.sp.dung}
         so = {a["ten"]: i for i, a in enumerate(self.kq["anh"])}
         con = [a for a in self.kq["anh"] if a["ten"] not in co]
@@ -402,11 +468,12 @@ class Phien:
                 tam = du_an / tv.XUAT / f".{sp.ten}"
                 shutil.rmtree(tam, ignore_errors=True)
                 try:
-                    can += viec.xuat(self.kq, sp.dung, sp.trang, sp.loai, sp.kho, sp.cd, lambda _, i, n: self.bao(L(f"Exporting {sp.ten}", f"Đang xuất {sp.ten}"), i, n), tam, sp.cat)
+                    can += viec.xuat(self.kq, sp.dung, sp.trang, sp.loai, sp.kho, sp.cd, lambda _, i, n: self.bao(L(f"Exporting {sp.ten}", f"Đang xuất {sp.ten}"), i, n), tam, sp.cat, sp.den)
                     tv.thay_ban_xuat(du_an, sp.ten, tam)
                 finally:
                     shutil.rmtree(tam, ignore_errors=True)
                 self.so["da_xuat"][sp.ten] = tv.bay_gio()
+                mau_rieng.tu_nho(self.noi_mau(), sp.trang, sp.ds)
             if d["kem_anh"]:
                 co = {a["ten"] for sp in self.ban.values() for a in sp.dung}
                 tv.chep_anh_loc(du_an, [a for a in self.kq["anh"] if a["ten"] in co], self.kq["anh"], canh.TAB, self.bao)
@@ -435,6 +502,8 @@ class Phien:
             moc, tu_dong = d.get("moc"), d.get("tu_dong", True)
             if not moc and tv.den_gio_tu_luu(self.so):
                 moc = L("Auto Save", "Tự động lưu")
+            if moc and not tu_dong and self.sp:
+                mau_rieng.tu_nho(self.noi_mau(), self.sp.trang, self.sp.ds)
             if moc:
                 tv.them_moc(self.so, moc, tu_dong)
                 self.so["bia"] = b64encode(self.bia(d["chon"])).decode()
@@ -465,7 +534,7 @@ class Phien:
             "tay": [so[a["ten"]] for a in anh if a["tab_tay"]], "nghi": {so[a["ten"]]: a["nghi"] for a in anh if a["nghi"]},
             "chon": [so[anh[i]["ten"]] for i in sorted(d["chon"])], "cu": d["cu"], "buoc": d["buoc"], "dang_mo": self.sp.ten if self.sp else "",
             "san_pham": {t: dict(sp.nhan, tab=theo_tab(sp.tab), bo_cuc=[[k["id"], [so[a["ten"]] for a in nhom], tab] + ([dt.ta_o(k), k["trang"]] if k["id"] == dt.TU else []) for k, nhom, tab in sp.trang],
-                                      cat={so[n]: c for n, c in sp.cat.items() if n in so})
+                                      cat={so[n]: c for n, c in sp.cat.items() if n in so}, den={so[n]: c for n, c in sp.den.items() if n in so})
                          for t, sp in self.ban.items()}}))
 
     # ---------- hoan tac ----------
@@ -511,7 +580,7 @@ class Phien:
         from phan_tich import SRGB_ICC, mo_anh
         import dan_trang as dt
         if self.sp:
-            im = dt.ve(dt.thu_nho(self.sp.trang[0][0], 480), self.sp.trang[0][1], self.sp.cd["nen"], self.sp.cat)
+            im = dt.ve(dt.thu_nho(self.sp.trang[0][0], 480), self.sp.trang[0][1], self.sp.cd["nen"], self.sp.cat, self.sp.den)
         else:
             im = mo_anh(self.kq["anh"][chon[0] if chon else 0]["path"], (480, 480))
         im.thumbnail((480, 480))
@@ -577,7 +646,8 @@ class Phien:
         o_tab = {i: tab for tab, cac_so in s["tab"].items() for i in cac_so}
         return SimpleNamespace(ten=ten, nhan={k: s[k] for k in ("mang", "nen_tang", "kho", "loai", "sat_mep")}, trang=trang, ds=ds, loai=s["loai"], kho=kho, cd=dict(self.cd),
                                dung=[a for a in self.kq["anh"] if a["ten"] in co], tab={a["ten"]: o_tab.get(i, a["tab"]) for i, a in theo_so.items() if a["ten"] in co},
-                               cat={theo_so[int(i)]["ten"]: c for i, c in s.get("cat", {}).items() if int(i) in theo_so})
+                               cat={theo_so[int(i)]["ten"]: c for i, c in s.get("cat", {}).items() if int(i) in theo_so},
+                               den={theo_so[int(i)]["ten"]: c for i, c in s.get("den", {}).items() if int(i) in theo_so})
 
     def mo_du_an(self, d):
         """Mo file save: doc lai anh (nhanh, vi da nho ket qua phan tich) roi dua ve dung cho dang lam."""
@@ -696,7 +766,7 @@ class Phien:
                     im = mo_anh(vat["path"], (canh, canh))
                     im.thumbnail((canh, canh))
                 else:
-                    im = dt.ve(dt.thu_nho(k, 1600), nhom, self.sp.cd["nen"], self.sp.cat)
+                    im = dt.ve(dt.thu_nho(k, 1600), nhom, self.sp.cd["nen"], self.sp.cat, self.sp.den)
             b = BytesIO()
             im.save(b, "JPEG", quality=86, icc_profile=SRGB_ICC)
             du_lieu = b.getvalue()
@@ -717,8 +787,8 @@ class Phien:
 
 P = Phien()
 API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "ai-noi": P.ai_noi, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
-       "doi-khung": P.doi_khung, "mau": P.mau, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
-       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "tien-do": P.tien_do}
+       "doi-khung": P.doi_khung, "mau": P.mau, "mau-toi": P.mau_toi, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
+       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "den": P.den, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "tien-do": P.tien_do}
 
 
 class May(BaseHTTPRequestHandler):
@@ -744,11 +814,11 @@ class May(BaseHTTPRequestHandler):
         if not self.dung_nha() or not secrets.compare_digest(khoa, KHOA):
             return self.tra(403, "text/plain", b"")
         if u.path == "/":
-            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).replace("__LOGO__", json.dumps(ngay_le.logo(P.cd["logo_le"]))).encode())
+            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__HUONG_DAN__", (TAP / "huong_dan.html").read_text(encoding="utf-8")).replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).replace("__LOGO__", json.dumps(ngay_le.logo(P.cd["logo_le"]))).encode())
         try:
             _, loai, i = u.path.split("/")
-            if loai == "logo":
-                return self.tra(200, "image/webp", {p.name: p for p in ngay_le.DAY.glob("*.webp")}[i].read_bytes())
+            if loai in ("logo", "huong-dan"):
+                return self.tra(200, "image/webp", {p.name: p for p in (TAP if loai == "huong-dan" else ngay_le.DAY).glob("*.webp")}[i].read_bytes())
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
         except (ValueError, KeyError, IndexError, TypeError, OSError):
             self.tra(404, "text/plain", b"")
