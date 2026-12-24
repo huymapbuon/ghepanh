@@ -265,13 +265,18 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .dem .nut,.o4 .nut{padding:0;text-align:center}
 .dem .nut{width:32px;font-size:17px;line-height:1}
 .o4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#mau{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;max-height:232px;overflow-y:auto;padding:3px;margin:0 -3px}
-#mau.rong{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
-#mau button{border-radius:5px;padding:0;line-height:0;background:var(--thumb);box-shadow:0 1px 4px #0003}
-#mau svg{width:100%;height:auto;display:block;border-radius:5px}
-#mau rect{fill:currentColor;opacity:.42;stroke:var(--kinh-dac);stroke-width:.012}
-#mau button:hover rect{opacity:.65}
-#mau button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
+.luoi-mau{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;max-height:232px;overflow-y:auto;padding:3px;margin:0 -3px}
+.luoi-mau.rong{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.luoi-mau button{border-radius:5px;padding:0;line-height:0;background:var(--thumb);box-shadow:0 1px 4px #0003}
+#mau-toi:not(:empty){margin-bottom:8px}
+.mot{position:relative}.mot>button:first-child{width:100%}
+.luoi-mau .quen{position:absolute;z-index:1;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;font-size:12px;line-height:18px;background:var(--kinh-dac);opacity:0}
+.mot:hover .quen,.quen:focus-visible{opacity:1}
+#luu-mau{width:100%;margin-top:10px}
+.luoi-mau svg{width:100%;height:auto;display:block;border-radius:5px}
+.luoi-mau rect{fill:currentColor;opacity:.42;stroke:var(--kinh-dac);stroke-width:.012}
+.luoi-mau button:hover rect{opacity:.65}
+.luoi-mau button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
 #o-chinh h3{margin:16px 0 8px}
 #o-chinh .nho-gat{margin-bottom:10px}
 #vien-mau{display:flex;gap:8px;align-items:center}
@@ -409,7 +414,8 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <section>
     <h2 id="sua-trang"></h2>
     <div class="so"><span data-l="Số ảnh">Photos</span><div class="dem"><button class="nut" id="bot-anh" title="Remove a photo" data-lt="Bớt một ảnh">−</button><b id="so-anh"></b><button class="nut" id="them-anh" title="Add a photo" data-lt="Thêm một ảnh">+</button></div></div>
-    <h3 data-l="Mẫu bố cục">Template</h3><div id="mau"></div><p class="nhac" id="mau-loi"></p>
+    <h3 id="ten-mau-toi" data-l="Mẫu của tôi" hidden>My Layouts</h3><div class="luoi-mau" id="mau-toi"></div>
+    <h3 data-l="Mẫu bố cục">Template</h3><div class="luoi-mau" id="mau"></div><p class="nhac" id="mau-loi"></p><button class="nut" id="luu-mau" data-l="Lưu vào Mẫu của tôi" hidden>Save to My Layouts</button>
   </section>
   <section id="sua-o">
     <h2 data-l="Khung ảnh">Frame</h2><p class="nhac" id="o-ten" style="margin:-8px 0 12px"></p>
@@ -506,7 +512,7 @@ function thanhCuon(o,ngang=false){
   t.onpointerdown=e=>{e.preventDefault();t.setPointerCapture(e.pointerId);nam=[ngang?e.clientX:e.clientY,o[vt]];t.classList.add("nam")};
   t.onpointermove=e=>{if(nam)o[vt]=nam[1]+((ngang?e.clientX:e.clientY)-nam[0])*k};t.onpointerup=t.onpointercancel=()=>{nam=null;t.classList.remove("nam")};
   new ResizeObserver(ve).observe(o);thanh.push(ve)}
-for(const s of["#cuon","#vung","#sua","#mau","#ls-ds","#hd nav","#hd-nd"])thanhCuon($(s));thanhCuon($("#khay .dai"),true);
+for(const s of["#cuon","#vung","#sua","#mau","#mau-toi","#ls-ds","#hd nav","#hd-nd"])thanhCuon($(s));thanhCuon($("#khay .dai"),true);
 
 /* ---- buoc 1: nguon ---- */
 function nhan(){const o=$("#kho").value,tu=o==="tu",xx=/^\d+x\d+$/.test(o);
@@ -738,11 +744,16 @@ const chonTrang=thu(async(i,cuon)=>{
   $$(".bc").forEach(b=>b.classList.toggle("dang",+b.dataset.i===oTrang));veSua();if(cuon)$(`.bc[data-i="${oTrang}"]`)?.scrollIntoView({block:"center"});
   const n=++lanMau,m=await goi("mau",{i:oTrang});if(n===lanMau&&buoc===3){veMau(m);if(!nhat&&B.trang[oTrang].tu)moKhay(oTrang,null)}});
 function veMau(m){
-  const tl=m.ds[0]?.tl??1,k=$("#mau");k.classList.toggle("rong",tl>1.4);
-  k.replaceChildren(...m.ds.map((q,j)=>{const b=el("button",{"aria-pressed":q.id===m.dang,"aria-label":L("Template ","Mẫu ")+(j+1),title:L("Template ","Mẫu ")+(j+1),onclick:()=>sua({viec:"mau",khung:q.id})});
-    b.innerHTML=`<svg viewBox="0 0 ${tl} 1">${q.o.map(([x,y,w,h,r])=>`<rect x="${x*tl}" y="${y}" width="${w*tl}" height="${h}" transform="rotate(${-r} ${(x+w/2)*tl} ${y+h/2})"/>`).join("")}</svg>`;return b}));
+  const t=B.trang[oTrang],tl=t.tl,k=$("#mau"),k2=$("#mau-toi");[k,k2].forEach(x=>x.classList.toggle("rong",tl>1.4));
+  const nut=(q,dung,ten,d)=>{const b=el("button",{"aria-pressed":dung,"aria-label":ten,title:ten,onclick:()=>sua(d)});
+    b.innerHTML=`<svg viewBox="0 0 ${tl} 1">${q.o.map(([x,y,w,h,r])=>`<rect x="${x*tl}" y="${y}" width="${w*tl}" height="${h}" transform="rotate(${-r} ${(x+w/2)*tl} ${y+h/2})"/>`).join("")}</svg>`;return b};
+  k.replaceChildren(...m.ds.map((q,j)=>nut(q,q.id===m.dang,L("Template ","Mẫu ")+(j+1),{viec:"mau",khung:q.id})));
+  k2.replaceChildren(...m.toi.map((q,j)=>el("div",{className:"mot"},nut(q,q.dung,L("My layout ","Mẫu của tôi ")+(j+1),{viec:"mau-toi",id:q.id}),
+    el("button",{className:"quen",textContent:"×",title:L("Remove from My Layouts","Bỏ khỏi Mẫu của tôi"),"aria-label":L("Remove from My Layouts","Bỏ khỏi Mẫu của tôi"),onclick:()=>mauToi({viec:"quen",id:q.id})}))));
+  $("#ten-mau-toi").hidden=!m.toi.length;$("#luu-mau").hidden=!t.tu||!t.o.length;
   k.querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest"});
-  $("#mau-loi").textContent=B.trang[oTrang].tu?L("Custom frames. Choose a template to replace them.","Khung tùy chỉnh. Chọn một mẫu để thay."):m.ds.length?"":L("No template for this number of photos.","Không có mẫu cho số ảnh này.")}
+  $("#mau-loi").textContent=t.tu&&m.ds.length?L("Custom frames. Choose a template to replace them.","Khung tùy chỉnh. Chọn một mẫu để thay."):m.ds.length?"":L("No template for this number of photos.","Không có mẫu cho số ảnh này.")}
+const mauToi=thu(async d=>{const i=oTrang,m=await goi("mau-toi",{i,...d});if(i===oTrang&&buoc===3)veMau(m)});$("#luu-mau").onclick=()=>mauToi({viec:"luu"});
 function veSua(){
   const t=B?.trang[oTrang];if(!t)return;const n=t.o.length,q=nhat&&t.o[nhat.dataset.s],cung=B.trang.flatMap((x,j)=>x.tab===t.tab?[j]:[]);
   $("#sua-trang").textContent=L(`Page ${oTrang+1} of ${B.trang.length}`,`Trang ${oTrang+1} / ${B.trang.length}`);$("#so-anh").textContent=n;
@@ -992,6 +1003,7 @@ const HD=[
     [L("Move a photo","Di chuyển ảnh"),L("Select it and drag the round handle at the bottom, or hold ⌘ and drag inside the frame. Blue lines show when it lines up.","Chọn ảnh rồi kéo nút tròn ở mép dưới, hoặc giữ ⌘ và kéo bên trong khung. Đường xanh hiện ra khi thẳng hàng.")],
     [L("Split or remove","Chia hoặc bỏ khung"),L("Split Vertical and Split Horizontal divide a frame and add a photo. Remove Photo lets neighbors fill the space.","Chia dọc và Chia ngang tách khung làm hai và thêm ảnh. Bỏ ảnh thì khung kế bên lấp chỗ trống.")],
     [L("Crop","Vùng cắt"),L("Drag inside the selected frame to pan. Use Zoom to enlarge and Reset Crop to start over.","Kéo bên trong khung đang chọn để dời ảnh. Dùng Phóng để phóng to, Đặt lại vùng cắt để làm lại.")],
+    [L("My Layouts","Mẫu của tôi"),L("Layouts you make are remembered when you save or export, or when you click Save to My Layouts. Small nudges update the same one. They are kept in the My Layouts folder next to your projects, so updates never touch them, and copying that folder to another Mac brings them along.","Bố cục bạn tự chỉnh được nhớ lại khi lưu, khi xuất, hoặc khi bấm Lưu vào Mẫu của tôi. Nhích chút ít thì vẫn là một mẫu. Mẫu nằm trong thư mục My Layouts cạnh các dự án, nên cập nhật app không mất, và chép thư mục đó sang máy khác là có đủ.")],
     [L("Blank page","Trang trắng"),L("Click Blank Page, then drag photos from the strip onto the page. Each one gets a frame in its own proportions. Hold ⌥ to place a photo on top of another.","Bấm Trang trắng rồi kéo ảnh từ dải ảnh vào trang. Mỗi ảnh có khung đúng tỉ lệ của nó. Giữ ⌥ để đặt đè lên ảnh khác.")],
     [L("Border","Viền"),L("Select a photo and set the width, color and style under Border. Set the width to 0 to remove it, or drag the round handle at the top of the photo.","Chọn ảnh rồi chỉnh độ dày, màu và kiểu ở mục Viền. Kéo độ dày về 0 để bỏ viền, hoặc kéo nút tròn ở mép trên của ảnh.")],
     [L("Pages","Trang"),L("Add, delete or move pages within their collection.","Thêm, xóa hoặc chuyển trang trong bộ sưu tập của nó.")],
