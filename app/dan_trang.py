@@ -143,6 +143,42 @@ def vien_o(k, o):
     return [v / k["W"] * k["trang"], day > 1.5 * v + 1, o.get("mau") or "#ffffff"]
 
 
+def kieu_o(k, o):
+    """Kieu cua o de chep sang o khac: vien la None khi dung le giay san co cua hinh dang."""
+    dang = o.get("dang", "")
+    return {"dang": dang, "vien": None if dang and not o.get("rieng") else vien_o(k, o), "bong": o["bong"]}
+
+
+def dat_kieu(k, kieu):
+    """Dat kieu (nhu kieu_o) cho cac o: kieu = {so o: kieu}. Vi tri va goc xoay giu nguyen."""
+    qs = ta_o(k)
+    for s, m in kieu.items():
+        qs[s] = {**{c: qs[s][c] for c in "hx"}, "v": [0] * 4, "b": m["bong"], "d": m["dang"]}
+    k = khung_rieng(k, qs)
+    for s, m in kieu.items():
+        if m["vien"]:
+            k = dat_vien(k, [s], *m["vien"])
+    return k
+
+
+# Phong cach cho ca du an. chinh: anh nen va anh xep canh nhau; nho: anh nam de len anh khac hoac dat nghieng. den: kieu den trang cua tung loai
+_KHONG = {"dang": "", "vien": [0, False, "#ffffff"], "bong": 0, "den": ""}
+PHONG = [{"id": m, "ten": en, "vi": vi, "chinh": {**_KHONG, **chinh}, "nho": {**_KHONG, **nho}} for m, en, vi, chinh, nho in (
+    ("toi-gian", "Clean", "Tối giản", {}, {"vien": [.01, False, "#ffffff"]}),
+    ("tap-chi", "Magazine", "Tạp chí", {"den": "dam"}, {"vien": [.006, False, "#ffffff"], "den": "dam"}),
+    ("co-dien", "Classic", "Cổ điển", {"den": "mem"}, {"dang": "bau", "vien": [.01, False, "#ffffff"], "den": "mem"}),
+    ("album-xua", "Old Album", "Album xưa", {"den": "am"}, {"dang": "goc", "vien": None, "bong": 1, "den": "am"}),
+    ("polaroid", "Polaroid", "Polaroid", {}, {"vien": [.018, True, "#ffffff"], "bong": 1}),
+    ("so-tay", "Scrapbook", "Sổ tay", {}, {"dang": "xe", "vien": None, "bong": 1, "den": "mem"}))]
+
+
+def loai_o(k):
+    """Tung o la "nho" (de len o ve truoc, hoac dat nghieng) hay "chinh"."""
+    hop = [o["hop"] for o in k["o"]]
+    dt = lambda h: (h[2] - h[0]) * (h[3] - h[1])
+    return ["nho" if o["xoay"] or any(_giao(h, q) > .03 * dt(h) for q in hop[:i]) else "chinh" for i, (o, h) in enumerate(zip(k["o"], hop))]
+
+
 def doi_dang(k, s, dang):
     """Doi hinh dang o s: rong la chu nhat."""
     qs = ta_o(k)

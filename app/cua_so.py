@@ -262,12 +262,12 @@ class Phien:
         def mot(k, nhom, tab):
             o = [{"anh": so[a["ten"]], **self.vung_cat(a, q), "x": q["hop"][0] / k["W"], "y": q["hop"][1] / k["H"], "w": (q["hop"][2] - q["hop"][0]) / k["W"],
                   "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"], "dang": q.get("dang", ""), "den": self.sp.den.get(a["ten"], ""),
-                  "vien": dt.vien_o(k, q)} for a, q in zip(nhom, k["o"])]
+                  "vien": dt.vien_o(k, q), "kieu": {**dt.kieu_o(k, q), "den": self.sp.den.get(a["ten"], "")}} for a, q in zip(nhom, k["o"])]
             for so_anh, i in enumerate(dt._thu_tu_doc(k), 1):  # so hien tren anh khi trang co cho can xem lai
                 o[i]["so"] = so_anh
             return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat)}
 
-        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
+        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "phong": dt.PHONG, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
 
     def vung_cat(self, a, o):
         """Phan nao cua anh dang hien trong o, de giao dien keo va phong truc tiep."""
@@ -291,16 +291,19 @@ class Phien:
 
     def den(self, d):
         """Doi anh trong o d["tu"], hoac ca trang khi d["ca_trang"], sang den trang kieu d["kieu"]. Rong la ve mau."""
-        import hinh
         self.sua_duoc()
         t, o = d["tu"]
         nhom = self.sp.trang[t][1]
         for a in nhom if d["ca_trang"] else [nhom[o]]:
-            if d["kieu"] in hinh.DEN:
-                self.sp.den[a["ten"]] = d["kieu"]
-            else:
-                self.sp.den.pop(a["ten"], None)
+            self.dat_den(a, d["kieu"])
         return self.bo_cuc(d)
+
+    def dat_den(self, a, kieu):
+        import hinh
+        if kieu in hinh.DEN:
+            self.sp.den[a["ten"]] = kieu
+        else:
+            self.sp.den.pop(a["ten"], None)
 
     def sua_duoc(self):
         if self.viec["dang"] or not self.sp:
@@ -353,6 +356,7 @@ class Phien:
     def sua_trang(self, d):
         """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), mau-toi (mau rieng d["id"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
         dang (hinh dang d["dang"] cho o d["s"]), hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), tha (them khung d["h"] cho anh d["anh"]),
+        kieu (kieu da chep d["kieu"] cho o d["s"] hoac ca trang khi d["cho"] la trang), phong (phong cach d["phong"] cho d["cho"]: trang, het),
         them-trang, trang-trang, xoa-trang, doi-cho (d["toi"])."""
         import dan_trang as dt
         self.sua_duoc()
@@ -394,6 +398,20 @@ class Phien:
             for j in range(len(trang)) if d["cho"] == "het" else [i]:
                 q, n, t = trang[j]
                 trang[j] = (dt.dat_vien(q, [chon_o] if d["cho"] == "o" else range(q["n"]), min(.08, max(0, float(d["day"]))), bool(d["pola"]), d["mau"]), n, t)
+        elif v in ("kieu", "phong"):
+            if v == "phong":
+                q = next(q for q in dt.PHONG if q["id"] == d["phong"])
+                chon = lambda k: {s: q[loai] for s, loai in enumerate(dt.loai_o(k))}
+            else:
+                chon = lambda k: dict.fromkeys([chon_o] if d["cho"] == "o" else range(k["n"]), d["kieu"])
+            den = []
+            for j in range(len(trang)) if d["cho"] == "het" else [i]:
+                k, nhom, t = trang[j]
+                kieu = chon(k)
+                trang[j] = (dt.dat_kieu(k, kieu), nhom, t)
+                den += [(nhom[s], m["den"]) for s, m in kieu.items()]
+            for a, m in den:
+                self.dat_den(a, m)
         elif v == "tha":
             a = self.kq["anh"][d["anh"]]
             if any(a is b for _, n, _ in trang for b in n):
