@@ -78,7 +78,7 @@ def sua_khung(p, i=0):
 
 
 def xem(p):
-    return {ten: (sp.loai, sp.cat, [(k["id"], k["trang"], k["W"], k["H"], [o["hop"] for o in k["o"]], [a["ten"] for a in nhom], tab) for k, nhom, tab in sp.trang]) for ten, sp in p.ban.items()}
+    return {ten: (sp.loai, sp.cat, [(k["id"], k["trang"], k["W"], k["H"], [o["hop"] for o in k["o"]], [a["ten"] for a in nhom], tab, k.get("chu")) for k, nhom, tab in sp.trang]) for ten, sp in p.ban.items()}
 
 
 def sua_file(f, ham):
@@ -102,6 +102,7 @@ def test_luu_roi_mo_lai_y_nguyen(anh, tmp_path, nhan, khung_sua):
     if khung_sua:
         sua_khung(p)
     p.sp.cat[p.sp.trang[0][1][0]["ten"]] = [.4, .6, 1.5]
+    p.sua_trang({"viec": "trang-chu", "i": 0, "kieu": "thoi-trang", "loai": "loi", "chu": {"loi.chinh": "Lời hứa"}})
     assert xem(mo(anh, luu(p))) == xem(p)
 
 

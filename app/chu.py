@@ -1,0 +1,306 @@
+"""Trang chu: chin phong cach, moi phong cach bon loai trang. Nguoi dung chi go chu; font, co, mau va cho dat nam het o day.
+Chu cua mot trang nam trong khung: k["chu"] = {k: phong cach, l: loai trang, d: {"loai.truong": chu}}. O anh cua trang van la khung tu sua binh thuong.
+Toa do trong bang duoi: phan tram be ngang va be cao cua trang giay (khong tinh bleed va vung nut bam cua app). Co chu: phan tram be ngang trang 4:5."""
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from viec import L
+
+DAY = Path(__file__).resolve().parent / "kieu_chu"
+MAU = 1000  # do chu tren trang rong nhu nay roi moi thu phong, de ban xem truoc va ban xuat xuong dong giong nhau
+CO_NHO = 1.2
+
+BV, BOD, JOS, LEA, HAN, ANT, PHU, LOB, VIA = "BeVietnamPro400", "LibreBodoni400", "JosefinSans300", "LeagueGothic400", "HankenGrotesk500", "Anton400", "Phudu500", "Lobster400", "ViaodaLibre400"
+UPR, COR, CORI, GRE, OLD, XAN = "CormorantUpright400", "CormorantGaramond400", "CormorantGaramond400i", "GrenzeGotisch400", "OldStandardTT400", "XanhMono400"
+TRANG_, DEN_, DO, VANG = "#ffffff", "#1c1b19", "#a51f1c", "#f6c945"
+
+LOAI = {"ten": ("Names", "Tên"), "loi": ("Vow", "Lời hứa"), "chuong": ("Chapter", "Chương"), "chu": ("Caption", "Chú thích")}
+# truong: (nhan, chu mau). Chu mau chi hien khi xem truoc, khong bao gio duoc xuat
+TRUONG = {"ten.chinh": (("Names", "Tên"), "Đức & Nguyệt"), "ten.phu": (("Date", "Ngày"), "12.12.2026"),
+          "loi.chinh": (("Vow or letter", "Lời hứa, lời nhắn"), "Anh không hứa ngày nào cũng vui. Anh chỉ hứa ngày nào cũng về ăn cơm với em."), "loi.phu": (("Signed", "Người viết"), "Lời hứa của chú rể"),
+          "chuong.chinh": (("Chapter", "Tên chương"), "Tiệc tối"), "chuong.phu": (("Line below", "Dòng phụ"), "Từ 18:30 tới lúc tắt đèn"),
+          "chu.chinh": (("Caption", "Chú thích"), "Cô dâu vào sảnh"), "chu.phu": (("Time or place", "Giờ, nơi chốn"), "19:05")}
+
+
+def C(truong, x, y, w, h, font, co, mau=DEN_, can="l", doc="t", lh=1.25, gian=0, hoa=False, bong="", anh=False, cot=1):
+    """Mot khoi chu. can: l, c, r. doc: t, m, b. gian: khoang cach chu theo co chu. bong: mau bong khoi. anh: chu nam tren anh, chuong trinh lam toi nen neu can."""
+    return dict(loai="chu", truong=truong, x=x, y=y, w=w, h=h, font=font, co=co, mau=mau, can=can, doc=doc, lh=lh, gian=gian, hoa=hoa, bong=bong, anh=anh, cot=cot)
+
+
+def A(x, y, w, h, vien=0, mau=""):
+    return dict(loai="anh", h=(x, y, w, h), vien=vien, mau=mau)
+
+
+def R(x, y, w, h, nen="", net=0, mau=""):
+    """Hinh chu nhat: to nen, hoac ke vien day net."""
+    return dict(loai="hop", x=x, y=y, w=w, h=h, nen=nen, net=net, mau=mau)
+
+
+def K(x, y, w, mau, net=.3, dut=False):
+    return dict(loai="ke", x=x, y=y, w=w, mau=mau, net=net, dut=dut)
+
+
+TOAN = (0, 0, 100, 100)  # sat mep giay thi tran ra het bleed
+XI, NGA, GIAY, KEM = "#0c0c0d", "#ece4d3", "#f3f0e8", "#f4efe2"
+LUC, LUC_DAM, CAM, SON, XAM = "#2f4a3f", "#22352d", "#ffd84a", "#e4392b", "#55534e"
+RACH = "#8b8371"
+_vien = R(5, 4, 90, 92, net=.25, mau=RACH)
+_bien = R(4, 3.2, 92, 93.6, net=.7, mau=VANG)
+
+# {phong cach: (ten, mau nen, {loai trang: cac hinh tu duoi len}, {truong rieng: (nhan, chu mau)})}
+KIEU = {
+    "thoi-trang": (("Fashion", "Thời trang"), TRANG_, {
+        "ten": [A(*TOAN), C("chinh", 2, 2, 96, 26, BOD, 41, TRANG_, "c", lh=1.05, gian=-.04, anh=True), C("phu", 70, 34, 24, 10, BV, 2.7, TRANG_, "r", lh=1.5, anh=True)],
+        "loi": [C("chinh", 9, 9, 82, 66, BOD, 9.5, lh=1.24, gian=-.01), C("phu", 9, 86, 70, 6, BV, 2.8, XAM, doc="b")],
+        "chuong": [C("chinh", 5, 4, 90, 30, BOD, 27, lh=1.08, gian=-.03, doc="b"), A(5, 39, 62, 55), C("phu", 71, 74, 24, 20, BV, 2.8, XAM, doc="b", lh=1.5)],
+        "chu": [A(7, 6, 86, 73), C("chinh", 7, 82, 56, 13, BOD, 5.2, lh=1.25), C("phu", 65, 82, 28, 10, BV, 2.8, XAM, "r", lh=1.5)]}, {}),
+    "dien-anh": (("Cinema", "Điện ảnh"), XI, {
+        "ten": [A(0, 17, 100, 45), C("chinh", 6, 67, 88, 12, JOS, 6.4, "#efe9dc", "c", hoa=True, gian=.28), C("phu", 8, 81, 84, 10, LEA, 3.5, "#a7a297", "c", lh=1.45, hoa=True, gian=.07)],
+        "loi": [A(0, 20, 100, 48), C("chinh", 9, 72, 82, 17, JOS, 4.4, "#efe9dc", "c", lh=1.42), C("phu", 9, 92, 82, 4, LEA, 3, "#a7a297", "c", hoa=True, gian=.07)],
+        "chuong": [C("chinh", 7, 34, 86, 22, JOS, 9.5, "#efe9dc", "c", "m", lh=1.35, hoa=True, gian=.28), C("phu", 10, 60, 80, 9, LEA, 3.8, "#a7a297", "c", lh=1.45, hoa=True, gian=.07)],
+        "chu": [A(0, 8, 100, 38), A(0, 47.5, 100, 38), C("chinh", 6, 89, 62, 7, JOS, 3.8, "#efe9dc", lh=1.35), C("phu", 70, 89, 24, 6, LEA, 3.4, "#a7a297", "r", hoa=True, gian=.07)]}, {}),
+    "thuy-si": (("Swiss", "Thụy Sĩ"), SON, {
+        "ten": [A(36, 40, 64, 60), C("so", 5, 5, 90, 32, HAN, 50, TRANG_, gian=-.05), C("chinh", 6, 45, 27, 26, HAN, 4.4, TRANG_, lh=1.3), C("phu", 6, 80, 27, 15, HAN, 3.4, TRANG_, doc="b", lh=1.35)],
+        "loi": [R(*TOAN, nen=TRANG_), C("chinh", 6, 6, 88, 68, HAN, 9, lh=1.2, gian=-.02), R(6, 86, 14, 1.1, nen=SON), C("phu", 6, 89, 80, 6, HAN, 3.4)],
+        "chuong": [C("chinh", 5, 5, 90, 38, HAN, 18, TRANG_, lh=1.15, gian=-.035), A(36, 50, 64, 50), C("phu", 6, 70, 27, 25, HAN, 3.4, TRANG_, doc="b", lh=1.35)],
+        "chu": [R(*TOAN, nen=TRANG_), A(0, 0, 100, 70), R(6, 75, 14, 1.1, nen=SON), C("chinh", 6, 79, 58, 16, HAN, 4.8, lh=1.25), C("phu", 68, 79, 26, 10, HAN, 3.4)]},
+        {"ten.so": (("Large number", "Số lớn"), "12")}),
+    "ca-nhac": (("Gig Poster", "Áp phích nhạc"), DEN_, {
+        "ten": [A(*TOAN), C("phu", 5, 4, 90, 6, ANT, 4.4, CAM, hoa=True, anh=True), C("chinh", 5, 54, 90, 42, ANT, 25, CAM, doc="b", lh=1.27, hoa=True, anh=True)],
+        "loi": [R(*TOAN, nen=CAM), C("chinh", 6, 5, 88, 80, ANT, 18, lh=1.3, hoa=True), C("phu", 6, 90, 88, 5, ANT, 4, hoa=True)],
+        "chuong": [C("chinh", 5, 4, 90, 29, ANT, 32, CAM, lh=1.25, hoa=True, doc="b"), C("phu", 5, 36, 90, 5, ANT, 4.2, TRANG_, hoa=True), A(0, 44, 100, 56)],
+        "chu": [A(5, 4, 90, 73), C("chinh", 5, 80, 90, 10, ANT, 8.5, CAM, lh=1.27, hoa=True), C("phu", 5, 92, 90, 4, ANT, 3.6, TRANG_, hoa=True)]}, {}),
+    "bien-hieu": (("Saigon Sign", "Biển hiệu"), DO, {
+        "ten": [_bien, A(14, 36, 72, 45, 1, VANG), C("dau", 10, 7, 80, 7, LOB, 7.4, TRANG_, "c"), C("chinh", 8, 15.5, 84, 17.5, PHU, 18, VANG, "c", "m", lh=1.24, hoa=True, bong="#40100e"), C("phu", 10, 85.5, 80, 7, PHU, 5.4, TRANG_, "c", "m", hoa=True)],
+        "loi": [R(*TOAN, nen=VANG), R(4, 3.2, 92, 93.6, net=.7, mau=DO), C("chinh", 11, 11, 78, 66, LOB, 11, DO, "c", "m", lh=1.35), C("phu", 11, 83, 78, 7, PHU, 4.6, DEN_, "c", "m", hoa=True)],
+        "chuong": [_bien, A(14, 48, 72, 42, 1, VANG), C("chinh", 8, 7, 84, 28, PHU, 22, VANG, "c", "m", lh=1.24, hoa=True, bong="#40100e"), C("phu", 10, 37, 80, 8, LOB, 5.6, TRANG_, "c", "m")],
+        "chu": [_bien, A(9, 7, 82, 66, 1, VANG), C("chinh", 9, 76, 82, 9, PHU, 7, VANG, "c", "m", lh=1.24, hoa=True), C("phu", 9, 87, 82, 5.5, LOB, 4.4, TRANG_, "c", "m")]},
+        {"ten.dau": (("Line above", "Dòng trên"), "Đám cưới")}),
+    "bia-sach": (("Book Cover", "Bìa sách"), NGA, {
+        "ten": [C("chinh", 9, 8, 82, 38, VIA, 17, "#2b2a26", lh=1.22), A(48, 52, 43, 40), C("phu", 9, 78, 36, 14, VIA, 4.3, "#2b2a26", doc="b", lh=1.35)],
+        "loi": [C("chinh", 13, 13, 74, 62, VIA, 7.6, "#2b2a26", lh=1.42), K(13, 83, 12, "#2b2a26"), C("phu", 13, 86, 74, 6, VIA, 3.8, "#2b2a26")],
+        "chuong": [A(9, 7.5, 82, 52), C("chinh", 9, 64, 82, 19, VIA, 13, "#2b2a26", lh=1.2), C("phu", 9, 86, 82, 7, VIA, 4, "#2b2a26")],
+        "chu": [A(21, 11, 58, 58), C("chinh", 14, 74, 72, 11, VIA, 4.8, "#2b2a26", "c", lh=1.35), C("phu", 14, 88, 72, 5, VIA, 3.4, "#2b2a26", "c")]}, {}),
+    "thuc-don": (("Menu", "Thực đơn"), "#fbfaf6", {
+        "ten": [_vien, C("chinh", 10, 9, 80, 16, UPR, 13, "#2d2a24", "c", lh=1.15), C("lich", 12, 31, 76, 48, COR, 5.2, "#2d2a24", "c", "m", lh=1.5), C("phu", 12, 86, 76, 5, CORI, 4.2, RACH, "c")],
+        "loi": [_vien, C("chinh", 13, 16, 74, 58, CORI, 7, "#2d2a24", "c", "m", lh=1.38), C("phu", 13, 83, 74, 6, COR, 3.8, RACH, "c")],
+        "chuong": [_vien, C("chinh", 11, 32, 78, 26, UPR, 15, "#2d2a24", "c", "m", lh=1.12), K(44, 62, 12, RACH, .25), C("phu", 13, 65, 74, 10, CORI, 4.8, RACH, "c", lh=1.35)],
+        "chu": [_vien, A(13, 10, 74, 62), C("chinh", 13, 75.5, 74, 9, COR, 5, "#2d2a24", "c", lh=1.25), C("phu", 13, 87, 74, 5, CORI, 3.8, RACH, "c")]},
+        {"ten.lich": (("Schedule", "Lịch trong ngày"), "Lễ gia tiên, 9:00\nRước dâu, 11:00\nTiệc, 18:30\nKhiêu vũ, 21:00")}),
+    "bao-in": (("Newspaper", "Báo in"), GIAY, {
+        "ten": [C("dau", 5, 3, 90, 11, GRE, 14, can="c", doc="m"), K(5, 16, 90, DEN_), C("phu", 5, 16.7, 90, 3.6, OLD, 2.8, can="c", doc="m"), K(5, 21, 90, DEN_), C("chinh", 5, 23, 90, 10.5, OLD, 9.5, can="c", doc="m", lh=1.15),
+                A(5, 35, 90, 43), C("bai", 5, 80.5, 90, 16, OLD, 2.8, lh=1.42, cot=2)],
+        "loi": [K(5, 6, 90, DEN_), K(5, 6.9, 90, DEN_), C("chinh", 8, 13, 84, 62, OLD, 9, can="c", doc="m", lh=1.27), K(38, 81, 24, DEN_), C("phu", 8, 84, 84, 6, OLD, 3.4, can="c"), K(5, 94, 90, DEN_)],
+        "chuong": [C("chinh", 5, 4, 90, 17, GRE, 18, can="c", doc="m", lh=1.15), K(5, 23.5, 90, DEN_), C("phu", 5, 24.2, 90, 4.2, OLD, 3, can="c", doc="m"), K(5, 29, 90, DEN_), A(5, 32, 90, 63)],
+        "chu": [A(5, 5, 90, 68), C("chinh", 5, 76, 90, 12, OLD, 7, lh=1.2), K(5, 90, 90, DEN_), C("phu", 5, 91.5, 90, 4.5, OLD, 3)]},
+        {"ten.dau": (("Newspaper name", "Tên báo"), "Tin Hỷ"), "ten.bai": (("Story", "Bài báo"), "Cô dâu vào sảnh lúc bảy giờ năm phút, khăn voan dài hết lối đi. Khách mời đứng cả dậy để chụp hình. Chú rể đọc lời hứa bằng giấy viết tay. Tới lúc tắt đèn, bàn bạn thân vẫn chưa ai chịu về.")}),
+    "tam-ve": (("Ticket", "Tấm vé"), LUC, {
+        "ten": [R(9, 8, 82, 84, nen=KEM), A(9, 8, 82, 44), C("chinh", 14, 55, 72, 10, XAN, 8.4, LUC_DAM, doc="m", lh=1.2), K(9, 69, 82, LUC, .6, True), C("phu", 14, 74, 38, 13, XAN, 3.4, LUC_DAM, lh=1.6), C("cho", 54, 74, 32, 13, XAN, 3.4, LUC_DAM, "r", lh=1.6)],
+        "loi": [R(9, 8, 82, 84, nen=KEM), C("chinh", 15, 14, 70, 52, XAN, 6.2, LUC_DAM, lh=1.45), K(9, 73, 82, LUC, .6, True), C("phu", 15, 78, 70, 9, XAN, 3.4, LUC_DAM, lh=1.5)],
+        "chuong": [R(9, 8, 82, 84, nen=KEM), C("chinh", 14, 13, 72, 19, XAN, 12, LUC_DAM, lh=1.2), C("phu", 14, 35, 72, 8, XAN, 3.6, LUC_DAM, lh=1.5), K(9, 46, 82, LUC, .6, True), A(14, 50, 72, 37)],
+        "chu": [R(*TOAN, nen=KEM), A(8, 6, 84, 67), K(0, 78, 100, LUC, .6, True), C("chinh", 8, 81.5, 60, 13, XAN, 4.4, LUC_DAM, lh=1.35), C("phu", 70, 81.5, 22, 13, XAN, 3.4, LUC_DAM, "r", lh=1.5)]},
+        {"ten.cho": (("Time and seat", "Giờ, chỗ ngồi"), "18:30\nBàn số 7")}),
+}
+
+
+def cac_truong(kieu, loai):
+    """[(ma, nhan, chu mau)] cua mot trang, theo thu tu tu tren xuong."""
+    _, _, trang, rieng = KIEU[kieu]
+    bang = {**TRUONG, **rieng}
+    return [(m, *bang[m]) for m in (f"{loai}.{h['truong']}" for h in sorted((h for h in trang[loai] if h["loai"] == "chu"), key=lambda h: h["y"]))]
+
+
+def con_mau(chu):
+    """Cac truong chua go, dang hien chu mau."""
+    return [L(*nhan) for m, nhan, _ in cac_truong(chu["k"], chu["l"]) if not chu["d"].get(m, "").strip()]
+
+
+# ---------- cho dat ----------
+def _giay(k):
+    """(trang giay mang chu, phan nen ca bleed), px. Album: trang phai. Carousel va bai dang: trang dau."""
+    bl, tren, duoi, album = k["vung"]
+    n, rong = k["trang"], (k["W"] - 2 * k["vung"][0]) / k["trang"]
+    i = n - 1 if album else 0
+    x0, x1 = bl + i * rong, bl + (i + 1) * rong
+    return (x0, bl + tren, x1, k["H"] - bl - duoi), (0 if i == 0 else x0, 0, k["W"] if i == n - 1 else x1, k["H"])
+
+
+def _hop(k, x, y, w, h):
+    """Phan tram trang giay ra px. Canh nao cham mep giay thi tran ra het bleed."""
+    (x0, y0, x1, y1), n = _giay(k)
+    W, H = x1 - x0, y1 - y0
+    return [n[0] if x <= 0 else x0 + x / 100 * W, n[1] if y <= 0 else y0 + y / 100 * H, n[2] if x + w >= 100 else x0 + (x + w) / 100 * W, n[3] if y + h >= 100 else y0 + (y + h) / 100 * H]
+
+
+def _don_vi(k):
+    (x0, y0, x1, y1), _ = _giay(k)
+    return min(x1 - x0, .8 * (y1 - y0))
+
+
+def o_anh(k, kieu, loai):
+    """Hinh dang cac o anh cua trang chu, nhu dan_trang.ta_o: o trong trang chu truoc, roi moi trang con lai mot anh tran."""
+    W, H, u = k["W"], k["H"], _don_vi(k)
+    ti_le = lambda h: [round(h[0] / W, 5), round(h[1] / H, 5), round(h[2] / W, 5), round(h[3] / H, 5)]
+    qs = [{"h": ti_le(_hop(k, *h["h"])), "v": [round(h["vien"] / 100 * u / W, 5)] * 4, "x": 0, "b": 0, **({"m": h["mau"]} if h["mau"] else {})} for h in KIEU[kieu][2][loai] if h["loai"] == "anh"]
+    x0, _, x1, _ = _giay(k)[1]
+    mep = [0, *((m[0] + m[2]) / 2 for m in k["mep"][:k["trang"] - 1]), W]
+    return qs + [{"h": ti_le((a, 0, b, H)), "v": [0] * 4, "x": 0, "b": 0} for a, b in zip(mep, mep[1:]) if b <= x0 + 2 or a >= x1 - 2]
+
+
+# ---------- do va ve chu ----------
+@lru_cache(256)
+def _font(ten, co):
+    f = str(DAY / f"{ten}.ttf")
+    try:
+        return ImageFont.truetype(f, co)
+    except TypeError:  # Pillow cu hon 10.1 chi nhan co chu nguyen
+        return ImageFont.truetype(f, max(1, round(co)))
+
+
+def _rong(font, s, gian):
+    return sum(font.getlength(c) + gian for c in s) - gian if gian and s else font.getlength(s)
+
+
+def _xuong_dong(font, chu, rong, gian):
+    dong = []
+    for doan in chu.split("\n"):
+        nay = ""
+        for tu in doan.split():
+            thu = f"{nay} {tu}".strip()
+            if nay and _rong(font, thu, gian) > rong:
+                dong.append(nay)
+                nay = tu
+            else:
+                nay = thu
+        dong.append(nay)
+    return dong
+
+
+@lru_cache(512)
+def _dan(font, chu, rong, cao, co, lh, gian, cot):
+    """Co chu lon nhat khong qua co ma chu vua khoi rong x cao. Tra ve (co, cac dong, muc tren cua dong dau, muc duoi cua dong cuoi) tinh tu chan dong dau."""
+    while True:
+        f = _font(font, co)
+        g = gian * co
+        dong = _xuong_dong(f, chu, rong, g)
+        if cot == 1 and len(dong) > 1:  # chia deu cac dong, khong de mot chu mo coi
+            a, b = 0, rong
+            while b - a > rong / 100:
+                giua = (a + b) / 2
+                thu = _xuong_dong(f, chu, giua, g)
+                a, b = (a, giua) if len(thu) == len(dong) and max(_rong(f, d, g) for d in thu) <= giua else (giua, b)
+            dong = _xuong_dong(f, chu, b, g)
+        hang = -(-len(dong) // cot)
+        cuoi = max((f.getbbox(d or " ", anchor="ls")[3] for d in dong[hang - 1::hang]), default=0)
+        tren = min(f.getbbox(d or " ", anchor="ls")[1] for d in dong[::hang])
+        duoi = (hang - 1) * lh * co + cuoi
+        if co <= CO_NHO / 100 * MAU or duoi - tren <= cao and max(_rong(f, d, g) for d in dong) <= rong:
+            return co, dong, tren, duoi
+        co = max(CO_NHO / 100 * MAU, co * .96)
+
+
+def _dong_chu(k, nhap):
+    """Cac dong chu cua trang: [(khoi, [(manh chu, x)], x trai, y chan dong, co px, la chu mau, be rong)], px. Cho cua tung tu do o co lon, vi co nho thi font lam tron be rong tung chu."""
+    chu, u, kq = k["chu"], _don_vi(k), []
+    t = u / MAU
+    mau = {m: s for m, _, s in cac_truong(chu["k"], chu["l"])}
+    for h in KIEU[chu["k"]][2][chu["l"]]:
+        if h["loai"] != "chu":
+            continue
+        ma = f"{chu['l']}.{h['truong']}"
+        s = chu["d"].get(ma, "").strip()
+        la_mau = not s
+        if la_mau and not nhap:
+            continue
+        s = s or mau[ma]
+        s = s.upper() if h["hoa"] else s
+        x0, y0, x1, y1 = _hop(k, h["x"], h["y"], h["w"], h["h"])
+        ho = 5 / 100 * MAU if h["cot"] > 1 else 0
+        rong = ((x1 - x0) / t - ho * (h["cot"] - 1)) / h["cot"]
+        co, dong, tren, duoi = _dan(h["font"], s, round(rong, 1), round((y1 - y0) / t, 1), h["co"] / 100 * MAU, h["lh"], h["gian"], h["cot"])
+        f, hang = _font(h["font"], co), -(-len(dong) // h["cot"])
+        thua = (y1 - y0) / t - (duoi - tren)
+        chan = -tren + {"t": 0, "m": thua / 2, "b": thua}[h["doc"]]
+        for i, d in enumerate(dong):
+            r = _rong(f, d, h["gian"] * co)
+            x = (i // hang) * (rong + ho) + {"l": 0, "c": (rong - r) / 2, "r": rong - r}[h["can"]]
+            if d:
+                g, cho = h["gian"] * co, 0
+                manh = []
+                for tu in d if g else d.split(" "):
+                    manh.append((tu, x0 + (x + cho) * t))
+                    cho += f.getlength(tu) + (g or f.getlength(" "))
+                kq.append((h, manh, x0 + x * t, y0 + (chan + (i % hang) * h["lh"] * co) * t, co * t, la_mau, r * t))
+    return kq
+
+
+def vung_chu(k):
+    """Cho chu nam de len anh, px. Mat nguoi khong duoc roi vao day."""
+    return [[x, y - .95 * co, x + r, y + .3 * co] for h, _, x, y, co, _, r in _dong_chu(k, True) if h["anh"]]
+
+
+def ve_nen(to, k):
+    """Mau giay, hinh va duong ke nam duoi anh."""
+    n = [round(v) for v in _giay(k)[1]]
+    to.paste(KIEU[k["chu"]["k"]][1], n)
+    d, u = ImageDraw.Draw(to), _don_vi(k)
+    for h in KIEU[k["chu"]["k"]][2][k["chu"]["l"]]:
+        if h["loai"] == "hop":
+            x0, y0, x1, y1 = (round(v) for v in _hop(k, h["x"], h["y"], h["w"], h["h"]))
+            net = max(1, round(h["net"] / 100 * u)) if h["net"] else 0
+            d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=h["nen"] or None, outline=h["mau"] or None, width=net)
+        elif h["loai"] == "ke":
+            x0, y0, x1, _ = _hop(k, h["x"], h["y"], h["w"], 0)
+            net, buoc = max(1, round(h["net"] / 100 * u)), 2.2 / 100 * u if h["dut"] else x1 - x0
+            x = x0
+            while x < x1 - 1:
+                d.rectangle((round(x), round(y0), round(min(x1, x + buoc * (.6 if h["dut"] else 1))) - 1, round(y0) + net - 1), fill=h["mau"])
+                x += buoc
+
+
+def _lam_toi(to, hop, cho):
+    """Chu sang tren anh sang thi khong doc duoc: phu bong mem duoi chu. Anh von toi thi khong dong vao."""
+    x0, y0, x1, y1 = max(0, round(hop[0])), max(0, round(hop[1])), min(to.width, round(hop[2])), min(to.height, round(hop[3]))
+    if x1 - x0 < 2 or y1 - y0 < 2:
+        return
+    sang = sorted(to.crop((x0, y0, x1, y1)).convert("L").resize((16, 8), Image.Resampling.BOX).getdata())[-26]  # muc cua phan sang nhat, khong phai trung binh
+    dam = min(.62, 1 - 85 / max(sang, 1))
+    if dam <= 0:
+        return
+    b = round(cho)
+    x0, y0, x1, y1 = max(0, x0 - 4 * b), max(0, y0 - 4 * b), min(to.width, x1 + 4 * b), min(to.height, y1 + 4 * b)
+    t = 4 if min(x1 - x0, y1 - y0) > 80 else 1
+    mo = Image.new("L", (max(1, (x1 - x0) // t), max(1, (y1 - y0) // t)), 0)
+    ImageDraw.Draw(mo).rectangle([(hop[0] - x0 - b / 2) / t, (hop[1] - y0 - b / 2) / t, (hop[2] - x0 + b / 2) / t, (hop[3] - y0 + b / 2) / t], fill=round(255 * dam))
+    to.paste((12, 11, 10), (x0, y0), mo.filter(ImageFilter.GaussianBlur(b / t)).resize((x1 - x0, y1 - y0), Image.Resampling.BILINEAR))
+
+
+def ve_chu(to, k, nhap=False):
+    """nhap: ban xem truoc, truong chua go hien chu mau lam mo. Khi xuat thi bo trong."""
+    cac, u = _dong_chu(k, nhap), _don_vi(k)
+    theo = {}
+    for h, _, x, y, co, _, r in cac:
+        if h["anh"]:
+            a = theo.setdefault(h["truong"], [x, y - .95 * co, x + r, y + .25 * co])
+            theo[h["truong"]] = [min(a[0], x), min(a[1], y - .95 * co), max(a[2], x + r), max(a[3], y + .25 * co)]
+    for a in theo.values():
+        _lam_toi(to, a, .05 * u)
+    lop = {}
+    for la_mau in (False, True):
+        ds = [c for c in cac if c[5] == la_mau]
+        if not ds:
+            continue
+        anh = to.copy() if la_mau else to
+        d = ImageDraw.Draw(anh)
+        for h, manh, _, y, co, _, _ in ds:
+            f = _font(h["font"], co)
+            buoc = max(1, round(.06 * co)) if h["bong"] else 0
+            for i in [*range(buoc, 0, -1), 0]:
+                for c, cx in manh:
+                    d.text((cx + i, y + i), c, font=f, fill=h["bong"] if i else h["mau"], anchor="ls")
+        lop[la_mau] = anh
+    if True in lop:
+        to.paste(Image.blend(to, lop[True], .5))
+    return to

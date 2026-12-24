@@ -55,6 +55,11 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Viền:** chọn ảnh, chỉnh Width, Color, Even hoặc Polaroid ở mục Border. Width về 0 là bỏ viền. Kéo nút tròn ở mép trên của ảnh cũng đổi độ dày. Áp dụng được cho cả trang hoặc mọi trang.
 - **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc. Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
 - **Đen trắng:** Soft (mềm), Bold (đậm, nhiều hạt), Warm (ngả ấm). Bấm Color hoặc phím B để về màu. **Apply to Whole Page** áp cho cả trang. Chỉ đổi trên bản ghép, ảnh gốc vẫn giữ màu.
+- **Xem lại ảnh màu:** khi ảnh đang đen trắng, nhấn giữ **Hold to See Color**, thả ra là về như cũ.
+- **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. Paste Style to Page dán cho cả trang.
+- **Phong cách:** Clean, Magazine, Classic, Old Album, Polaroid, Scrapbook. Một lần bấm đổi viền, hình khung và đen trắng của mọi trang (hoặc chỉ trang này), vị trí khung giữ nguyên. Nên chọn sau cùng, vì đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung. Danh sách phong cách nằm ở `PHONG` trong `app/dan_trang.py`.
+- **Xem thử như trên điện thoại:** bấm hình điện thoại dưới trang để vuốt xem bài đăng từng slide. Bài và slide chia đúng như lúc xuất. Album không có nút này.
+- **Trang chữ:** bấm một trong chín phong cách ở mục Text Page để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ở bảng bên phải. App tự lo font, cỡ và vị trí. Chữ mẫu mờ không được xuất. 14 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
 - **Trang:** Add Page, Delete Page, Move Up, Move Down.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
 
@@ -107,9 +112,9 @@ App xếp hạng riêng từng bộ sưu tập, nên bộ ít ảnh không bị 
 
 Cần bao nhiêu ảnh thì lấy từ 5 sao xuống. Bộ sưu tập nào cũng được ít nhất 3 ảnh nếu có. Ảnh 0 sao vẫn bấm để lấy lại được.
 
-Điểm của ảnh gồm độ nét trên khuôn mặt 40%, thẩm mỹ 35%, chất lượng khuôn mặt 25%. Ảnh nhắm mắt chỉ bị trừ điểm, không bị loại thẳng, vì app hay nhầm người cúi mặt hoặc cười híp mắt.
+Điểm của ảnh gồm độ nét trên khuôn mặt 40%, thẩm mỹ 35%, chất lượng khuôn mặt 25%. Ảnh đủ nét là gần như trọn phần điểm độ nét, nét hơn nữa không được cộng thêm bao nhiêu. Ảnh nhắm mắt chỉ bị trừ điểm, không bị loại thẳng, vì app hay nhầm người cúi mặt hoặc cười híp mắt.
 
-Khi ghép, app tránh để chung một bố cục những ảnh khác không gian hoặc chụp cách xa nhau.
+Khi ghép, app tránh để chung một bố cục những ảnh khác không gian, chụp cách xa nhau, chênh sáng tối nhiều, hoặc trộn đen trắng với màu. Người trong ảnh được ưu tiên nhìn vào trong trang. Ảnh không có mặt người được cắt quanh vùng gây chú ý do Apple Vision tìm.
 
 Điểm thẩm mỹ và chất lượng khuôn mặt lấy từ Apple Vision. Thẩm mỹ cần macOS 15 trở lên; máy cũ hơn thì app bỏ phần đó và vẫn chạy.
 Nếu chụp bằng nhiều máy, hãy chỉnh đồng hồ các máy khớp nhau, vì thứ tự ảnh dựa vào giờ chụp.

@@ -23,6 +23,7 @@ from viec import L
 try:  # chi co tren macOS
     import objc
     import Vision
+    import Quartz
     from Foundation import NSData, NSDictionary
 except ImportError:
     Vision = None
@@ -33,7 +34,7 @@ APP = Path(__file__).resolve().parent
 DUOI = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic", ".heif"}
 SRGB = ImageCms.createProfile("sRGB")
 SRGB_ICC = ImageCms.ImageCmsProfile(SRGB).tobytes()
-PHIEN_BAN = 3  # tang so nay khi doi cach do, de bo cache cu
+PHIEN_BAN = 4  # tang so nay khi doi cach do, de bo cache cu
 _rieng = threading.local()
 
 
@@ -89,10 +90,41 @@ def mat_mo(rgb, mi, f):
     return sum(kq) / len(kq)
 
 
+def huong_mat(f):
+    """Mat quay ve dau trong anh: am la trai, duong la phai, quanh 0 la nhin thang. Do mui lech khoi giua hai mat, chia be ngang mat."""
+    mat, mui = np.float64([f[4:6], f[6:8]]), np.float64(f[8:10])
+    lech, truc = mui - mat.mean(0), mat[1] - mat[0]
+    dai = float(np.hypot(*truc))
+    # dau nghieng thi do doc theo duong noi hai mat; mat quay han sang ben thi hai mat gan trung nhau, chi con chieu ngang dang tin
+    return float((lech @ truc / dai if dai > .25 * f[2] else lech[0]) / f[2])
+
+
+def tong_mau(rgb):
+    """(do sang 0-100, do am: duong la vang, am la xanh, co phai anh den trang)."""
+    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
+    (sang, _, am), (_, sa, sb) = (v.ravel() for v in cv2.meanStdDev(lab))
+    return float(sang / 2.55), float(am - 128), bool(max(sa, sb) < 2)
+
+
+def tam_nong(pb):
+    """Tam vung nong nhat (x, y tu 0 den 1) cua ban do chu y. Khong dung khung bao cua Vision: khung do rong toi 2/3 anh, tam cua no lech han."""
+    Quartz.CVPixelBufferLockBaseAddress(pb, 1)
+    try:
+        w, h, dong = Quartz.CVPixelBufferGetWidth(pb), Quartz.CVPixelBufferGetHeight(pb), Quartz.CVPixelBufferGetBytesPerRow(pb)
+        m = np.frombuffer(bytes(Quartz.CVPixelBufferGetBaseAddress(pb).as_buffer(dong * h)), np.float32).reshape(h, -1)[:, :w]
+    finally:
+        Quartz.CVPixelBufferUnlockBaseAddress(pb, 1)
+    if m.max() <= 0:
+        return None
+    m = np.where(m > .6 * m.max(), m, 0)
+    y, x = np.mgrid[:h, :w]
+    return [float((m * (x + .5)).sum() / m.sum() / w), float((m * (y + .5)).sum() / m.sum() / h)]
+
+
 def apple_vision(im):
-    """(diem tham my ca tam, chat luong khuon mat). None khi khong co macOS phu hop."""
+    """(diem tham my ca tam, chat luong khuon mat, tam vung gay chu y). None khi khong co macOS phu hop."""
     if Vision is None:
-        return None, None
+        return None, None, None
     buf = BytesIO()
     im.save(buf, "JPEG", quality=92)
     d = buf.getvalue()
@@ -109,11 +141,12 @@ def apple_vision(im):
         try:
             dep = [float(o.overallScore()) for o in chay("VNCalculateImageAestheticsScoresRequest")]
             mat = [(o.boundingBox().size.height, o.faceCaptureQuality()) for o in chay("VNDetectFaceCaptureQualityRequest")]
+            chu_y = next((tam_nong(o.pixelBuffer()) for o in chay("VNGenerateAttentionBasedSaliencyImageRequest")), None)
         except Exception:  # diem phu, thieu thi van loc duoc bang cac diem khac
             traceback.print_exc()
-            return None, None
+            return None, None, None
         mat = [float(q) for _, q in sorted(((c, q) for c, q in mat if q is not None), key=lambda v: -v[0])[:5]]
-    return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None)
+    return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None), chu_y
 
 
 def tim_mat(rgb):
@@ -166,15 +199,17 @@ def phan_tich_mot(p):
         if min(c.shape) >= 40:
             net = do_net(cv2.resize(c, (96, 112), interpolation=cv2.INTER_AREA))
         mo = mat_mo(rgb, mi, f)
-        mat.append({"hop": [float(x0 / W), float(y0 / H), float(x1 / W), float(y1 / H)], "net": net, "mo": mo})
+        mat.append({"hop": [float(x0 / W), float(y0 / H), float(x1 / W), float(y1 / H)], "net": net, "mo": mo, "huong": huong_mat(f)})
     xn = cv2.cvtColor(nho, cv2.COLOR_RGB2GRAY)
     o = [do_net(m) for hang in np.array_split(xn, 6) for m in np.array_split(hang, 6, axis=1)]
     bam = cv2.resize(xn, (9, 8), interpolation=cv2.INTER_AREA)
     v = canh.vec(im)
     im.thumbnail((1536, 1536))
-    dep, cl = apple_vision(im)
+    dep, cl, chu_y = apple_vision(im)
+    sang, am, den_trang = tong_mau(nho)
     return {"w": w, "h": h, "gio": gio, "mat": mat, "net": float(np.percentile(o, 90)),
-            "bam": "".join("1" if v else "0" for v in (bam[:, 1:] > bam[:, :-1]).ravel()), "dep": dep, "cl_mat": cl, "v": v}
+            "bam": "".join("1" if v else "0" for v in (bam[:, 1:] > bam[:, :-1]).ravel()), "dep": dep, "cl_mat": cl, "v": v,
+            "chu_y": chu_y, "sang": sang, "am": am, "den_trang": den_trang}
 
 
 def tim_file(goc):
@@ -238,7 +273,7 @@ def phan_tich(thu_muc, f_cache, bao=lambda i, n: None):
                 bo.append((ten[p], loi))
             else:
                 cache[ma] = kq
-                anh.append(dict(kq, v=canh.giai_vec(kq["v"]), path=p, ten=ten[p], tl=kq["w"] / kq["h"], tam=None, ai=None))
+                anh.append(dict(kq, v=canh.giai_vec(kq["v"]), path=p, ten=ten[p], tl=kq["w"] / kq["h"], tam=kq["chu_y"], ai=None))
             bao(i, len(files))
     finally:  # bam dung thi bo viec dang cho, van giu phan da phan tich
         nhom.shutdown(wait=False, cancel_futures=True)
