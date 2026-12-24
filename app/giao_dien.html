@@ -247,9 +247,9 @@ dialog[open]::backdrop{opacity:1}
 #hop{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:#262626}
 #hop::backdrop{background:#262626}
 #hop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#hop .kinh{--kinh:#1e1e1e8c;--sang:#ffffff59;--toi:#0006;--o:#ffffff26;--mo:#ffffff26;--thumb:#ffffff40;color:#fff}
-#soi-duoi{bottom:18px;left:50%;transform:translateX(-50%);border-radius:22px;padding:8px;display:flex;gap:8px;align-items:center;max-width:92vw}
-#soi-duoi span{padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hop .kinh,#dt .kinh{--kinh:#1e1e1e8c;--sang:#ffffff59;--toi:#0006;--o:#ffffff26;--mo:#ffffff26;--thumb:#ffffff40;color:#fff}
+#soi-duoi,#dt-duoi{bottom:18px;left:50%;transform:translateX(-50%);border-radius:22px;padding:8px;display:flex;gap:8px;align-items:center;max-width:92vw}
+#soi-duoi span,#dt-duoi span{padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 html.an *,html.an *::before,html.an ::backdrop{transition:none!important}  /* cua so bi che thi macOS dung moi chuyen dong, nen doi ngay */
 
@@ -290,7 +290,31 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .o-moi{position:absolute;z-index:3;pointer-events:none;box-shadow:0 0 0 2px var(--chon);opacity:.85;background-size:cover}
 #o-chinh .gat button{padding:0}
 #dang-o svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3;vertical-align:-4px}
-#den-trang{width:100%;margin-top:8px}
+#den-trang,#xem-mau{width:100%;margin-top:8px}
+#dan-trang{grid-column:1/-1}
+#phong{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 8px}
+#phong button{padding:0;font-size:11.5px;text-align:center}
+#phong svg{display:block;width:100%;border-radius:6px;margin-bottom:3px;box-shadow:0 1px 4px #0003}
+#phong button:hover:not(:disabled) svg{box-shadow:0 0 0 3px var(--chon)}
+/* ---- xem thu nhu tren dien thoai ---- */
+#dt{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:#262626;overflow:hidden;outline:0}
+#dt[open]{display:grid;place-content:center;justify-items:center;padding-bottom:70px}
+#dt::backdrop{background:#262626}
+#dt .may{--w:min(390px,calc((100vh - 170px)*.4875));width:var(--w);height:calc(var(--w)/.4875);background:#fff;color:#111;border-radius:34px;overflow:hidden;box-shadow:0 0 0 9px #0b0b0b,0 0 0 10px #555;display:flex;flex-direction:column}
+#dt header{flex:none;display:flex;align-items:center;gap:9px;height:6.5%;padding:4px 14px 0;font-size:13px}
+#dt header i{width:24px;height:24px;border-radius:50%;background:#ddd}
+#dt header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dt .bang{flex:none;position:relative}
+#dt .slide{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+#dt .slide::-webkit-scrollbar{display:none}
+#dt .slide.keo{scroll-snap-type:none;cursor:grabbing}
+#dt .slide div{flex:none;position:relative;width:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#eee}
+#dt .slide img{position:absolute;top:0;height:100%;max-width:none;pointer-events:none}
+#dt .so-slide{position:absolute;right:10px;top:10px;padding:2px 9px;border-radius:12px;background:#000000a6;color:#fff;font-size:12px}
+#dt .cham{display:flex;justify-content:center;gap:4px;padding:10px 0}
+#dt .cham i{width:6px;height:6px;border-radius:50%;background:#ccc}#dt .cham i.co{background:#0095f6}
+#dt-loi{margin:22px 0 0;height:18px;color:#ffb4ae;font-size:13px;text-align:center}
+.bc .duoi .dt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:-2px}
 #sua.co-chu #sua-chu{order:-1}#chu-chinh{margin-bottom:16px}  /* trang chu: o go chu len dau bang */
 #kieu-chu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
 #kieu-chu button{padding:0;font-size:11px;line-height:1.3;text-align:center}
@@ -432,12 +456,18 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
     <h3 id="ten-mau-toi" data-l="Mẫu của tôi" hidden>My Layouts</h3><div class="luoi-mau" id="mau-toi"></div>
     <h3 data-l="Mẫu bố cục">Template</h3><div class="luoi-mau" id="mau"></div><p class="nhac" id="mau-loi"></p><button class="nut" id="luu-mau" data-l="Lưu vào Mẫu của tôi" hidden>Save to My Layouts</button>
   </section>
+  <section>
+    <h2 data-l="Phong cách">Style</h2>
+    <div class="nho-gat"><div class="gat" id="phong-cho"><button data-v="het" data-l="Mọi trang">All Pages</button><button data-v="trang" data-l="Trang này">This Page</button></div></div>
+    <div id="phong"></div><p class="nhac" data-l="Thay viền, hình khung và đen trắng. ⌘Z để trả lại.">Replaces borders, shapes and black &amp; white. ⌘Z to go back.</p>
+  </section>
   <section id="sua-o">
     <h2 data-l="Khung ảnh">Frame</h2><p class="nhac" id="o-ten" style="margin:-8px 0 12px"></p>
     <div id="o-chinh">
       <div class="cao-thap"><label for="phong-anh" data-l="Phóng">Zoom</label><input type="range" id="phong-anh" min="1" max="4" step="0.01"><span id="phong-so"></span></div>
       <div class="o4"><button class="nut" id="chia-doc" data-l="Chia dọc">Split Vertical</button><button class="nut" id="chia-ngang" data-l="Chia ngang">Split Horizontal</button>
-        <button class="nut" id="cat-lai" data-l="Đặt lại vùng cắt">Reset Crop</button><button class="nut" id="bo-anh" title="Delete" data-l="Bỏ ảnh">Remove Photo</button></div>
+        <button class="nut" id="cat-lai" data-l="Đặt lại vùng cắt">Reset Crop</button><button class="nut" id="bo-anh" title="Delete" data-l="Bỏ ảnh">Remove Photo</button>
+        <button class="nut" id="chep-kieu" title="⌥⌘C" data-l="Chép kiểu">Copy Style</button><button class="nut" id="dan-kieu" title="⌥⌘V" data-l="Dán kiểu">Paste Style</button><button class="nut" id="dan-trang" data-l="Dán kiểu cho cả trang">Paste Style to Page</button></div>
       <h3 data-l="Viền">Border</h3>
       <div class="cao-thap"><label for="vien-day" data-l="Độ dày">Width</label><input type="range" id="vien-day" min="0" max="8" step="0.1"><span id="vien-so"></span></div>
       <div class="so"><span data-l="Màu">Color</span><div id="vien-mau"><button data-v="#ffffff" title="White" data-lt="Trắng"></button><button data-v="#000000" title="Black" data-lt="Đen"></button><button data-v="#f5efe3" title="Cream" data-lt="Kem"></button><input type="color" id="vien-chon" title="Other color" data-lt="Màu khác" aria-label="Other color"></div></div>
@@ -445,6 +475,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
       <div class="o4"><button class="nut" id="vien-trang" data-l="Áp dụng cả trang">Apply to Page</button><button class="nut" id="vien-het" data-l="Áp dụng mọi trang">Apply to All Pages</button></div>
       <h3 data-l="Hình khung">Shape</h3><div class="nho-gat"><div class="gat" id="dang-o"><button data-v="" title="Rectangle" data-lt="Chữ nhật"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4z"/></svg></button><button data-v="bau" title="Oval" data-lt="Bầu dục"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="6" ry="7.5"/></svg></button><button data-v="tem" title="Stamp" data-lt="Tem"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4z" stroke-width="3" stroke-dasharray="1.6 1.6"/><path d="M7 6.5h6v7H7z"/></svg></button><button data-v="xe" title="Torn paper" data-lt="Giấy xé"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l2-1 2 1.4L10 3l2 1.2L14 3l2 1-.8 2.6.9 2.4-1 2.6 1 2.6L16 17l-2-.9-2 .9-2-1.2L8 17l-2-1-2 1 .7-2.8-.8-2.2 1-2.7L4 7z"/></svg></button><button data-v="goc" title="Photo corners" data-lt="Cài góc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 4.5h9v11h-9z"/><path d="M3.5 7V2.5H8zM16.5 7V2.5H12zM3.5 13v4.5H8zM16.5 13v4.5H12z" fill="currentColor"/></svg></button></div></div>
       <h3 data-l="Đen trắng">Black &amp; White</h3><div class="nho-gat"><div class="gat" id="den-o"><button data-v="" data-l="Màu">Color</button><button data-v="mem" data-l="Mềm">Soft</button><button data-v="dam" data-l="Đậm">Bold</button><button data-v="am" data-l="Ấm">Warm</button></div></div>
+      <button class="nut" id="xem-mau" data-l="Nhấn giữ để xem ảnh màu">Hold to See Color</button>
       <button class="nut" id="den-trang" data-l="Áp dụng cả trang">Apply to Page</button></div>
   </section>
   <section id="sua-chu">
@@ -486,6 +517,8 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <div class="muc"><button class="nut" id="da-rac"></button><p class="nhac" data-l="Chuyển cả thư mục dự án, gồm Selects và Export. Ảnh gốc không bị đụng tới.">Moves the whole project folder, including Selects and Export. Source photos are not touched.</p></div>
   <p class="loi" id="da-tin"></p><button class="chinh" id="dong-da" data-l="Xong">Done</button></dialog>
 <dialog id="hd"><nav></nav><div id="hd-nd"></div><div id="hd-duoi"><button class="nut" id="dong-hd" data-l="Đóng">Close</button></div></dialog>
+<dialog id="dt" tabindex="-1"><div class="may"><header><i></i><b></b></header><div class="bang"><div class="slide"></div><span class="so-slide"></span></div><div class="cham"></div></div><p id="dt-loi"></p>
+  <div class="kinh" id="dt-duoi"><button class="nut" id="dt-truoc" aria-label="Previous">‹</button><button class="nut" id="dt-sau" aria-label="Next">›</button><span></span><button class="nut" id="dong-dt" data-l="Đóng">Close</button></div></dialog>
 <dialog id="hop"><img alt=""><div class="kinh" id="soi-duoi"><button class="nut" id="truoc" aria-label="Previous">‹</button><button class="nut" id="sau" aria-label="Next">›</button><span></span><button class="nut" id="soi-chon"></button><button class="nut" id="dong" data-l="Đóng">Close</button></div></dialog>
 <script>
 const LOGO=__LOGO__,KHOA="__KHOA__",NGU="__NGU__",L=(en,vi)=>NGU==="vi"?vi:en,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -745,6 +778,8 @@ function veAnh(){
   if(!khung.childNodes.length)khung.append(el("div",{className:"trong"},el("p",{textContent:L("No photos match the filter.","Không có ảnh nào khớp bộ lọc.")})));
   khung.prepend(el("p",{id:"giai-thich",textContent:giaiThich()}));
   muot(()=>$$("#vung .anh"),e=>e.dataset.i,()=>$("#vung").replaceChildren(khung));veDauAnh()}
+const nutDt=i=>{if(B.loai==="album")return[];const ten=L("Preview on a phone","Xem thử như trên điện thoại"),b=el("button",{className:"nut dt",title:ten,"aria-label":ten,onclick:e=>{e.stopPropagation();moDt(i)}});
+  b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="1.8"/><path d="M7 12.3h2"/></svg>';return[b]};
 function veBc(){
   const rong={album:"430px",carousel:"460px","bai-dang":B.trang[0].tl<.7?"210px":"270px"}[B.loai];
   const lat=(i,t)=>el("button",{className:"nut",textContent:t?"›":"‹","aria-label":t?L("Next template","Mẫu kế tiếp"):L("Previous template","Mẫu trước"),title:t?L("Next template","Mẫu kế tiếp"):L("Previous template","Mẫu trước"),
@@ -759,7 +794,7 @@ function veBc(){
         style:cho(o),onclick:e=>bamO(e.currentTarget,e),ondblclick:e=>dupO(e.currentTarget)},...so(o))),...(t.o.length||t.chu?[]:[el("p",{className:"trong-khong",textContent:L("Drag photos here from the strip below.","Kéo ảnh từ dải bên dưới vào đây.")})]))
       :el("button",{className:"xem","aria-label":mo,style:`aspect-ratio:${t.tl}`,onclick:()=>soi("xem",i)},anh,...(t.can.length?t.o.map((o,s)=>el("i",{className:"chi"+hong(s),style:cho(o)},...so(o))):[]));
     if(B.loai==="carousel")for(let s=1;s<t.trang;s++)x.append(el("i",{className:"vach",style:`left:${100*s/t.trang}%`}));
-    return el("article",{className:"bc","data-i":i},x,el("div",{className:"duoi"},el("span",{textContent:`${i+1}. ${so1(t.o.length,"photo","photos","ảnh")}${t.chu?`, ${tenKieu(t.chu.kieu)}`:t.tu?L(", custom",", tùy chỉnh"):""}`}),...(sua?[el("button",{className:"nut",textContent:"⤢",title:mo,"aria-label":mo,onclick:e=>{e.stopPropagation();soi("xem",i)}}),lat(i,false),lat(i,true)]:[])),...(t.chu?.trong?[el("p",{className:"nhac",textContent:L("Faded text is a sample and will not be exported.","Chữ mờ là chữ mẫu, sẽ không xuất ra file.")})]:[]),...(t.chu?.thieu?[el("p",{className:"nhac",textContent:L(`Room for ${t.chu.thieu} more photo${t.chu.thieu>1?"s":""}, but every photo is placed. Free one on another page, then click the style again.`,`Còn chỗ cho ${t.chu.thieu} ảnh nhưng mọi ảnh đều đã dùng. Bỏ bớt ảnh ở trang khác rồi bấm lại phong cách.`)})]:[]),...t.can.map(([s,c])=>[t.o[s].so,c]).sort((a,b)=>a[0]-b[0]).map(([s,c])=>el("p",{className:"loi",textContent:L(`Photo ${s}: `,`Ảnh ${s}: `)+c})))})))}
+    return el("article",{className:"bc","data-i":i},x,el("div",{className:"duoi"},el("span",{textContent:`${i+1}. ${so1(t.o.length,"photo","photos","ảnh")}${t.chu?`, ${tenKieu(t.chu.kieu)}`:t.tu?L(", custom",", tùy chỉnh"):""}`}),...(sua?[el("button",{className:"nut",textContent:"⤢",title:mo,"aria-label":mo,onclick:e=>{e.stopPropagation();soi("xem",i)}}),...nutDt(i),lat(i,false),lat(i,true)]:nutDt(i))),...(t.chu?.trong?[el("p",{className:"nhac",textContent:L("Faded text is a sample and will not be exported.","Chữ mờ là chữ mẫu, sẽ không xuất ra file.")})]:[]),...(t.chu?.thieu?[el("p",{className:"nhac",textContent:L(`Room for ${t.chu.thieu} more photo${t.chu.thieu>1?"s":""}, but every photo is placed. Free one on another page, then click the style again.`,`Còn chỗ cho ${t.chu.thieu} ảnh nhưng mọi ảnh đều đã dùng. Bỏ bớt ảnh ở trang khác rồi bấm lại phong cách.`)})]:[]),...t.can.map(([s,c])=>[t.o[s].so,c]).sort((a,b)=>a[0]-b[0]).map(([s,c])=>el("p",{className:"loi",textContent:L(`Photo ${s}: `,`Ảnh ${s}: `)+c})))})))}
   $("#vung").replaceChildren(khung)}
 
 /* ---- buoc 3: chon trang, chon o. Bam mot lan chi chon; bam dup vao anh khac moi doi cho ---- */
@@ -792,8 +827,8 @@ function veSua(){
   const t=B?.trang[oTrang];if(!t)return;const n=t.o.length,q=nhat&&t.o[nhat.dataset.s],cung=B.trang.flatMap((x,j)=>x.tab===t.tab?[j]:[]);
   $("#sua-trang").textContent=L(`Page ${oTrang+1} of ${B.trang.length}`,`Trang ${oTrang+1} / ${B.trang.length}`);$("#so-anh").textContent=n;
   $("#bot-anh").disabled=n<2;$("#them-anh").disabled=$("#them-trang").disabled=!conAnh();$("#xoa-trang").disabled=B.trang.length<2;$("#len").disabled=cung[0]===oTrang;$("#xuong").disabled=cung.at(-1)===oTrang;
-  veChu(t);$("#o-chinh").hidden=!q;$("#o-ten").textContent=q?A.anh[q.anh].ten:L("Click a photo to edit its frame.","Bấm một ảnh để chỉnh khung.");
-  if(q){gat($("#dang-o"),q.dang);gat($("#den-o"),q.den);veVien(q.vien);$('#vien-kieu [data-v="pola"]').disabled=q.dang==="bau";$("#cat-lai").disabled=!q.tay;$("#chia-doc").disabled=$("#chia-ngang").disabled=!conAnh()||!!q.xoay;$("#bo-anh").disabled=n<2&&B.trang.length<2}}
+  veChu(t);vePhong();$("#o-chinh").hidden=!q;$("#o-ten").textContent=q?A.anh[q.anh].ten:L("Click a photo to edit its frame.","Bấm một ảnh để chỉnh khung.");
+  if(q){$("#dan-kieu").disabled=$("#dan-trang").disabled=!kieuChep;$("#xem-mau").hidden=!q.den;gat($("#dang-o"),q.dang);gat($("#den-o"),q.den);veVien(q.vien);$('#vien-kieu [data-v="pola"]').disabled=q.dang==="bau";$("#cat-lai").disabled=!q.tay;$("#chia-doc").disabled=$("#chia-ngang").disabled=!conAnh()||!!q.xoay;$("#bo-anh").disabled=n<2&&B.trang.length<2}}
 /* ---- trang chu: bam phong cach de them trang, hoac doi phong cach cua trang chu dang mo. Go chu xong mot nhip la hien ---- */
 const tenKieu=k=>D.chu.kieu.find(([m])=>m===k)?.[1]||"";
 let henChu=0,choChu=null;  /* choChu: {i trang, chu {truong: chu}} dang cho gui */
@@ -859,11 +894,31 @@ $("#phong-anh").onchange=()=>vc&&guiVungCat([vc.x,vc.y,vc.z]);
 $("#cat-lai").onclick=()=>vc&&guiVungCat(null);
 
 /* ---- hinh khung va den trang ---- */
-let denCu="mem";  /* kieu den trang dung gan nhat, cho phim B */
+let denCu="mem",kieuChep=null;  /* kieu den trang dung gan nhat, cho phim B */
 const oDang=()=>nhat&&B.trang[nhat.dataset.t].o[nhat.dataset.s];
 const doiDen=thu(async(kieu,ca_trang=false)=>{if(!nhat)return;kiemCu();if(kieu)denCu=kieu;const{t,s}=nhat.dataset;await veLai(await goi("den",{tu:[+t,+s],kieu,ca_trang}));const o=oTai(t,s);if(o)await chonO(o)});
 $$("#den-o button").forEach(b=>b.onclick=()=>doiDen(b.dataset.v));$("#den-trang").onclick=()=>doiDen(oDang().den,true);
 $$("#dang-o button").forEach(b=>b.onclick=()=>{const q=oDang();if(q&&q.dang!==b.dataset.v)sua({viec:"dang",s:+nhat.dataset.s,dang:b.dataset.v},+nhat.dataset.s)});
+
+$("#chep-kieu").onclick=()=>{if(!nhat)return;kieuChep=oDang().kieu;veSua();$("#chep-kieu").textContent=L("Copied","Đã chép");setTimeout(()=>$("#chep-kieu").textContent=L("Copy Style","Chép kiểu"),1200)};
+const danKieu=cho=>nhat&&kieuChep&&sua({viec:"kieu",s:+nhat.dataset.s,kieu:kieuChep,cho},+nhat.dataset.s);
+$("#dan-kieu").onclick=()=>danKieu("o");$("#dan-trang").onclick=()=>danKieu("trang");
+/* nhan giu de xem anh mau: bo loc xam cua lop anh phu len o */
+const xemMau=bat=>{if(!nhat)return;let k=nhat.querySelector(".cat");if(bat){if(!k){veVungCat();k=nhat.querySelector(".cat");k.dataset.tam=1}k.classList.remove("den")}else if(k?.dataset.tam)k.remove();else k?.classList.add("den")};
+$("#xem-mau").onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);xemMau(true)};$("#xem-mau").onlostpointercapture=$("#xem-mau").onblur=()=>xemMau(false);
+$("#xem-mau").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();xemMau(true)}};$("#xem-mau").onkeyup=()=>xemMau(false);
+
+/* ---- phong cach: mot bo vien, hinh khung, den trang cho ca du an ---- */
+gat($("#phong-cho"),"het");$$("#phong-cho button").forEach(b=>b.onclick=()=>gat($("#phong-cho"),b.dataset.v));
+function vePhong(){  /* hinh nho: mot anh nen va mot anh nho nam de len */
+  if($("#phong").children.length)return;
+  const mau={"":["#c98f6b","#e3b58f"],mem:["#9b9b9b","#bdbdbd"],dam:["#4a4a4a","#8a8a8a"],am:["#978a78","#bcae9a"]};
+  const nho={"":(v,m)=>{const d=v[0]*160,c=v[1]?3*d:d;return`<path fill="#fff" d="M32 12h20v24H32z"/><path fill="${m}" d="M${32+d} ${12+d}h${20-2*d}v${24-d-c}H${32+d}z"/>`},
+    bau:(v,m)=>`<ellipse cx="42" cy="24" rx="10" ry="12.5" fill="#fff"/><ellipse cx="42" cy="24" rx="8.4" ry="10.9" fill="${m}"/>`,
+    goc:(v,m)=>`<path fill="#fffdf8" d="M32 12h20v24H32z"/><path fill="${m}" d="M33.5 13.5h17v21h-17z"/><path fill="#3b3530" d="M31 11h7l-7 7zM53 11h-7l7 7zM31 37h7l-7-7zM53 37h-7l7-7z"/>`,
+    xe:(v,m)=>`<path fill="#fffdf8" d="M31 12l4-1 5 1.6 5-1.8 8 1.4-1 7 1.3 6-1.4 6 .6 5-6-.8-5 1.4-5-1.5-5 1.2.8-6-1.4-6 1.2-6z"/><path fill="${m}" d="M34 14h16v20H34z"/>`};
+  $("#phong").replaceChildren(...B.phong.map(q=>{const b=el("button",{onclick:()=>sua({viec:"phong",phong:q.id,cho:$("#phong-cho [aria-pressed=true]").dataset.v},nhat?+nhat.dataset.s:null)});
+    b.innerHTML=`<svg viewBox="0 0 60 44" aria-hidden="true"><path fill="${mau[q.chinh.den][0]}" d="M0 0h60v44H0z"/>${nho[q.nho.dang](q.nho.vien,mau[q.nho.den][1])}</svg>`;b.append(L(q.ten,q.vi));return b}))}
 
 /* ---- vien khung: chinh bang thanh truot, hoac keo cham o mep tren cua anh vao trong. Hien ngay, tha ra moi luu ---- */
 const VE_DOI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/></svg>',VE_VIEN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12M8 5.5v8M5 10.5l3 3 3-3"/></svg>';
@@ -963,6 +1018,7 @@ addEventListener("keydown",e=>{if(coHop())return;
   if(e.key==="Escape"){thaKeo();boNhac();if(buoc===2)boDau()}
   if((e.key==="Delete"||e.key==="Backspace")&&buoc===3&&nhat&&!dangGo(e)){e.preventDefault();boAnh()}
   if(e.key.toLowerCase()==="b"&&buoc===3&&nhat&&!e.metaKey&&!e.ctrlKey&&!dangGo(e))doiDen(oDang().den?"":denCu);
+  if(e.altKey&&(e.metaKey||e.ctrlKey)&&buoc===3&&nhat&&!dangGo(e)&&/^Key[CV]$/.test(e.code)){e.preventDefault();e.code==="KeyC"?$("#chep-kieu").click():danKieu("o")}
   const t=buoc===2&&/^[1-4]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!dangGo(e)&&A.tab[e.key-1],i=document.activeElement.dataset.i;if(t&&(dau.size||i))chuyen(dau.size?[...dau]:[+i],t[0])});
 $("#dong-khay").onclick=boNhac;
 
@@ -987,6 +1043,35 @@ $("#vung").onkeydown=e=>{
     if(ung.length){const t=ung[0][1].top;q=ung.filter(([,b])=>Math.abs(b.top-t)<5).sort((a,b)=>Math.abs(a[1].left+a[1].width/2-gx)-Math.abs(b[1].left+b[1].width/2-gx))[0][0]}}
   if(q){q.focus({preventScroll:true});q.scrollIntoView({block:"nearest"});
     const b=q.getBoundingClientRect(),v=$("#vung");if(b.top<136)v.scrollTop-=136-b.top;else if(b.bottom>innerHeight-84)v.scrollTop+=b.bottom-innerHeight+84}};
+
+/* ---- xem thu nhu tren dien thoai: cac bai va slide chia dung nhu luc xuat (ham xuat ben dan_trang.py) ---- */
+let P={};  /* bai: danh sach bai, moi bai gom cac [trang, slide]; b, s: dang xem */
+function moDt(i){
+  const bai=[];let tab;
+  B.trang.forEach((t,j)=>{const n=B.loai==="carousel"&&bai.length&&tab===t.tab&&bai.at(-1).length+t.trang<=D.cd.max_slide?bai.at(-1):(bai.push([]),bai.at(-1));tab=t.tab;for(let s=0;s<t.trang;s++)n.push([j,s])});
+  const b=bai.findIndex(x=>x.some(([j])=>j===i));P={bai};$("#dt header b").textContent=$("#ten-tiec").value;$("#dt").showModal();veDt(b,bai[b].findIndex(([j])=>j===i))}
+function veDt(b,s){
+  P.b=b;const o=$("#dt .slide");
+  o.replaceChildren(...P.bai[b].map(([i,k])=>{const t=B.trang[i];return el("div",{style:`aspect-ratio:${t.tl/t.trang}`},el("img",{src:hinh("xem",i,t.ma),alt:"",draggable:false,style:`width:${100*t.trang}%;left:${-100*k}%`}))}));
+  $("#dt .cham").replaceChildren(...(P.bai[b].length>1?P.bai[b].map(()=>el("i")):[]));o.classList.remove("keo");o.scrollTo({left:s*o.clientWidth,behavior:"instant"});veSlide(s)}
+function veSlide(s){
+  P.s=s;const ds=P.bai[P.b],[i,k]=ds[s],t=B.trang[i],n=ds.length;
+  $("#dt .so-slide").hidden=n<2;$("#dt .so-slide").textContent=`${s+1}/${n}`;$$("#dt .cham i").forEach((x,j)=>x.classList.toggle("co",j===s));
+  $("#dt-duoi span").textContent=L(`Post ${P.b+1} of ${P.bai.length}`,`Bài ${P.b+1} / ${P.bai.length}`)+(n>1?`, slide ${s+1} / ${n}`:"");
+  $("#dt-truoc").disabled=!P.b&&!s;$("#dt-sau").disabled=P.b===P.bai.length-1&&s===n-1;
+  if(!$("#dt-duoi button:focus:enabled"))$("#dt").focus();  /* nut vua mo di ma con giu focus thi nuot phim mui ten */
+  $("#dt-loi").textContent=[...new Set(t.can.filter(([j])=>{const q=t.o[j];return q.x*t.trang<k+1-.001&&(q.x+q.w)*t.trang>k+.001}).map(x=>x[1]))].join(", ")}
+const cuonDt=(o=$("#dt .slide"))=>{P.dich=true;o.classList.add("keo");o.scrollTo({left:P.s*o.clientWidth,behavior:yen()?"instant":"smooth"})};  /* dich: dang tu cuon toi slide P.s */
+const latDt=b=>{const s=P.s+b;if(P.bai[P.b][s]){veSlide(s);cuonDt()}else if(P.bai[P.b+b])veDt(P.b+b,b>0?0:P.bai[P.b+b].length-1)};
+$("#dt-truoc").onclick=()=>latDt(-1);$("#dt-sau").onclick=()=>latDt(1);$("#dong-dt").onclick=()=>$("#dt").close();
+$("#dt").onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();latDt(e.key==="ArrowLeft"?-1:1)}};
+{const o=$("#dt .slide");let hen=0,x0=null,l0=0;  /* keo bang chuot; trackpad thi trinh duyet tu cuon */
+  o.onscroll=()=>{clearTimeout(hen);hen=setTimeout(()=>{if(x0!==null||!$("#dt").open)return;if(P.dich){P.dich=false;o.scrollTo({left:P.s*o.clientWidth,behavior:"instant"})}o.classList.remove("keo");const s=Math.round(o.scrollLeft/o.clientWidth);if(s!==P.s)veSlide(s)},120)};
+  o.onwheel=()=>{if(P.dich){P.dich=false;o.classList.remove("keo")}};
+  o.onpointerdown=e=>{if(e.button||e.pointerType!=="mouse")return;x0=e.clientX;l0=o.scrollLeft;o.setPointerCapture(e.pointerId);o.classList.add("keo")};
+  o.onpointermove=e=>{if(x0!==null)o.scrollLeft=l0+x0-e.clientX};
+  o.onlostpointercapture=e=>{const d=x0-e.clientX,s=P.s+(Math.abs(d)>.12*o.clientWidth?Math.sign(d):0);x0=null;if(P.bai[P.b][s])veSlide(s);cuonDt()};
+  addEventListener("resize",()=>$("#dt").open&&o.scrollTo({left:P.s*o.clientWidth,behavior:"instant"}))}
 
 /* ---- viec dai ---- */
 async function doi(ten,d,lay,ngay=()=>false){  /* ngay: ket qua tra ve lien, khong can cho */
@@ -1068,6 +1153,10 @@ const HD=[
     [L("Border","Viền"),L("Select a photo and set the width, color and style under Border. Set the width to 0 to remove it, or drag the round handle at the top of the photo.","Chọn ảnh rồi chỉnh độ dày, màu và kiểu ở mục Viền. Kéo độ dày về 0 để bỏ viền, hoặc kéo nút tròn ở mép trên của ảnh.")],
     [L("Shape","Hình khung"),L("Oval, stamp, torn paper or photo corners for the selected frame. Choosing a template returns every frame to a rectangle.","Bầu dục, tem, giấy xé hoặc cài góc cho khung đang chọn. Chọn mẫu bố cục khác thì mọi khung về lại chữ nhật.")],
     [L("Black & white","Đen trắng"),L("Soft, Bold or Warm for the selected photo, or for the whole page. Press B to switch it on and off. Originals stay in color.","Mềm, Đậm hoặc Ấm cho ảnh đang chọn, hoặc cho cả trang. Nhấn B để bật tắt. Ảnh gốc vẫn giữ màu.")],
+    [L("See the color photo","Xem lại ảnh màu"),L("While a photo is black & white, hold Hold to See Color to compare. Release to return.","Khi ảnh đang đen trắng, nhấn giữ nút Nhấn giữ để xem ảnh màu để so sánh. Thả ra là về như cũ.")],
+    [L("Copy a style","Chép kiểu khung"),L("Copy Style takes the shape, border and black & white of the selected frame. Select another frame, on any page, and click Paste Style, or Paste Style to Page for the whole page.","Chép kiểu lấy hình khung, viền và đen trắng của khung đang chọn. Chọn khung khác, ở trang nào cũng được, rồi bấm Dán kiểu, hoặc Dán kiểu cho cả trang.")],
+    [L("Style","Phong cách"),L("Gives every page the same borders, shapes and black & white. Small photos that overlap others get their own frame. Text pages keep their own look. Choose it last: changing a template afterwards returns that page to plain frames, and This Page puts the style back.","Cho mọi trang cùng một kiểu viền, hình khung và đen trắng. Ảnh nhỏ nằm đè lên ảnh khác có khung riêng. Trang chữ giữ kiểu riêng. Nên chọn sau cùng: đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung, bấm lại với Trang này là có lại.")],
+    [L("Phone preview","Xem thử trên điện thoại"),L("Click the phone icon under a page to swipe through the post as it will appear, slide by slide. Use ← → or drag.","Bấm hình điện thoại dưới trang để vuốt xem bài từng slide như khi đăng. Dùng ← → hoặc kéo.")],
     [L("Pages","Trang"),L("Add, delete or move pages within their collection.","Thêm, xóa hoặc chuyển trang trong bộ sưu tập của nó.")],
     [L("Red outline","Viền đỏ"),L("This photo needs a look. Photos on the page are numbered, and the reason is written below by number.","Ảnh này cần kiểm tra. Các ảnh trong trang được đánh số, lý do ghi bên dưới theo số.")]]],
   [L("Export","Xuất"),L("Files are named in reading order, without accents.","File được đặt tên theo thứ tự, không dấu."),[
@@ -1094,7 +1183,7 @@ const HD=[
     [L("Other AI services","Các AI khác"),L("Keys are saved on each Mac and are not part of a project. API use is billed separately from chat plans such as Claude Pro or ChatGPT Plus. Online services receive reduced copies of your photos.","Key lưu riêng trên từng máy, không nằm trong dự án. API tính tiền riêng, không gồm trong gói chat như Claude Pro hay ChatGPT Plus. Các hãng online nhận bản thu nhỏ của ảnh.")]]],
   [L("Shortcuts","Phím tắt"),"",[
     ["⌘Z / ⇧⌘Z",L("Undo / Redo","Hoàn tác / Làm lại")],["⌘S",L("Save","Lưu")],["Space",L("Loupe view (Library)","Xem phóng to (Thư viện)")],["1 – 4",L("Move to collection (Library)","Chuyển bộ sưu tập (Thư viện)")],
-    ["B",L("Black & white on or off (Layout)","Bật tắt đen trắng (Dàn trang)")],["Delete",L("Remove photo from the page (Layout)","Bỏ ảnh khỏi trang (Dàn trang)")],["⌥ + "+L("drag edge or corner","kéo cạnh hoặc góc"),L("Resize one frame only (Layout)","Chỉ đổi khung này (Dàn trang)")],["⌘ + "+L("drag","kéo"),L("Move the frame (Layout)","Di chuyển khung (Dàn trang)")],["Esc",L("Deselect","Bỏ chọn")]]]];
+    ["B",L("Black & white on or off (Layout)","Bật tắt đen trắng (Dàn trang)")],["Delete",L("Remove photo from the page (Layout)","Bỏ ảnh khỏi trang (Dàn trang)")],["⌥⌘C / ⌥⌘V",L("Copy or paste a frame style (Layout)","Chép hoặc dán kiểu khung (Dàn trang)")],["⌥ + "+L("drag edge or corner","kéo cạnh hoặc góc"),L("Resize one frame only (Layout)","Chỉ đổi khung này (Dàn trang)")],["⌘ + "+L("drag","kéo"),L("Move the frame (Layout)","Di chuyển khung (Dàn trang)")],["Esc",L("Deselect","Bỏ chọn")]]]];
 function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x],i)=>el("button",{textContent:x,"aria-pressed":i===k,onclick:()=>veHd(i)})));
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();

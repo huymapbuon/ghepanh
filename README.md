@@ -55,6 +55,10 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Viền:** chọn ảnh, chỉnh Width, Color, Even hoặc Polaroid ở mục Border. Width về 0 là bỏ viền. Kéo nút tròn ở mép trên của ảnh cũng đổi độ dày. Áp dụng được cho cả trang hoặc mọi trang.
 - **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc. Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
 - **Đen trắng:** Soft (mềm), Bold (đậm, nhiều hạt), Warm (ngả ấm). Bấm Color hoặc phím B để về màu. **Apply to Whole Page** áp cho cả trang. Chỉ đổi trên bản ghép, ảnh gốc vẫn giữ màu.
+- **Xem lại ảnh màu:** khi ảnh đang đen trắng, nhấn giữ **Hold to See Color**, thả ra là về như cũ.
+- **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. Paste Style to Page dán cho cả trang.
+- **Phong cách:** Clean, Magazine, Classic, Old Album, Polaroid, Scrapbook. Một lần bấm đổi viền, hình khung và đen trắng của mọi trang (hoặc chỉ trang này), vị trí khung giữ nguyên. Nên chọn sau cùng, vì đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung. Danh sách phong cách nằm ở `PHONG` trong `app/dan_trang.py`.
+- **Xem thử như trên điện thoại:** bấm hình điện thoại dưới trang để vuốt xem bài đăng từng slide. Bài và slide chia đúng như lúc xuất. Album không có nút này.
 - **Trang chữ:** bấm một trong chín phong cách ở mục Text Page để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ở bảng bên phải. App tự lo font, cỡ và vị trí. Chữ mẫu mờ không được xuất. 14 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
 - **Trang:** Add Page, Delete Page, Move Up, Move Down.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
