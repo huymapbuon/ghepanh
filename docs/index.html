@@ -3,20 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>Twofold: ghép ảnh tiệc trên Mac</title>
-<meta name="description" content="Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền mạch và album in. Chạy offline trên máy Mac.">
+<meta name="description" content="Twofold lọc ảnh cưới, ảnh sinh nhật rồi dàn thành bài đăng, carousel và album in. Chạy trên máy Mac, không cần mạng.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffefc4">
 <link rel="icon" href="img/favicon.png">
 <style>
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(font/latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2122}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(font/vietnamese-400.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(font/latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2122}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(font/vietnamese-600.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(font/latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2122}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(font/vietnamese-700.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 :root{color-scheme:light;--nen:#ffefc4;--vang:#f8b830;--muc:#1f1c18;--phu:#5f564b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--muc);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:#fff;color:var(--muc);font:17px/1.6 "Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 img{display:block;max-width:100%;height:auto}
-h1,h2{font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:0;text-wrap:balance}
+h1,h2{font-weight:700;letter-spacing:-.03em;line-height:1.18;margin:0;text-wrap:balance}
 h1{font-size:clamp(38px,5.6vw,68px)}
 h2{font-size:clamp(28px,3.3vw,42px)}
-h3{font-size:18px;line-height:1.35;margin:0;font-weight:650}
+h3{font-size:18px;line-height:1.35;margin:0;font-weight:600}
 p{margin:0;color:var(--phu);text-wrap:pretty}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--muc);outline-offset:3px}
@@ -27,14 +33,14 @@ header a:hover{text-decoration:underline;text-underline-offset:4px}
 header .ten{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin-right:auto;padding:0}
 header .ten:hover{text-decoration:none}
 .ten img{width:42px}
-.tai{display:inline-flex;align-items:center;gap:12px;background:var(--muc);color:#fff;text-decoration:none;font-size:18px;font-weight:650;padding:16px 30px;border-radius:14px;transition:background .15s}
+.tai{display:inline-flex;align-items:center;gap:12px;background:var(--muc);color:#fff;text-decoration:none;font-size:18px;font-weight:600;padding:16px 30px;border-radius:14px;transition:background .15s}
 .tai:hover{background:#45403a}
 .tai svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .may{font-size:15px;margin-top:14px}
 
 #mo{display:flow-root;background:var(--nen);text-align:center;position:relative}
 #mo .loi{padding-block:clamp(36px,5vw,60px) clamp(36px,5vw,60px)}
-#mo .loi p:first-of-type{font-size:clamp(18px,1.7vw,21px);max-width:34rem;margin:18px auto 28px}
+#mo .loi p:first-of-type{font-size:clamp(18px,1.7vw,21px);max-width:34rem;margin:18px auto 28px;text-wrap:balance}
 #mo .doi{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
 #mo .cua-so{position:relative;width:min(980px,100% - 40px);margin:0 auto -90px}
 .cua-so img{border-radius:14px;width:100%;box-shadow:0 0 0 1px #1f1c181f,0 30px 70px -20px #6b430099}
@@ -56,7 +62,7 @@ header .ten:hover{text-decoration:none}
 #cach-cai h2+p{margin:14px 0 0}
 ol{list-style:none;margin:40px 0;padding:0;counter-reset:b;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,3vw,40px)}
 li{counter-increment:b;display:grid;grid-template-columns:38px 1fr;gap:18px 14px;align-content:start}
-li svg{grid-area:1/1/2/-1;width:100%;max-width:420px;height:auto;margin-inline:auto;font-size:12px;fill:var(--muc);filter:drop-shadow(0 10px 18px rgb(120 80 0/.18))}
+li svg{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;grid-area:1/1/2/-1;width:100%;max-width:420px;height:auto;margin-inline:auto;font-size:12px;fill:var(--muc);filter:drop-shadow(0 10px 18px rgb(120 80 0/.18))}
 li svg .d{font-weight:700}
 li svg .g{text-anchor:middle}
 li svg .v{fill:none;stroke:var(--vang);stroke-width:4}
@@ -83,58 +89,58 @@ footer{padding-block:28px;font-size:15px;color:var(--phu);display:flex;flex-wrap
  <svg class="doi" viewBox="0 0 1280 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffe19a" d="M0 150C180 40 330 70 520 140S900 230 1280 60V400H0Z"/><path fill="#fdcf66" d="M0 270C240 160 420 250 660 240S1060 130 1280 210V400H0Z"/><path fill="#f8b830" d="M0 340C200 380 420 290 680 330S1100 360 1280 300V400H0Z"/></svg>
  <header class="vo" style="position:relative"><a class="ten" href="#mo"><img src="img/logo.webp" width="42" height="42" alt="">Twofold</a><a href="#tinh-nang">Tính năng</a><a href="#cach-cai">Cách cài</a></header>
  <div class="vo loi" style="position:relative">
-  <h1>Ghép ảnh tiệc thành bài&nbsp;đăng, carousel và album in</h1>
-  <p>Chọn thư mục ảnh cưới hay sinh nhật. Twofold chọn sẵn ảnh đẹp và dàn trang, bạn đổi lại tùy ý.</p>
-  <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải cho Mac</a>
-  <p class="may">macOS 13 trở lên, Mac chip Apple (M1 trở lên)</p>
+  <h1>Ghép ảnh tiệc thành bài&nbsp;đăng và album</h1>
+  <p>Bạn chọn thư mục ảnh cưới hay sinh nhật, Twofold lọc ảnh đẹp rồi dàn trang. Chỗ nào chưa ưng, bạn sửa lại.</p>
+  <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải Twofold cho Mac</a>
+  <p class="may">Cho Mac chip M1 trở lên, macOS 13 trở lên</p>
  </div>
  <div class="cua-so"><img src="img/app.webp" width="1920" height="1200" alt="Twofold đang dàn một trang đôi album từ năm ảnh cưới"></div>
 </section>
 
 <main class="vo" id="tinh-nang">
  <section class="muc">
-  <div class="chu"><h2>Chọn sẵn ảnh đẹp</h2><p>App chấm mỗi ảnh từ 0 đến 5 sao và chia vào Trang trí, Backdrop, Lễ cưới, Tiệc. Ảnh mờ và ảnh trùng bị 0 sao, cần thì bạn vẫn bấm để lấy lại.</p></div>
+  <div class="chu"><h2>Lọc ảnh giúp bạn</h2><p>Mỗi ảnh được chấm từ 0 đến 5 sao và xếp sẵn theo trang trí, backdrop, lễ cưới, tiệc. Ảnh mờ hay ảnh trùng nằm riêng ở mức 0 sao, bạn vẫn lấy lại được.</p></div>
   <div class="o tren"><img src="img/chon-anh.webp" width="1440" height="1000" alt="Thư viện ảnh đã chấm sao, ảnh được chọn có viền vàng"></div>
  </section>
  <section class="muc">
-  <div class="chu"><h2>Không ưng thì chỉnh</h2><p>Có 224 mẫu bố cục để đổi qua lại. Chọn khung rồi bấm đúp ảnh khác để thay. Kéo cạnh để đổi cỡ khung, khung kế bên đi theo. Hoàn tác được tối đa 60 bước.</p></div>
+  <div class="chu"><h2>Sửa ngay trên trang</h2><p>Có 224 mẫu bố cục để bạn đổi qua lại. Bấm đúp một ảnh khác để thay vào khung, kéo cạnh khung để chỉnh cỡ. Lỡ tay thì hoàn tác.</p></div>
   <div class="o tren"><img src="img/chinh-trang.webp" width="1432" height="950" alt="Một khung ảnh đang được chọn để thay ảnh và chỉnh kích thước"></div>
  </section>
  <section class="muc">
-  <div class="chu"><h2>Xuất đúng khổ để đăng và in</h2><p>Có sẵn khổ cho Instagram, Facebook, TikTok và mười khổ album. File in mặc định 300 DPI, sRGB, bleed 5 mm, sửa được theo yêu cầu của xưởng.</p></div>
+  <div class="chu"><h2>Đúng khổ để đăng và in</h2><p>Có sẵn khổ Instagram, Facebook, TikTok, cả carousel, và mười khổ album. File in 300 DPI kèm bleed 5 mm, xưởng cần khác thì bạn chỉnh lại.</p></div>
   <div class="o xuat"><img src="img/album.webp" style="left:6%;top:9%;width:62%" alt="Trang đôi album"><img src="img/carousel.webp" style="left:12%;bottom:9%;width:66%" alt="Carousel ba slide"><img src="img/bai-dang.webp" style="right:6%;top:18%;width:30%" alt="Bài đăng năm ảnh"></div>
  </section>
 </main>
 
 <section class="vo ba">
- <div><h3>Ảnh gốc giữ nguyên</h3><p>App chỉ đọc ảnh gốc, không sửa, di chuyển hay xóa.</p></div>
- <div><h3>Không cần mạng</h3><p>Apple Vision có sẵn trong macOS chấm ảnh ngay trên máy của bạn.</p></div>
+ <div><h3>Không đụng vào ảnh gốc</h3><p>Twofold chỉ đọc ảnh. File gốc không bị sửa, di chuyển hay xóa.</p></div>
+ <div><h3>Không cần mạng</h3><p>Ảnh được chấm và dàn ngay trên máy, bạn không phải tải lên đâu cả.</p></div>
 </section>
 
 <section id="cach-cai"><div class="vo">
- <h2>Ba bước là dùng được</h2><p>App không đăng ký với Apple nên macOS sẽ chặn ở lần mở đầu tiên. Bạn chỉ cần cho phép một lần.</p>
+ <h2>Cài trong ba bước</h2><p>Twofold không đăng ký với Apple nên macOS sẽ chặn ở lần mở đầu tiên. Bạn cho phép một lần, sau đó app mở như bình thường.</p>
  <ol>
   <li><svg viewBox="0 0 380 290" role="img" aria-label="Cửa sổ Twofold: kéo biểu tượng Twofold sang thư mục Applications"><rect x="10" y="28" width="360" height="234" rx="12" fill="#fff"/><path d="M10 64V40a12 12 0 0 1 12-12h336a12 12 0 0 1 12 12v24Z" fill="#ececec"/><circle cx="28" cy="46" r="5" fill="#ee6a5f"/><circle cx="45" cy="46" r="5" fill="#f5bd4f"/><circle cx="62" cy="46" r="5" fill="#61c454"/><text class="d g" x="190" y="50">Twofold</text>
     <image href="img/logo.webp" x="54" y="108" width="84" height="84"/><text class="g" x="96" y="214">Twofold</text>
     <path d="M242 122a8 8 0 0 1 8-8h22l9 10h39a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8h-70a8 8 0 0 1-8-8Z" fill="#4aa7e8"/><path d="M242 138h86v42a8 8 0 0 1-8 8h-70a8 8 0 0 1-8-8Z" fill="#74c3f5"/><path d="M273 175l12-23 12 23M277 168h16" fill="none" stroke="#2f86c4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text class="g" x="285" y="214">Applications</text>
     <path d="M154 150h66M206 136l15 14-15 14" fill="none" stroke="#f8b830" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-   <div><h3>Kéo Twofold vào Applications</h3><p>Mở file Twofold-1.0.dmg vừa tải, thư mục Applications nằm ngay bên cạnh.</p></div></li>
+   <div><h3>Kéo Twofold vào Applications</h3><p>Mở file vừa tải, hai biểu tượng nằm cạnh nhau.</p></div></li>
   <li><svg viewBox="0 0 380 290" role="img" aria-label="Hộp thoại “Twofold” chưa được mở, có nút xanh Chuyển vào Thùng rác và nút xám Xong. Nút Xong được khoanh vàng"><rect x="65" y="6" width="250" height="278" rx="14" fill="#ececec"/><path d="M190 24l29 50h-58Z" fill="#f6c445" stroke="#f6c445" stroke-width="7" stroke-linejoin="round"/><path d="M190 40v17M190 66v.5" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
     <text class="d g" x="190" y="106" font-size="14">“Twofold” chưa được mở</text><text class="g" font-size="11.5"><tspan x="190" y="128">Apple không thể xác minh rằng</tspan><tspan x="190" y="144">“Twofold” không chứa phần mềm</tspan><tspan x="190" y="160">độc hại có thể gây hại cho máy Mac…</tspan></text>
     <rect x="81" y="180" width="218" height="34" rx="8" fill="#3f82f7"/><text class="g" x="190" y="201.5" font-size="13" fill="#fff">Chuyển vào Thùng rác</text>
     <rect x="81" y="230" width="218" height="34" rx="8" fill="#cfcfcf"/><text class="d g" x="190" y="251.5" font-size="13">Xong</text><rect class="v" x="76" y="225" width="228" height="44" rx="12"/></svg>
-   <div><h3>Mở Twofold, bấm Xong khi macOS chặn</h3><p>Bấm đúp Twofold trong Applications. Đừng bấm nút xanh, nút đó chuyển app vào Thùng rác.</p></div></li>
+   <div><h3>Mở Twofold, bấm Xong</h3><p>macOS sẽ báo app chưa được mở. Đừng bấm nút xanh, vì nút đó chuyển app vào Thùng rác.</p></div></li>
   <li><svg viewBox="0 0 380 290" role="img" aria-label="Cài đặt hệ thống, mục Quyền riêng tư &amp; Bảo mật: dòng “Twofold” đã bị chặn có nút Vẫn mở được khoanh vàng"><rect x="4" y="14" width="372" height="262" rx="12" fill="#f7f7f7"/><path d="M144 14H16A12 12 0 0 0 4 26v238a12 12 0 0 0 12 12h128Z" fill="#e4e4e4"/><circle cx="22" cy="32" r="5" fill="#ee6a5f"/><circle cx="39" cy="32" r="5" fill="#f5bd4f"/><circle cx="56" cy="32" r="5" fill="#61c454"/>
     <g fill="#c4c4c4"><rect x="16" y="58" width="14" height="14" rx="4"/><rect x="36" y="61" width="62" height="8" rx="4"/><rect x="16" y="82" width="14" height="14" rx="4"/><rect x="36" y="85" width="78" height="8" rx="4"/><rect x="16" y="106" width="14" height="14" rx="4"/><rect x="36" y="109" width="52" height="8" rx="4"/><rect x="16" y="180" width="14" height="14" rx="4"/><rect x="36" y="183" width="70" height="8" rx="4"/><rect x="16" y="204" width="14" height="14" rx="4"/><rect x="36" y="207" width="58" height="8" rx="4"/></g>
     <rect x="9" y="130" width="130" height="38" rx="7" fill="#3f82f7"/><text fill="#fff" font-size="11.5"><tspan x="18" y="146">Quyền riêng tư</tspan><tspan x="18" y="160">&amp; Bảo mật</tspan></text>
     <text class="d" x="158" y="37" font-size="12.5">Quyền riêng tư &amp; Bảo mật</text><rect x="156" y="56" width="208" height="30" rx="7" fill="#ececec"/><rect x="168" y="67" width="96" height="8" rx="4" fill="#d2d2d2"/>
     <text class="d" x="158" y="112">Bảo mật</text><rect x="156" y="122" width="208" height="106" rx="7" fill="#ececec"/><text><tspan x="168" y="144">“Twofold” đã bị chặn để</tspan><tspan x="168" y="160">bảo vệ máy Mac của bạn.</tspan></text>
     <rect x="272" y="182" width="78" height="30" rx="7" fill="#fff"/><text class="d g" x="311" y="201.5" font-size="13">Vẫn mở</text><rect class="v" x="267" y="177" width="88" height="40" rx="11"/><rect x="156" y="240" width="208" height="24" rx="7" fill="#ececec"/></svg>
-   <div><h3>Bấm Vẫn mở trong Cài đặt hệ thống</h3><p>Vào Quyền riêng tư &amp; Bảo mật, kéo xuống mục Bảo mật. Máy hỏi lại thì đồng ý và nhập mật khẩu. Từ lần sau chỉ cần bấm đúp.</p></div></li>
+   <div><h3>Vào Cài đặt, bấm Vẫn mở</h3><p>Trong Cài đặt hệ thống, chọn Quyền riêng tư &amp; Bảo mật rồi kéo xuống mục Bảo mật. Máy hỏi lại thì đồng ý và nhập mật khẩu.</p></div></li>
  </ol>
- <p class="them">Khi macOS hỏi quyền mở thư mục ảnh, bấm Cho phép. App mở ra bằng tiếng Anh, đổi sang tiếng Việt trong Preferences ở góc trên bên phải.</p>
- <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải cho Mac</a><p class="may">macOS 13 trở lên, Mac chip Apple (M1 trở lên)</p>
+ <p class="them">Khi macOS hỏi quyền mở thư mục ảnh, bạn bấm Cho phép. App ban đầu dùng tiếng Anh, muốn đổi sang tiếng Việt thì mở Preferences ở góc trên bên phải.</p>
+ <a class="tai" href="https://github.com/huymapbuon/ghepanh/releases/download/v1.0/Twofold-1.0.dmg"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7.5l4 4 4-4M2.5 15.5h13"/></svg>Tải Twofold cho Mac</a><p class="may">Cho Mac chip M1 trở lên, macOS 13 trở lên</p>
 </div></section>
-<footer class="vo"><span>Twofold 1.0</span><span>Ảnh cưới trên trang là hình minh họa. Hình cách cài vẽ theo macOS 15, máy bạn có thể hơi khác.</span></footer>
+<footer class="vo"><span>Twofold 1.0</span><span>Ảnh cưới trên trang là tranh minh họa. Hình cài đặt vẽ theo macOS 15, máy bạn có thể hơi khác.</span></footer>
 </body>
 </html>
