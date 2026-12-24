@@ -283,6 +283,11 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .bc .o .canh[data-c="0"]::after,.bc .o .canh[data-c="2"]::after{width:6px;height:min(34px,60%)}
 .bc .o .canh[data-c="1"]::after,.bc .o .canh[data-c="3"]::after{height:6px;width:min(34px,60%)}
 .bc .o.co{z-index:3}
+.bc .o .canh[data-c="4"],.bc .o .canh[data-c="6"]{cursor:nwse-resize}.bc .o .canh[data-c="5"],.bc .o .canh[data-c="7"]{cursor:nesw-resize}
+.bc .o .canh:is([data-c="4"],[data-c="5"],[data-c="6"],[data-c="7"]){width:20px;height:20px}
+.bc .o .canh[data-c="4"],.bc .o .canh[data-c="7"]{left:-9px}.bc .o .canh[data-c="5"],.bc .o .canh[data-c="6"]{right:-9px}
+.bc .o .canh[data-c="4"],.bc .o .canh[data-c="5"]{top:-9px}.bc .o .canh[data-c="6"],.bc .o .canh[data-c="7"]{bottom:-9px}
+.bc .o .canh:is([data-c="4"],[data-c="5"],[data-c="6"],[data-c="7"])::after{width:10px;height:10px;border-radius:50%}
 .xem.keo-o{overflow:visible}.xem.keo-o>img{visibility:hidden}
 .bc .o .cat{background:var(--mo) center/cover}
 #khay .dai button.nham{box-shadow:0 0 0 3px var(--chon)}
@@ -742,7 +747,7 @@ const thay=thu(async(o,anh,keoTha)=>{kiemCu();  /* keo tha xong thi khong chon, 
 const chonO=thu(async o=>{
   if(nhat){nhat.classList.remove("co");nhat.querySelectorAll(".canh,.cat").forEach(x=>x.remove())}
   nhat=o;o.classList.add("co");batVungCat(o);const t=+o.dataset.t,s=+o.dataset.s,q=B.trang[t].o[s];
-  if(!q.xoay)o.append(...[0,1,2,3].map(c=>el("span",{className:"canh","data-c":c})));
+  if(!q.xoay)o.append(...[0,1,2,3,4,5,6,7].map(c=>el("span",{className:"canh","data-c":c})));
   t===oTrang?veSua():chonTrang(t);
   const con=(await goi("goi-y-thay",{tu:[t,s]})).anh;if(nhat!==o)return;  /* anh hop nhat dung truoc */
   $("#khay p").textContent=L("Double-click another photo in the layout to swap.","Bấm đúp ảnh khác trong bố cục để đổi chỗ.")+" "+(con.length?L("Double-click a photo below to replace.","Bấm đúp ảnh dưới đây để thay."):L("All photos are already placed.","Mọi ảnh đều đã được dùng."));
@@ -766,23 +771,33 @@ $("#phong-anh").oninput=e=>{if(vc){vc.z=+e.target.value;phongSo();veVungCat()}};
 $("#phong-anh").onchange=()=>vc&&guiVungCat([vc.x,vc.y,vc.z]);
 $("#cat-lai").onclick=()=>vc&&guiVungCat(null);
 
-/* ---- keo canh khung: o ke ben theo cung. ⌥: chi khung nay. ⌘ keo trong khung: doi cho khung ---- */
-const NHO=.08;
+/* ---- keo canh khung: o ke ben theo cung. Keo goc: giu ti le khung. ⌥: chi khung nay. ⌘ keo trong khung: doi cho khung ---- */
+const NHO=.08,GOC={4:[0,1],5:[2,1],6:[2,3],7:[0,3]};  /* canh 0 trai, 1 tren, 2 phai, 3 duoi; moi goc gom hai canh */
 function batKhung(o,c){
   const t=B.trang[o.dataset.t],s=+o.dataset.s,x=o.parentNode,r=x.getBoundingClientRect();
   return{o,t,s,c,x,W:r.width,H:r.height,R:t.o.map(q=>[q.x,q.y,q.x+q.w,q.y+q.h])}}
-function lienKet(g){  /* cac canh cham nhau qua khe voi canh dang keo */
-  const{R,t,c}=g,ds=[[g.s,c]],i=c%2,khe=t.khe[i]*1.6+.006;
+function lienKet(g,c,cheo){  /* cac canh cham nhau qua khe voi canh c. cheo: ke ca o cham cheo goc, de keo goc khong de len no */
+  const{R,t}=g,ds=[[g.s,c]],i=c%2,khe=t.khe[i]*1.6+.006,chung=cheo?-t.khe[1-i]*1.6-.006:.004;
   for(const[a,e]of ds)R.forEach((b,j)=>{const d=e^2,cach=e>1?b[d]-R[a][e]:R[a][e]-b[d];
-    if(j!==a&&!t.o[j].xoay&&!ds.some(([k,f])=>k===j&&f===d)&&cach>-.004&&cach<=khe&&Math.min(b[3-i],R[a][3-i])-Math.max(b[1-i],R[a][1-i])>.004)ds.push([j,d])});
+    if(j!==a&&!t.o[j].xoay&&!ds.some(([k,f])=>k===j&&f===d)&&cach>-.004&&cach<=khe&&Math.min(b[3-i],R[a][3-i])-Math.max(b[1-i],R[a][1-i])>chung)ds.push([j,d])});
   return ds}
 function hut(g,i,p,bo,ria){  /* hut vao canh khac, khe chuan, giua va mep trang */
   const khe=g.t.khe[i],n=i?1:g.t.trang,moc=[...Array(n*2+1).keys()].map(k=>k/(2*n));
   g.R.forEach((b,j)=>{if(!bo.has(j))moc.push(b[i],b[i+2],ria>1?b[i]-khe:b[i+2]+khe)});
   const m=moc.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a);return Math.abs(m-p)*(i?g.H:g.W)<6?m:p}
+function keoGoc(g,dx,dy,rieng,M){  /* phong khung k lan quanh goc doi dien. Tra ve cac o bi doi */
+  const b=g.R[g.s],w=(b[2]-b[0])*g.W,h=(b[3]-b[1])*g.H,ds=GOC[g.c].flatMap((c,i)=>{const r=c>1?b[c]-b[c-2]:b[c]-b[c+2];return(rieng?[[g.s,c]]:g.lien[i]).map(([a,f])=>[a,f,r])}),bo=new Set(ds.map(x=>x[0]));
+  let k=1+(dx*g.W*(g.c===5||g.c===6?w:-w)+dy*g.H*(g.c>5?h:-h))/(w*w+h*h),be=0,lon=Infinity;
+  const hit=GOC[g.c].flatMap((c,i)=>{const r=c>1?b[c]-b[c-2]:b[c]-b[c+2],p=b[c]+r*(k-1),m=hut(g,i,p,bo,c);return m===p?[]:[1+(m-b[c])/r]});
+  if(hit.length)k=hit.reduce((x,y)=>Math.abs(y-k)<Math.abs(x-k)?y:x);
+  for(const[a,f,r]of ds){const q=g.R[a],[x,y]=(f>1?[q[f-2]+NHO-q[f],1-q[f]]:[-q[f],q[f+2]-NHO-q[f]]).map(v=>1+v/r).sort((x,y)=>x-y);be=Math.max(be,x);lon=Math.min(lon,y)}
+  k=Math.max(Math.min(1,be),Math.min(Math.max(1,lon),k));
+  for(const[a,f,r]of ds)M[a][f]+=r*(k-1);
+  return bo}
 function keoKhung(g,e){
   const dx=(e.clientX-g.x0)/g.W,dy=(e.clientY-g.y0)/g.H,M=g.R.map(b=>[...b]),toi=[];
   if(g.c==null){const b=g.R[g.s];[dx,dy].forEach((d,i)=>{const w=b[i+2]-b[i],bo=new Set([g.s]);let p=hut(g,i,b[i]+d,bo,0);if(p===b[i]+d)p=hut(g,i,b[i+2]+d,bo,2)-w;p=Math.min(1-w,Math.max(0,p));M[g.s][i]=p;M[g.s][i+2]=p+w});toi.push(g.s)}
+  else if(g.c>3)toi.push(...keoGoc(g,dx,dy,e.altKey,M));
   else{const i=g.c%2,ds=e.altKey?[[g.s,g.c]]:g.lien,p0=g.R[g.s][g.c];let d=hut(g,i,p0+(i?dy:dx),new Set(ds.map(x=>x[0])),g.c)-p0;
     for(const[a,f]of ds){const b=g.R[a];d=f>1?Math.min(1-b[f],Math.max(b[f-2]+NHO-b[f],d)):Math.max(-b[f],Math.min(b[f+2]-NHO-b[f],d))}
     for(const[a,f]of ds){M[a][f]+=d;toi.push(a)}}
@@ -799,7 +814,7 @@ const dangKeo=()=>{const i=+keo.o.dataset.i;return dau.has(i)?[...dau]:[i]},xong
 setInterval(()=>{if(!keo?.bong||buoc!==3)return;const v=$("#vung"),d=keo.cy<125?keo.cy-125:keo.cy>innerHeight-50?keo.cy-innerHeight+50:0;if(d)v.scrollTop+=d/3},16);  /* keo toi mep tren hoac duoi thi tu cuon */
 function thaKeo(){if(keo?.khung?.M){const g=keo.khung;keo=null;veBc();const o=oTai(g.o.dataset.t,g.s);nhat=null;chonTrang(oTrang);if(o)chonO(o)}keo?.bong?.remove();document.body.classList.remove("keo");$$(".dich").forEach(o=>o.classList.remove("dich"));keo=null}
 addEventListener("pointerdown",e=>{const o=e.target.closest?.(buoc===2?".anh":".o,#khay .dai button");if(!o||e.button||buoc!==2&&buoc!==3)return;keo={o,x:e.clientX,y:e.clientY};
-  if(o===nhat){const c=e.target.closest(".canh");if(c||e.metaKey&&!B.trang[o.dataset.t].o[o.dataset.s].xoay){const g=keo.khung=batKhung(o,c?+c.dataset.c:null);g.x0=e.clientX;g.y0=e.clientY;if(c)g.lien=lienKet(g)}}});
+  if(o===nhat){const c=e.target.closest(".canh");if(c||e.metaKey&&!B.trang[o.dataset.t].o[o.dataset.s].xoay){const g=keo.khung=batKhung(o,c?+c.dataset.c:null);g.x0=e.clientX;g.y0=e.clientY;if(c)g.lien=g.c>3?GOC[g.c].map(f=>lienKet(g,f,true)):lienKet(g,g.c)}}});
 addEventListener("pointermove",e=>{if(!keo)return;
   if(keo.khung){if(keo.khung.M||Math.hypot(e.clientX-keo.x,e.clientY-keo.y)>=3)keoKhung(keo.khung,e);return}
   if(keo.o===nhat){  /* o dang chon: doi anh trong khung */
@@ -911,7 +926,7 @@ const HD=[
     [L("Replace a photo","Thay ảnh"),L("Select a frame, then double-click a photo in the filmstrip below.","Chọn khung rồi bấm đúp ảnh ở dải ảnh bên dưới.")],
     [L("Photos per page","Số ảnh mỗi trang"),L("Use − and + in the right panel. Photos keep their order.","Dùng − và + ở bảng bên phải. Thứ tự ảnh được giữ nguyên.")],
     [L("Template","Mẫu bố cục"),L("Click a thumbnail to apply it, or use ‹ › under the page.","Bấm hình mẫu để áp dụng, hoặc dùng ‹ › dưới trang.")],
-    [L("Resize a frame","Đổi kích thước khung"),L("Select a frame and drag its edge. Neighboring frames follow. Hold ⌥ to resize only this frame.","Chọn khung rồi kéo cạnh. Khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung này.")],
+    [L("Resize a frame","Đổi kích thước khung"),L("Select a frame and drag its edge, or drag a corner to keep its proportions. Neighboring frames follow. Hold ⌥ to resize only this frame.","Chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ. Khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung này.")],
     [L("Move a frame","Di chuyển khung"),L("Hold ⌘ and drag inside the selected frame.","Giữ ⌘ và kéo bên trong khung đang chọn.")],
     [L("Split or remove","Chia hoặc bỏ khung"),L("Split Vertical and Split Horizontal divide a frame and add a photo. Remove Photo lets neighbors fill the space.","Chia dọc và Chia ngang tách khung làm hai và thêm ảnh. Bỏ ảnh thì khung kế bên lấp chỗ trống.")],
     [L("Crop","Vùng cắt"),L("Drag inside the selected frame to pan. Use Zoom to enlarge and Reset Crop to start over.","Kéo bên trong khung đang chọn để dời ảnh. Dùng Phóng để phóng to, Đặt lại vùng cắt để làm lại.")],
@@ -941,7 +956,7 @@ const HD=[
     [L("Other AI services","Các AI khác"),L("Keys are saved on each Mac and are not part of a project. API use is billed separately from chat plans such as Claude Pro or ChatGPT Plus. Online services receive reduced copies of your photos.","Key lưu riêng trên từng máy, không nằm trong dự án. API tính tiền riêng, không gồm trong gói chat như Claude Pro hay ChatGPT Plus. Các hãng online nhận bản thu nhỏ của ảnh.")]]],
   [L("Shortcuts","Phím tắt"),"",[
     ["⌘Z / ⇧⌘Z",L("Undo / Redo","Hoàn tác / Làm lại")],["⌘S",L("Save","Lưu")],["Space",L("Loupe view (Library)","Xem phóng to (Thư viện)")],["1 – 4",L("Move to collection (Library)","Chuyển bộ sưu tập (Thư viện)")],
-    ["Delete",L("Remove photo from the page (Layout)","Bỏ ảnh khỏi trang (Dàn trang)")],["⌥ + "+L("drag edge","kéo cạnh"),L("Resize one frame only (Layout)","Chỉ đổi khung này (Dàn trang)")],["⌘ + "+L("drag","kéo"),L("Move the frame (Layout)","Di chuyển khung (Dàn trang)")],["Esc",L("Deselect","Bỏ chọn")]]]];
+    ["Delete",L("Remove photo from the page (Layout)","Bỏ ảnh khỏi trang (Dàn trang)")],["⌥ + "+L("drag edge or corner","kéo cạnh hoặc góc"),L("Resize one frame only (Layout)","Chỉ đổi khung này (Dàn trang)")],["⌘ + "+L("drag","kéo"),L("Move the frame (Layout)","Di chuyển khung (Dàn trang)")],["Esc",L("Deselect","Bỏ chọn")]]]];
 function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x],i)=>el("button",{textContent:x,"aria-pressed":i===k,onclick:()=>veHd(i)})));
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
