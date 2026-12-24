@@ -66,8 +66,10 @@ def doc_cd():
 
 def luu_cd(cd):
     NHA.mkdir(parents=True, exist_ok=True)
-    F_CD.write_text(json.dumps({k: cd[k] for k in MAC_DINH}, ensure_ascii=False, indent=1), encoding="utf-8")
-    F_CD.chmod(0o600)  # co chua API key
+    tam = F_CD.with_suffix(".tam")
+    tam.touch(0o600)  # co chua API key
+    tam.write_text(json.dumps({k: cd[k] for k in MAC_DINH}, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tam, F_CD)
 
 
 def sua_cd(cd, khoa, gia_tri):
@@ -99,8 +101,8 @@ def sua_cd(cd, khoa, gia_tri):
             raise Loi(f"Unknown AI: {gia_tri}")
     elif khoa == "ai_dia_chi":
         gia_tri = gia_tri.strip().rstrip("/")
-        if not re.fullmatch(r"https?://[^\s/]+(/\S*)?", gia_tri):
-            raise Loi(L("Enter an address like http://localhost:1234/v1.", "Nhập địa chỉ dạng http://localhost:1234/v1."))
+        if not re.fullmatch(r"https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/\S*)?", gia_tri):  # giao dien hua anh khong roi khoi may
+            raise Loi(L("Enter an address on this Mac, like http://localhost:1234/v1.", "Nhập địa chỉ trên máy này, dạng http://localhost:1234/v1."))
     else:
         raise Loi(f"Unknown setting: {khoa}")
     cd[khoa] = gia_tri

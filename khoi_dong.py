@@ -61,7 +61,7 @@ def main():
             lenh = [app] if app else [sys.executable, str(Path(__file__).resolve())]
             os.execv(lenh[0], [*lenh, *sys.argv[1:]])
         if app:
-            subprocess.run(["osascript", "-e", f'display alert "Ghép ảnh không mở được" message "Gửi file {NHA}/nhat_ky.txt để tìm lỗi."'])
+            subprocess.run(["osascript", "-e", f'display alert "Ghép ảnh could not open" message "Không mở được app. Log / Nhật ký: {NHA}/nhat_ky.txt"'])
         sys.exit(1)
 
 

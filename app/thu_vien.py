@@ -96,7 +96,7 @@ def cho_du_an(goc, ten, ngay, cua_minh=None):
     dau = ten_du_an(ten, ngay)
     for i in range(1, 1000):
         p = Path(goc).expanduser() / (dau if i == 1 else f"{dau}_{i}")
-        if not p.exists() or p == cua_minh:
+        if not p.exists() or p == cua_minh or cua_minh and p.samefile(cua_minh):  # doi chu hoa thuong: macOS coi la cung thu muc
             return p
 
 

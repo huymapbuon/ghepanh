@@ -51,7 +51,8 @@ class Phien:
         self.mo_ngay = ""
         self.lan = 0  # tang moi khi nap bo anh khac, de trinh duyet tai lai anh
         self.dem, self.nang = OrderedDict(), 0  # anh xem truoc, chi nam trong bo nho
-        self.nghen = threading.Semaphore(4)
+        self.nghen, self.khoa_dem = threading.Semaphore(4), threading.Lock()
+        self.da_ghi = None  # trang thai da nam trong file save
 
     def bao(self, ten, i, n):
         if self.dung:
@@ -155,8 +156,7 @@ class Phien:
                 self.f, self.so = tv.tao(self.cd["thu_muc_ra"], thu_muc, d["ten"] or Path(thu_muc).name, d["ngay"])
             self.kq, self.ban, self.sp = kq, {}, None
             self.buoc, self.o_buoc = [], -1
-            self.lan += 1
-            self.dem.clear()
+            self.xoa_dem()
             return "loc"
         self.chay(lam)
 
@@ -436,7 +436,17 @@ class Phien:
                 tv.them_moc(self.so, moc, tu_dong)
                 self.so["bia"] = b64encode(self.bia(d["chon"])).decode()
             tv.ghi(self.f, self.so)
+            self.da_ghi = self.so["hien_tai"]
         return self.the()
+
+    def luu_khi_dong(self):
+        """Giao dien cho 2 giay moi auto save. Thoat som hon thi ghi not o day."""
+        if self.so and self.f and not self.viec["dang"] and self.so["hien_tai"] and self.so["hien_tai"] is not self.da_ghi:
+            try:
+                with self.khoa_luu:
+                    tv.ghi(self.f, self.so)
+            except viec.Loi:
+                traceback.print_exc()
 
     def ghi_trang_thai(self, d):
         """Gom moi lua chon hien tai vao self.so["hien_tai"]."""
@@ -586,8 +596,7 @@ class Phien:
         def lam():
             kq = viec.phan(thu_muc, self.bao, {})
             self.f, self.so, self.kq = f, so, kq
-            self.lan += 1
-            self.dem.clear()
+            self.xoa_dem()
             self.buoc, self.o_buoc = [], -1
             self.cd["thu_muc_anh"] = str(thu_muc)
             if so["ban_goc"] == 1:  # ban cu luu trong thu muc anh: tao thu muc du an moi, file cu de nguyen
@@ -677,7 +686,8 @@ class Phien:
             ma = (loai, self.ma_bo_cuc(k, nhom))
             if v != ma[1]:  # trinh duyet xin ban cu, bo cuc vua doi
                 raise KeyError(v)
-        if ma not in self.dem:
+        du_lieu = self.dem.get(ma)
+        if du_lieu is None:
             with self.nghen:
                 if canh:
                     im = mo_anh(vat["path"], (canh, canh))
@@ -686,11 +696,20 @@ class Phien:
                     im = dt.ve(dt.thu_nho(k, 1600), nhom, self.sp.cd["nen"], self.sp.cat)
             b = BytesIO()
             im.save(b, "JPEG", quality=86, icc_profile=SRGB_ICC)
-            self.dem[ma] = b.getvalue()
-            self.nang += len(self.dem[ma])
-            while self.nang > BO_NHO and len(self.dem) > 1:  # chi giu trong bo nho, dong app la het
-                self.nang -= len(self.dem.popitem(last=False)[1])
-        return self.dem[ma]
+            du_lieu = b.getvalue()
+            with self.khoa_dem:  # nhieu anh duoc xin cung luc
+                self.nang += len(du_lieu) - len(self.dem.pop(ma, b""))
+                self.dem[ma] = du_lieu
+                while self.nang > BO_NHO and len(self.dem) > 1:  # chi giu trong bo nho, dong app la het
+                    self.nang -= len(self.dem.popitem(last=False)[1])
+        return du_lieu
+
+    def xoa_dem(self):
+        """Nap bo anh khac."""
+        with self.khoa_dem:
+            self.lan += 1
+            self.dem.clear()
+            self.nang = 0
 
 
 P = Phien()
@@ -779,6 +798,7 @@ def mo(file_save=""):
     try:
         import webview
         P.cua_so = webview.create_window("Ghép ảnh", url, width=1360, height=880, min_size=(1000, 640), background_color="#121214")  # cung mau man hinh khoi dong, khoi chop trang
+        P.cua_so.events.closing += P.luu_khi_dong
         if sys.platform == "darwin":
             nhan_mo_file()
         webview.start()
