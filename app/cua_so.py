@@ -1,5 +1,6 @@
 """Cua so cua Twofold: may chu nho chi nghe tren may nay, giao dien nam trong giao_dien.html."""
 import json
+import re
 import secrets
 import shutil
 import subprocess
@@ -248,7 +249,7 @@ class Phien:
 
     def ma_bo_cuc(self, k, nhom):
         """Ma theo noi dung: bo cuc khong doi thi trinh duyet dung lai anh xem truoc da tai."""
-        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"]) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"])) for a in nhom])).encode()))
+        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"], o.get("mau")) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"])) for a in nhom])).encode()))
 
     def bo_cuc(self, _):
         import dan_trang as dt
@@ -258,7 +259,8 @@ class Phien:
 
         def mot(k, nhom, tab):
             o = [{"anh": so[a["ten"]], **self.vung_cat(a, q), "x": q["hop"][0] / k["W"], "y": q["hop"][1] / k["H"], "w": (q["hop"][2] - q["hop"][0]) / k["W"],
-                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"]} for a, q in zip(nhom, k["o"])]
+                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"],
+                  "vien": [q["vien"] / k["W"] * k["trang"], q["hop"][3] - q["anh"][3] > 1.5 * q["vien"], q.get("mau") or "#ffffff"]} for a, q in zip(nhom, k["o"])]
             for so_anh, i in enumerate(dt._thu_tu_doc(k), 1):  # so hien tren anh khi trang co cho can xem lai
                 o[i]["so"] = so_anh
             return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat)}
@@ -316,7 +318,7 @@ class Phien:
 
     def sua_trang(self, d):
         """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
-        hinh (cac o co hinh dang moi d["o"]), them-trang, xoa-trang, doi-cho (d["toi"])."""
+        hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), them-trang, xoa-trang, doi-cho (d["toi"])."""
         import dan_trang as dt
         self.sua_duoc()
         sp, i, v = self.sp, d["i"], d["viec"]
@@ -340,6 +342,12 @@ class Phien:
             for q, h in zip(qs, d["o"]):
                 q["h"] = [round(min(1, max(0, float(x))), 5) for x in h]
             trang[i] = (dt.khung_rieng(k, qs), nhom, tab)
+        elif v == "vien":
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", d["mau"]):
+                raise viec.Loi(f"Unknown color: {d['mau']}")
+            for j in range(len(trang)) if d["cho"] == "het" else [i]:
+                q, n, t = trang[j]
+                trang[j] = (dt.dat_vien(q, [chon_o] if d["cho"] == "o" else range(q["n"]), min(.08, max(0, float(d["day"]))), bool(d["pola"]), d["mau"]), n, t)
         elif v == "them-trang":
             con = [a for a in self.con_trong([], tab) if a["tab"] == tab] or self.con_trong([], tab)
             ung = [q for q in sp.ds if q["trang"] == k["trang"] and q["n"] <= len(con)]

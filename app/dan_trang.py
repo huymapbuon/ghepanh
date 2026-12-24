@@ -80,10 +80,10 @@ TU = "custom"  # ma cua khung nguoi dung tu sua. Hinh dang luu bang ti le, xem t
 
 
 def ta_o(k):
-    """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong."""
+    """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong, m = mau vien neu khac trang."""
     W, H = k["W"], k["H"]
     return [{"h": [round(o["hop"][0] / W, 5), round(o["hop"][1] / H, 5), round(o["hop"][2] / W, 5), round(o["hop"][3] / H, 5)],
-             "v": [round(abs(o["anh"][i] - o["hop"][i]) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"]} for o in k["o"]]
+             "v": [round(abs(o["anh"][i] - o["hop"][i]) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"m": o["mau"]} if o.get("mau") else {})} for o in k["o"]]
 
 
 def khung_rieng(goc, qs):
@@ -95,7 +95,7 @@ def khung_rieng(goc, qs):
         a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
-        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
+        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
     _tranh(cac_o, goc["mep"])
     return {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
 
@@ -114,6 +114,16 @@ def chia_o(k, s, ngang):
     a, b = list(h), list(h)
     a[i + 2], b[i] = giua - khe / 2, giua + khe / 2
     qs[s:s + 1] = [dict(qs[s], h=a), dict(qs[s], h=b)]
+    return khung_rieng(k, qs)
+
+
+def dat_vien(k, cac_s, day, pola, mau):
+    """Dat vien cho cac o cac_s. day: ti le be ngang mot trang, 0 la khong vien. pola: canh duoi day gap ba. O nho thi vien tu mong lai de con cho cho anh."""
+    qs = ta_o(k)
+    for s in cac_s:
+        x0, y0, x1, y1 = k["o"][s]["hop"]
+        v = round(min(day * k["W"] / k["trang"], .2 * min(x1 - x0, y1 - y0))) / k["W"]
+        qs[s] = {**qs[s], "v": [v, v, v, 3 * v if pola else v], "m": "" if mau.lower() == "#ffffff" else mau}
     return khung_rieng(k, qs)
 
 
@@ -383,10 +393,10 @@ def ve(khung, nhom, nen, cat={}):
     with ThreadPoolExecutor(4) as p:
         for (_, o, _), im in zip(viec, p.map(_nap_o, viec)):
             x0, y0, x1, y1 = o["hop"]
-            if not (o["vien"] or o["xoay"]):
+            if not (o["vien"] or o["xoay"] or o["bong"]):
                 to.paste(im, (x0, y0))
                 continue
-            the = Image.new("RGBA", (x1 - x0, y1 - y0), "white")
+            the = Image.new("RGBA", (x1 - x0, y1 - y0), o.get("mau") or "white")
             the.paste(im, (o["anh"][0] - x0, o["anh"][1] - y0))
             the = the.rotate(o["xoay"], Image.Resampling.BICUBIC, expand=True)
             px, py = (x0 + x1 - the.width) // 2, (y0 + y1 - the.height) // 2
