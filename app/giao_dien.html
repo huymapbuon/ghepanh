@@ -218,7 +218,7 @@ dialog::backdrop{opacity:0;transition:opacity .2s,overlay .2s allow-discrete,dis
 dialog[open]::backdrop{opacity:1}
 #tin,#khay,#chuyen,#dock{transition:opacity .2s var(--ra),translate .26s var(--ra)}
 @starting-style{dialog[open]{opacity:0;scale:.97}#hop[open]{scale:none}dialog[open]::backdrop{opacity:0}#tin,#khay,#chuyen,#dock{opacity:0;translate:0 10px}}
-#cai{border:0;border-radius:24px;padding:22px;width:360px;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
+#cai,#uh{border:0;border-radius:24px;padding:22px;width:360px;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #ai .so{margin-bottom:6px}#ai .so select{width:196px}#ai-noi{margin:0 0 12px}
 #ban>.hang{justify-content:space-between;align-items:center}
 #ban>.hang .ten{margin:0}
@@ -227,6 +227,8 @@ dialog[open]::backdrop{opacity:1}
 #ban details .hang{margin-top:9px;flex-wrap:wrap}
 #cai h2{font-size:17px;margin-bottom:16px}
 #cai::backdrop,#ls::backdrop{background:#0005}
+#mo-uh{display:block;margin:12px auto 0;color:var(--phu);font-size:12px}#mo-uh:hover{color:var(--chu)}
+#uh{text-align:center}#uh img{display:block;width:220px;height:220px;margin:14px auto 10px;border-radius:14px}#uh p{margin:0 0 12px;font-weight:600}#uh .hang{margin-bottom:16px}
 #ls,#da{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #ls[open]{display:flex;flex-direction:column}
 #ls h2{font-size:17px}
@@ -420,7 +422,10 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
     <div id="hang-model" style="margin-top:10px"><label class="ten" for="ai_model">Model</label><input type="text" id="ai_model" list="cac-model" spellcheck="false"><datalist id="cac-model"></datalist></div><p class="nhac" id="tin-key"></p></div>
   <div class="muc" id="ban"><div class="hang"><span class="ten"><span data-l="Phiên bản">Version</span> <b id="so-ban"></b></span><button class="nut" id="ban-moi"></button></div><p class="nhac" id="tin-ban"></p>
     <details id="ban-khac"><summary data-l="Tùy chọn khác">More Options</summary><div class="hang"><button class="nut" id="ban-file" data-l="Cài từ file…">Install from File…</button><button class="nut" id="ban-lui"></button></div></details></div>
-  <button class="chinh" id="dong-cai" data-l="Xong">Done</button></dialog>
+  <button class="chinh" id="dong-cai" data-l="Xong">Done</button><button id="mo-uh" data-l="Ủng hộ người ráng làm nội dung">Support the creator</button></dialog>
+<dialog id="uh"><h2 data-l="Ủng hộ người ráng làm nội dung">Support the creator</h2><img alt="VietQR ACB 9209687"><p>NGUYEN QUANG HUY<br>ACB</p>
+  <div class="hang"><input type="text" id="stk" value="9209687" readonly aria-label="STK"><button class="nut" id="chep-stk"></button></div>
+  <button class="chinh" id="dong-uh" data-l="Đóng">Close</button></dialog>
 <dialog id="ls"><h2></h2><p class="nhac" id="ls-file" style="overflow-wrap:anywhere"></p>
   <label class="ten" for="ten-moc" style="margin-top:14px" data-l="Tên phiên bản">Version Name</label><div class="hang"><input type="text" id="ten-moc" spellcheck="false"><button class="nut" id="luu-moc" data-l="Lưu">Save</button></div><div id="ls-ds"></div>
   <button class="chinh" id="dong-ls" data-l="Xong">Done</button></dialog>
@@ -876,6 +881,8 @@ $("#logo_le").onchange=thu(e=>luuCd("logo_le",e.target.checked));
 $("#tung_trang").onchange=thu(async e=>{await luuCd("tung_trang",!!e.target.value);await xemKho();await doiKhuon()});
 $("#he-mau").onchange=thu(async e=>{const c=D.cd.icc;try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho();if(c!==D.cd.icc)await doiKhuon()}});
 $("#banh").onclick=()=>{veBan();$("#tin-key").textContent="";$("#cai").showModal()};$("#dong-cai").onclick=()=>$("#cai").close();
+$("#mo-uh").onclick=()=>{$("#uh img").src=hinh("logo","ung-ho.webp");$("#chep-stk").textContent=L("Copy","Chép số");$("#uh").showModal()};$("#dong-uh").onclick=()=>$("#uh").close();
+$("#chep-stk").onclick=e=>{$("#stk").select();if(document.execCommand("copy"))e.target.textContent=L("Copied","Đã chép")};
 /* doi ngon ngu: luu, tai lai giao dien roi mo lai dung du an, khong chay man hinh khoi dong */
 $("#ngon_ngu").onchange=async e=>{const v=e.target.value;try{if(dang)throw Error(L("Wait for the current task to finish.","Đợi tác vụ hiện tại xong."));await goiLuu();await goi("cai-dat",{khoa:"ngon_ngu",gia_tri:v});location.hash=soLuu?encodeURIComponent(soLuu.file):"-";location.reload()}catch(x){$("#cai").close();e.target.value=NGU;tin(x.message)}};
 
