@@ -1,0 +1,140 @@
+<!-- Huong dan lan dau mo app. Chen vao cuoi giao_dien.html (cua_so.py), dung chung L, $, el, goi, hinh, luuCd cua trang do.
+     Moi buoc: bo qua duoc tung buoc, khong co nut dong ca phan huong dan. Doi thao tac trong app thi sua muc tuong ung trong BUOC_TAP. -->
+<style>
+#tap{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;overflow:hidden;color:var(--chu);background:linear-gradient(160deg,var(--nen),var(--nen2));scale:none}
+#tap button:focus-visible{outline-offset:2px}
+#tap-ben{top:14px;left:14px;bottom:14px;width:var(--ben);border-radius:26px;display:flex;flex-direction:column}
+#tap-chu{flex:1;overflow-y:auto;min-height:0;padding:22px 20px 14px}
+#tap-chu h1{font-size:21px;line-height:1.25;letter-spacing:-.015em;margin:4px 0 10px}
+#tap-chu p{margin-bottom:12px}
+#tap-so{color:var(--phu);font-variant-numeric:tabular-nums}
+#tap-lam{background:var(--thumb);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+#tap-lam::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--phu)}
+#tap-lam.xong::before{content:"✓";display:grid;place-items:center;font-size:12px;background:var(--chon);color:#161616;box-shadow:none}
+#tap-nhac{min-height:36px;margin-top:10px;color:var(--phu)}
+#tap-duoi{padding:14px;border-top:1px solid var(--mo);display:grid;gap:8px}
+#tap-tiep:not(.chinh){height:46px;border-radius:15px;font-size:15px}
+#tap-lui{height:28px;color:var(--phu)}#tap-lui:hover{color:var(--chu)}
+#tap-buoc{top:14px;left:calc(var(--ben) + 30px);border-radius:24px;padding:5px}
+#tap-buoc span{display:flex;align-items:center;gap:9px;height:38px;padding:0 20px 0 9px;font-weight:500;color:var(--phu)}
+#tap-buoc i{font-style:normal;font-weight:600;font-size:12px;width:22px;height:22px;border-radius:50%;background:var(--mo);display:grid;place-items:center}
+#tap-buoc .dang{color:var(--chu)}#tap-buoc .dang i{background:var(--chinh);color:var(--chinh-chu)}
+#tap-buoc .gat{border-radius:19px}
+#tap-dong{top:14px;right:16px;height:48px;border-radius:24px;padding:0 20px}
+#tap-san{position:absolute;inset:84px 24px 24px calc(var(--ben) + 34px);display:grid;place-content:center;justify-items:center;gap:18px;-webkit-user-select:none;user-select:none}
+#tap.ngu .kinh{display:none}#tap.ngu #tap-san{left:24px;top:24px;text-align:center}
+#tap-san h1{font-size:30px;letter-spacing:-.02em}#tap-san p{font-size:15px;color:var(--phu)}
+.tap-ngu{display:flex;gap:16px;margin-top:14px}
+.tap-ngu button{width:200px;height:120px;border-radius:22px;font-size:20px;font-weight:600}
+.tap-hang{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600}
+.tap-hang .nut{width:40px;height:36px;padding:0;font-size:20px;line-height:1}
+.tap-hang b{min-width:24px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.tap-luoi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(720px,calc(100vw - var(--ben) - 80px),calc((100vh - 200px)*1.4))}
+.tap-anh{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--mo)}
+.tap-anh img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;opacity:.4;transition:opacity .15s}
+.tap-anh.co img{opacity:1}
+.tap-anh.co::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--chon),inset 0 0 0 4px #0006}
+.tap-trang{position:relative;height:min(660px,calc(100vh - 130px));aspect-ratio:4/5;background:#fff;border-radius:4px;box-shadow:0 6px 22px #0000003d,0 1px 3px #00000040;touch-action:none}
+.tap-o{position:absolute;cursor:grab}
+.tap-o img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;pointer-events:none}
+.tap-o.vien{box-shadow:0 0 0 7px #fff}
+.tap-o.co{z-index:3;cursor:move}
+.tap-o.co::after,.tap-o.dich::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 4px var(--chon),inset 0 0 0 5px #0007}
+.tap-o.dich::after{background:#ffc40055}
+.tap-canh{position:absolute;z-index:2;left:0;right:0;bottom:-9px;height:18px;cursor:ns-resize}
+.tap-canh::after{content:"";position:absolute;inset:0;margin:auto;width:46px;height:8px;border-radius:4px;background:var(--chon);box-shadow:0 0 0 1px #0008}
+#tap-bong{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%);height:110px;border-radius:8px;box-shadow:0 10px 30px #0009;opacity:.92}
+.tap-xuat{width:360px;border-radius:22px;padding:22px;background:var(--kinh-dac);box-shadow:var(--bong);display:grid;gap:14px}
+.tap-xuat pre{margin:0;font:inherit;line-height:1.8;color:var(--phu)}
+</style>
+<dialog id="tap" aria-labelledby="tap-ten">
+  <div class="kinh" id="tap-buoc"><div class="gat"></div></div>
+  <button class="kinh" id="tap-dong" hidden></button>
+  <aside class="kinh" id="tap-ben"><div id="tap-chu"><span id="tap-so"></span><h1 id="tap-ten"></h1><p id="tap-loi"></p><div id="tap-lam" role="status"></div><p id="tap-nhac" aria-live="polite"></p></div>
+    <div id="tap-duoi"><button id="tap-tiep"></button><button id="tap-lui"></button></div></aside>
+  <div id="tap-san"></div>
+</dialog>
+<script>
+{
+const hop=$("#tap"),san=$("#tap-san"),anhMau=i=>el("img",{src:hinh("huong-dan",i+".webp"),alt:"",draggable:false}),nghi=ms=>new Promise(r=>setTimeout(r,ms));
+let k=0,xemLai=false,daLam=new Set,keoTap=null,het=false;  /* k: buoc dang xem. daLam: cac buoc da lam dung thao tac. het: da di het huong dan */
+$("#tap-dong").textContent=L("Close","Đóng");$("#tap-lui").textContent=L("Back","Quay lại");
+const nhacTap=t=>$("#tap-nhac").textContent=t;
+const dat=(o,[x,y,w,h])=>Object.assign(o.style,{left:x+"%",top:y+"%",width:w+"%",height:h+"%"});
+
+/* trang mau: cac khung [so anh, [trai, tren, rong, cao] tinh theo %] */
+function trangMau(ds){const t=el("div",{className:"tap-trang"},...ds.map(([i,v])=>{const o=el("div",{className:"tap-o"},anhMau(i));dat(o,v);return o}));san.replaceChildren(t);return[t,...t.children]}
+/* keo: bat(e) tra ve ham di(e) hoac null; tha(e) chay luc buong chuot */
+function nghe(trang,bat){trang.onpointerdown=e=>{if(e.button)return;e.preventDefault();const g=bat(e);if(g)keoTap={...g,x:e.clientX,y:e.clientY,r:trang.getBoundingClientRect()}}}
+hop.addEventListener("pointermove",e=>{if(keoTap)keoTap.di?.((e.clientX-keoTap.x)/keoTap.r.width*100,(e.clientY-keoTap.y)/keoTap.r.height*100,e)});
+for(const s of["pointerup","pointercancel"])hop.addEventListener(s,e=>{const g=keoTap;keoTap=null;g?.tha?.(e)});
+const chonKhung=(trang,o,canh)=>{trang.querySelectorAll(".co").forEach(x=>{x.classList.remove("co");x.querySelector(".tap-canh")?.remove()});o.classList.add("co");if(canh)o.append(el("span",{className:"tap-canh"}))};
+
+/* buoc: buoc tuong ung tren thanh 1-4 cua app. ve(xong): dung san tap, goi xong() khi nguoi dung lam dung */
+const BUOC_TAP=[
+  {buoc:1,ten:L("Twofold picks photos for you","App chọn ảnh giúp bạn"),
+    loi:L("Choose a photo folder and say how many posts you need. The app highlights just enough of the best photos, about 4 per post. Dimmed photos are left out, not deleted.","Chọn thư mục ảnh rồi cho biết cần bao nhiêu bài. App làm sáng vừa đủ số ảnh đẹp nhất, khoảng 4 ảnh mỗi bài. Ảnh mờ đi là ảnh chưa dùng tới, không bị xóa."),
+    lam:L("Press + and watch more photos light up.","Bấm + và xem có thêm ảnh sáng lên."),
+    ve(xong){let n=1;const so=el("b"),dem=el("span",{className:"nhac",style:"margin:0"}),luoi=el("div",{className:"tap-luoi"},...Array.from({length:12},(_,i)=>el("div",{className:"tap-anh"},anhMau(i+1))));
+      const doi=d=>{n=Math.min(3,Math.max(1,n+d));so.textContent=n;dem.textContent=L(`${n*4} of 12 photos`,`${n*4} / 12 ảnh`);[...luoi.children].forEach((o,i)=>o.classList.toggle("co",i<n*4));if(d>0)xong()};
+      san.replaceChildren(el("div",{className:"tap-hang"},L("Posts","Số bài"),el("button",{className:"nut",textContent:"−","aria-label":L("Fewer posts","Bớt bài"),onclick:()=>doi(-1)}),so,el("button",{className:"nut",id:"tap-them",textContent:"+","aria-label":L("More posts","Thêm bài"),onclick:()=>doi(1)}),dem),luoi);doi(0)}},
+  {buoc:2,ten:L("You have the final say","Bạn là người quyết định"),
+    loi:L("A yellow border means the photo goes into the layout. Click any photo to add it or take it out.","Viền vàng là ảnh sẽ vào bố cục. Bấm vào ảnh bất kỳ để thêm hoặc bỏ ra."),
+    lam:L("Click a dimmed photo to add it.","Bấm một ảnh đang mờ để thêm vào."),
+    ve(xong){san.replaceChildren(el("div",{className:"tap-luoi"},...Array.from({length:12},(_,i)=>el("button",{className:"tap-anh"+(i<8?" co":""),"aria-label":L("Photo ","Ảnh ")+(i+1),"aria-pressed":i<8,onclick(){const c=this.classList.toggle("co");this.setAttribute("aria-pressed",c);if(c)xong()}},anhMau(i+1)))))}},
+  {buoc:3,ten:L("Swap two photos","Đổi chỗ hai ảnh"),
+    loi:L("The app lays out every page first. Don't like where a photo sits? Drop it on another one.","App dàn sẵn mọi trang. Chưa ưng chỗ của ảnh nào thì kéo ảnh đó thả lên ảnh khác."),
+    lam:L("Drag one photo onto another.","Kéo một ảnh thả lên ảnh khác."),
+    ve(xong){const[t,...o]=trangMau([[4,[3,3,94,45]],[3,[3,50,46,47]],[1,[51,50,46,47]]]);
+      nghe(t,e=>{const tu=o.find(x=>x.contains(e.target));if(!tu)return null;const duoi=e=>o.find(x=>x!==tu&&x.contains(document.elementFromPoint(e.clientX,e.clientY)));let bong;
+        return{di(_,__,e){if(!bong){bong=anhMau(1);bong.src=tu.firstChild.src;bong.id="tap-bong";hop.append(bong)}bong.style.left=e.clientX+"px";bong.style.top=e.clientY+"px";const d=duoi(e);o.forEach(x=>x.classList.toggle("dich",x===d))},
+          tha(e){bong?.remove();o.forEach(x=>x.classList.remove("dich"));const d=bong&&duoi(e);if(d){const s=d.firstChild.src;d.firstChild.src=tu.firstChild.src;tu.firstChild.src=s;xong()}}}})}},
+  {buoc:3,ten:L("Resize a photo","Đổi kích thước ảnh"),
+    loi:L("Click a photo to select it. Yellow handles appear on its edges. The photos next to it adjust on their own.","Bấm vào ảnh để chọn. Các thanh vàng hiện ra ở cạnh. Ảnh kế bên tự co giãn theo."),
+    lam:L("Click the top photo, then drag its yellow handle.","Bấm ảnh phía trên, rồi kéo thanh màu vàng."),
+    ve(xong){const[t,tren,trai,phai]=trangMau([[4,[3,3,94,45]],[3,[3,50,46,47]],[1,[51,50,46,47]]]);let h=45;
+      nghe(t,e=>{if(!e.target.closest(".tap-canh")){if(tren.contains(e.target))chonKhung(t,tren,true);return null}
+        const h0=h;return{di(_,dy){h=Math.min(70,Math.max(20,h0+dy));dat(tren,[3,3,94,h]);dat(trai,[3,h+5,46,92-h]);dat(phai,[51,h+5,46,92-h])},tha(){if(Math.abs(h-h0)>2)xong()}}})}},
+  {buoc:3,ten:L("Move a photo anywhere","Dời ảnh tới bất kỳ đâu"),
+    loi:L("Click a photo, then hold ⌘ on the keyboard while you drag. Without ⌘, dragging moves the picture inside its frame.","Bấm vào ảnh, rồi giữ phím ⌘ trong lúc kéo. Không giữ ⌘ thì chỉ dời hình bên trong khung."),
+    lam:L("Click the small photo, then hold ⌘ and drag it.","Bấm ảnh nhỏ, rồi giữ ⌘ và kéo ảnh đi."),
+    ve(xong){const[t,,nho]=trangMau([[4,[0,0,100,100]],[3,[58,60,32,32]]]);let v=[58,60];nho.classList.add("vien");
+      nghe(t,e=>{if(!nho.contains(e.target))return null;if(!nho.classList.contains("co")){chonKhung(t,nho);nhacTap("");return null}
+        if(!e.metaKey)return{di(dx,dy){if(Math.hypot(dx,dy)>2)nhacTap(L("Hold ⌘ first, then drag.","Giữ phím ⌘ trước rồi mới kéo."))}};
+        nhacTap("");const v0=v;return{di(dx,dy){v=[[dx,0],[dy,1]].map(([d,i])=>Math.min(68,Math.max(0,v0[i]+d)));dat(nho,[...v,32,32])},tha(){if(Math.hypot(v[0]-v0[0],v[1]-v0[1])>3)xong()}}})}},
+  {buoc:4,ten:L("Export when you are happy","Ưng ý thì xuất file"),
+    loi:L("Finished pages are saved in your project folder. Your original photos are never changed. Forgot something? The ? button at the top right explains every step.","Trang hoàn chỉnh được lưu trong thư mục dự án. Ảnh gốc không bao giờ bị sửa. Quên chỗ nào thì bấm nút ? ở góc trên bên phải."),
+    lam:L("Click Export.","Bấm Xuất."),
+    ve(xong){const cay=el("pre",{textContent:"2026-12-12_An-Binh\n    Export"});
+      san.replaceChildren(el("div",{className:"tap-xuat"},el("label",{className:"tick"},el("input",{type:"checkbox",checked:true,disabled:true}),L("Facebook Post, 2 pages","Facebook Post, 2 trang")),cay,
+        el("button",{className:"chinh",id:"tap-xuat",textContent:L("Export","Xuất"),onclick(){this.disabled=true;cay.textContent+="\n        Facebook-Post-1080x1350  ✓";xong()}})))}}];
+
+function veNut(){
+  const x=daLam.has(k),cuoi=k===BUOC_TAP.length-1,n=$("#tap-tiep");$("#tap-lam").classList.toggle("xong",x);n.className=x?"chinh":"nut";
+  n.textContent=x?(cuoi?L("Start Using Twofold","Bắt đầu dùng Twofold"):L("Next","Tiếp")):cuoi?L("Skip and Start","Bỏ qua và bắt đầu"):L("Skip This Step","Bỏ qua bước này")}
+function veTap(i){
+  k=i;keoTap=null;$("#tap-bong")?.remove();const b=BUOC_TAP[k];nhacTap("");
+  $("#tap-so").textContent=L(`${k+1} of ${BUOC_TAP.length}`,`${k+1} / ${BUOC_TAP.length}`);$("#tap-ten").textContent=b.ten;$("#tap-loi").textContent=b.loi;$("#tap-lam").textContent=b.lam;
+  hop.classList.remove("ngu");$("#tap-lui").hidden=!k;$("#tap-dong").hidden=!xemLai;
+  const g=$("#tap-buoc .gat");g.style.setProperty("--n",4);g.style.setProperty("--i",b.buoc-1);g.replaceChildren(...$$("#buoc button").map((o,j)=>el("span",{className:j+1===b.buoc?"dang":""},el("i",{textContent:j+1}),o.querySelector("span").textContent)));
+  b.ve(()=>{daLam.add(k);veNut()});veNut();$("#tap-tiep").focus()}
+/* chua chon ngon ngu thi hoi truoc, bang ca hai thu tieng. Doi ngon ngu phai tai lai trang, nen nho lai de vao thang buoc 1 */
+function hoiNgu(){
+  hop.classList.add("ngu");
+  san.replaceChildren(el("h1",{textContent:"Welcome to Twofold"}),el("p",{},"A one-minute tour before you start. Choose your language.",el("br"),"Một phút làm quen trước khi bắt đầu. Hãy chọn ngôn ngữ."),el("div",{className:"tap-ngu"},...[["en","English"],["vi","Tiếng Việt"]].map(([v,t])=>el("button",{className:"nut",lang:v,textContent:t,onclick:async()=>{
+    if(v===NGU)return veTap(0);
+    $$(".tap-ngu button").forEach(b=>b.disabled=true);while(dang)await nghi(200);
+    sessionStorage.tap=1;const o=$("#ngon_ngu");o.value=v;await o.onchange({target:o})}}))))}
+const dongTap=()=>{het=true;hop.close();san.replaceChildren();if(!xemLai)thu(()=>luuCd("da_tap",true))()};
+$("#tap-tiep").onclick=()=>k<BUOC_TAP.length-1?veTap(k+1):dongTap();$("#tap-lui").onclick=()=>veTap(k-1);$("#tap-dong").onclick=dongTap;
+/* lan dau Esc khong thoat duoc. Nghe o window vi luc doi buoc con tro co the khong nam trong hop. Neu van bi dong som thi mo lai */
+addEventListener("keydown",e=>{if(e.key==="Escape"&&hop.open&&!xemLai)e.preventDefault()},true);hop.addEventListener("close",()=>{if(!xemLai&&!het)hop.showModal()});
+
+/* xem lai tu Tro giup: dong luc nao cung duoc */
+$("#hd-duoi").prepend(el("button",{className:"nut",id:"xem-tap",style:"margin-right:auto",textContent:L("Replay the Tutorial","Xem lại hướng dẫn"),onclick(){$("#hd").close();xemLai=true;daLam=new Set;hop.showModal();veTap(0)}}));
+
+/* lan dau: hien khi man hinh khoi dong bat dau tat */
+(async()=>{await khoi;while($("#mo-dau:not(.het)"))await nghi(50);if(!D||D.cd.da_tap)return;
+  const tiep=sessionStorage.tap;delete sessionStorage.tap;hop.showModal();tiep?veTap(0):hoiNgu()})();
+}
+</script>

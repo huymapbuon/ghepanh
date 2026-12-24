@@ -149,6 +149,9 @@ kbd{font:inherit;background:var(--o);box-shadow:inset 0 0 0 1px var(--mo);border
 .anh.co b{display:block}
 .anh b::after{content:"";position:absolute;left:7px;top:4px;width:4px;height:8px;border:solid #161616;border-width:0 2px 2px 0;transform:rotate(42deg)}
 .anh em{position:absolute;left:7px;right:7px;width:fit-content;max-width:calc(100% - 14px);bottom:7px;font-style:normal;font-size:11px;background:#000000b8;color:#fff;border-radius:6px;padding:1px 6px}
+.anh:not(.co):is(:hover,:focus-visible)::before{content:attr(data-vi);position:absolute;z-index:1;left:7px;bottom:7px;width:fit-content;max-width:calc(100% - 14px);font-size:11px;text-align:left;overflow-wrap:anywhere;background:#000000d9;color:#fff;border-radius:6px;padding:2px 6px}
+.anh:not(.co):is(:hover,:focus-visible) em{opacity:0}
+#giai-thich{margin:0 0 16px;color:var(--phu)}
 .anh.dau{box-shadow:0 0 0 4px var(--xanh)}
 .anh.dau img{transform:scale(.94)}
 .anh .goi{position:absolute;left:7px;top:7px;font-size:11px;font-weight:600;background:#fffffff0;color:#111;border-radius:7px;padding:2px 7px;box-shadow:0 1px 5px #0007}
@@ -471,6 +474,7 @@ if(NGU==="vi"){$$("[data-l]").forEach(e=>e.textContent=e.dataset.l);$$("[data-lt
 $$("button[title]").forEach(e=>e.setAttribute("aria-label",e.title));
 let D,A=null,B=null,buoc=1,chon=new Set,cu=false,locCu=true,slide=1,khoTot=true,dang=false;
 /* cu: bo cuc khong con khop lua chon hien tai. locCu: nguon anh hoac so anh da doi, can loc lai. */
+let boTay=new Set;  /* ten cac anh nguoi dung tu bo, de noi dung vi sao anh bi mo */
 const G={mang:"social",kieu:"bai-dang",so:"loc",xem:""};
 let tiecCua=null,tab="",dau=new Set,neo=null,chiGoi=false,tang="";  /* tang: dang loc theo muc sao nao, "0" la anh 0 sao. tab: bo suu tap dang xem, rong la tat ca. dau: anh dang danh dau de chuyen. neo: moc cho Shift. chiGoi: chi xem anh chua chac */
 const tenTab=t=>A.tab.find(x=>x[0]===t)[1],so1=(n,mot,nhieu,vi)=>L(`${n} ${n===1?mot:nhieu}`,`${n} ${vi}`);
@@ -567,7 +571,7 @@ function veCay(){$("#nhac-du-an").textContent=soLuu?soLuu.du_an:L("Project folde
 const goiLuu=(moc,tu_dong=true)=>{clearTimeout(henLuu);if(!A||dang)return dangLuu;
   const d={...trangThai(),moc,tu_dong};
   return dangLuu=dangLuu.catch(()=>0).then(()=>goi("luu",d)).then(k=>{if(k.luc)nhanThe(k)})};
-const trangThai=()=>({nhan:{...nhan(),kho_chon:$("#kho").value,so:G.so,so_bai:+$("#so-bai").value,gemini:$("#gemini").checked},chon:[...chon],cu,buoc});
+const trangThai=()=>({nhan:{...nhan(),kho_chon:$("#kho").value,so:G.so,so_bai:+$("#so-bai").value,gemini:$("#gemini").checked,bo:[...boTay]},chon:[...chon],cu,buoc});
 /* ---- hoan tac: moi thao tac la mot buoc, may chu giu cac buoc ---- */
 let henBuoc=0,dangLui=false;
 const veLui=k=>{if("lui"in k){$("#lui").disabled=!k.lui;$("#toi-lai").disabled=!k.toi}};
@@ -586,7 +590,7 @@ async function datNhan(n){  /* dua cac lua chon o cot trai ve nhu luc luu */
   G.so=n.so;$("#so-bai").value=n.so_bai||D.goi_y[loaiSp()];$("#gemini").checked=n.gemini&&D.ai.san_sang;chamBang()}
 async function napLai(k,giuTab=""){  /* k: trang thai file du an tra ve */
   const t=k.trang_thai;nhanThe(k.the);dienTen(k.the);dienCd(await goi("dau"));A=await goi("anh");chon=new Set(A.anh.flatMap((a,i)=>a.chon?[i]:[]));B=k.bo_cuc?await goi("bo-cuc"):null;
-  await datNhan(t.nhan);cu=!!B&&t.cu;locCu=false;tab=giuTab;tang="";G.xem="";sang(toi(t.buoc)?t.buoc:2);if(k.bao.length)tin(k.bao.join("\n"),false)}
+  boTay=new Set(t.nhan.bo);await datNhan(t.nhan);cu=!!B&&t.cu;locCu=false;tab=giuTab;tang="";G.xem="";sang(toi(t.buoc)?t.buoc:2);if(k.bao.length)tin(k.bao.join("\n"),false)}
 /* mo du an. Khong thay anh goc (doi o dia, doi ten thu muc) thi hoi cho moi */
 const moDuAn=thu(async(file,thu_muc="")=>{if(!file)return;await goiLuu();const k=await doi("mo-du-an",{file,thu_muc},null,x=>x.thieu_anh);
   if(k.thieu_anh){tin(k.thieu_anh);$("#tin").insertBefore(el("button",{className:"nut",id:"chi-lai",textContent:L("Locate…","Chỉ vị trí…"),onclick:thu(async()=>{const m=(await goi("chon-file",{thu_muc:true})).file;if(m)moDuAn(file,m)})}),$("#dong-tin"));return}
@@ -639,7 +643,7 @@ function capNhat(){
   const[t,,tat]=viec();$("#tiep").textContent=t;$("#tiep").disabled=!!tat;$("#tiep").hidden=dang;$("#chay").hidden=!dang;
   $("#hang-so").hidden=$("#can-anh").hidden=G.so!=="loc";$("#ten-so-bai").textContent={"bai-dang":L("Posts","Số bài"),carousel:L("Slides","Số slide"),album:L("Spreads","Số trang đôi")}[loaiSp()];$("#can-anh").textContent=L(`About ${canAnh()} photos.`,`Khoảng ${canAnh()} ảnh.`);for(const k of["mang","kieu","so","xem"])gat($("#"+k),G[k]);
   thanh.forEach(f=>f());
-  if(A){$("#dem-chon").textContent=L(`${chon.size} of ${A.anh.length} Selected`,`Đã chọn ${chon.size} / ${A.anh.length}`);$("#dan-chon").textContent=D.cd.thu_muc_anh.split("/").pop();veGoi()}
+  if(A){$("#dem-chon").textContent=L(`${chon.size} of ${A.anh.length} Selected`,`Đã chọn ${chon.size} / ${A.anh.length}`);$("#dan-chon").textContent=D.cd.thu_muc_anh.split("/").pop();veGoi();if($("#giai-thich"))$("#giai-thich").textContent=giaiThich()}
   veTab();document.body.classList.toggle("co-sua",buoc===3&&!!B);$("#sua").hidden=buoc!==3||!B;
   if(B){$("#dem-bc").textContent=so1(B.trang.length,"Page","Pages","trang");$("#dan-bc").textContent=cu?L("The selection has changed. Update the layout.","Lựa chọn đã thay đổi. Hãy cập nhật bố cục."):canXem()?L(`${canXem()} ${canXem()===1?"photo needs":"photos need"} attention, outlined in red.`,`${canXem()} ảnh cần kiểm tra, có viền đỏ.`):so1(B.chon.length,"photo placed","photos placed","ảnh đã dùng")}}
 function sang(n){const cu0=buoc;buoc=n;boNhac();boDau();chiGoi=false;if(n>2&&tab&&!B.trang.some(t=>t.tab===tab))tab="";capNhat();$("#cuon").scrollTop=0;if(n===2){veAnh();$(".anh")?.focus({preventScroll:true})}else if(n>2){veBc();if(n===3)chonTrang(oTrang)}else veDau();$("#vung").scrollTop=0;
@@ -687,6 +691,15 @@ $("#da-bo").onclick=()=>suaDa("bo");hoiLai($("#da-rac"),L("Move to Trash","Chuy�
 /* nut can bam hai lan */
 function hoiLai(o,ten,hoi,lam){const ve=()=>{delete o.dataset.chac;o.textContent=ten};ve();o.onclick=()=>{if(o.dataset.chac){ve();return lam()}o.dataset.chac=1;o.textContent=hoi;setTimeout(ve,4000)}}
 
+/* ---- vi sao anh nay duoc chon, anh kia thi khong ---- */
+function giaiThich(){
+  const n=chon.size,t=A.anh.length,k=loaiSp(),bai=Math.max(1,Math.round(n/D.moi_bai[k]));
+  if(!n)return L("No photos selected. Click a photo to add it.","Chưa chọn ảnh nào. Bấm vào ảnh để thêm.");
+  return L(`${n} of ${t} photos selected, outlined in yellow`,`Đang chọn ${n}/${t} ảnh, có viền vàng`)
+    +(G.so==="loc"&&!locCu&&n<t?L(`, enough for about ${so1(bai,...{"bai-dang":["post","posts"],carousel:["slide","slides"],album:["spread","spreads"]}[k])}. Auto Select takes the highest-rated photos of each collection first.`,`, đủ cho khoảng ${bai} ${{"bai-dang":"bài",carousel:"slide",album:"trang đôi"}[k]}. App tự lấy ảnh nhiều sao trước trong từng bộ sưu tập.`):".")
+    +L(" Click a photo to add or remove it."," Bấm vào ảnh để thêm hoặc bỏ.")}
+const viSao=i=>{const a=A.anh[i];return a.ly_do||(boTay.has(a.ten)?L("Removed by you","Bạn đã bỏ ảnh này"):G.so==="loc"?L("Enough photos already","Đã đủ số lượng"):L("Not selected","Chưa chọn"))+(a.nham?L(", eyes closed",", nhắm mắt"):"")};
+
 /* ---- noi dung ---- */
 async function veDau(){
   if(A)return veAnh();
@@ -697,8 +710,8 @@ async function veDau(){
   const s=el("div",{className:"trong"});
   s.innerHTML='<svg viewBox="0 0 200 128" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="24" width="60" height="80" rx="7"/><rect x="71" y="8" width="126" height="54" rx="7"/><rect x="71" y="70" width="59" height="50" rx="7"/><rect x="138" y="70" width="59" height="50" rx="7" stroke="#ffc400" stroke-width="4"/></svg>';
   s.append(el("p",{textContent:D.cd.thu_muc_anh?L("Check the settings on the left, then click Import.","Kiểm tra thiết lập bên trái rồi bấm Nhập ảnh."):L("Choose a source folder to begin.","Chọn thư mục nguồn để bắt đầu.")}),moFile);$("#vung").replaceChildren(s)}
-function doi1(i,b){const co=!chon.has(i);co?chon.add(i):chon.delete(i);cu=!!B;
-  const o=b||$(`.anh[data-i="${i}"]`);if(o){o.classList.toggle("co",co);o.setAttribute("aria-pressed",co)}
+function doi1(i,b){const co=!chon.has(i);co?chon.add(i):chon.delete(i);boTay[co?"delete":"add"](A.anh[i].ten);cu=!!B;
+  const o=b||$(`.anh[data-i="${i}"]`);if(o){o.classList.toggle("co",co);o.setAttribute("aria-pressed",co);o.dataset.vi=viSao(i)}
   $$(".doan").forEach(s=>s.querySelector("h2 span").textContent=demDoan(s.dataset.t,+s.dataset.d));capNhat()}
 function veAnh(){
   const khung=document.createDocumentFragment();
@@ -706,10 +719,11 @@ function veAnh(){
     const hien=A.anh.map((a,i)=>[a,i]).filter(([a,i])=>a.tab===t&&a.doan===d&&(!G.xem||chon.has(i)===(G.xem==="co"))&&(!chiGoi||A.goi_y[i])&&(!tang||a.tang===+tang));if(!hien.length)return;
     khung.append(el("section",{className:"doan","data-t":t,"data-d":d},el("h2",{},tab?g:`${ten}, ${g}`,el("span",{textContent:demDoan(t,d)}),el("button",{className:"nut",textContent:L("Mark All","Đánh dấu tất cả"),onclick:()=>{hien.forEach(([,i])=>dau.add(i));veDauAnh()}})),
       el("div",{className:"luoi-anh"},...hien.map(([a,i])=>{
-        const o=el("button",{className:"anh"+(chon.has(i)?" co":""),"data-i":i,title:`${a.ten} ${a.ly_do||SAO[a.tang]}`,"aria-pressed":chon.has(i),"aria-label":a.ten,style:`--tl:${Math.min(2.2,Math.max(.5,a.tl))}`,onclick:e=>bamAnh(e,i,o)},theAnh(hinh("thu",i,A.lan)),el("b"));
+        const o=el("button",{className:"anh"+(chon.has(i)?" co":""),"data-i":i,"data-vi":viSao(i),title:`${a.ten} ${a.ly_do||SAO[a.tang]}`,"aria-pressed":chon.has(i),"aria-label":a.ten,style:`--tl:${Math.min(2.2,Math.max(.5,a.tl))}`,onclick:e=>bamAnh(e,i,o)},theAnh(hinh("thu",i,A.lan)),el("b"));
         const g=A.goi_y[i];if(g)o.append(el("span",{className:"goi",textContent:`${tenTab(g[0])}?`,title:L("Move to ","Chuyển tới ")+tenTab(g[0]),onclick:e=>{e.stopPropagation();vuaKeo||chuyen([i],g[0])}}));
         if(tang==="0"&&a.ly_do)o.append(el("em",{textContent:a.ly_do}));else if(a.nham)o.append(el("em",{textContent:L("Eyes closed","Nhắm mắt")}));return o}))))});
   if(!khung.childNodes.length)khung.append(el("div",{className:"trong"},el("p",{textContent:L("No photos match the filter.","Không có ảnh nào khớp bộ lọc.")})));
+  khung.prepend(el("p",{id:"giai-thich",textContent:giaiThich()}));
   muot(()=>$$("#vung .anh"),e=>e.dataset.i,()=>$("#vung").replaceChildren(khung));veDauAnh()}
 function veBc(){
   const rong={album:"430px",carousel:"460px","bai-dang":B.trang[0].tl<.7?"210px":"270px"}[B.loai];
@@ -737,7 +751,7 @@ async function veLai(b){
   const n=++lanVe,moi=b.trang.map((t,i)=>[t,i]).filter(([t])=>!hoAnh.has(t.ma)).slice(0,3);
   await Promise.race([Promise.all(moi.map(([t,i])=>{const e=theAnh(hinh("xem",i,t.ma),t.ma);e.loading="eager";return e.decode().catch(()=>0)})),new Promise(r=>setTimeout(r,2500))]);
   if(n!==lanVe)return;
-  B=b;chon=new Set(b.chon);if(tab&&!b.trang.some(t=>t.tab===tab))tab="";const y=$("#vung").scrollTop;boNhac();capNhat();veBc();$("#vung").scrollTop=y;
+  B=b;const truoc=chon;chon=new Set(b.chon);truoc.forEach(i=>chon.has(i)||boTay.add(A.anh[i].ten));chon.forEach(i=>boTay.delete(A.anh[i].ten));if(tab&&!b.trang.some(t=>t.tab===tab))tab="";const y=$("#vung").scrollTop;boNhac();capNhat();veBc();$("#vung").scrollTop=y;
   const co=new Set(b.trang.map(t=>t.ma));for(const k of hoAnh.keys())if(k[0]!=="/"&&!co.has(k))hoAnh.delete(k)}
 const chonTrang=thu(async(i,cuon)=>{
   if(!B||buoc!==3)return;const hien=B.trang.flatMap((t,j)=>!tab||t.tab===tab?[j]:[]);oTrang=hien.includes(i)?i:hien[0];
@@ -910,7 +924,7 @@ $("#dong-khay").onclick=boNhac;
 /* ---- phong to ---- */
 let S={};
 function soi(l,i){S={l,i};const to=l==="to",n=to?A.anh.length:B.trang.length;$("#hop img").src=hinh(l,i,to?A.lan:B.trang[i].ma);
-  $("#soi-duoi span").textContent=to?A.anh[i].ten+(!chon.has(i)&&A.anh[i].ly_do?`, ${A.anh[i].ly_do}`:""):L(`Page ${i+1} of ${n}`,`Trang ${i+1} / ${n}`);
+  $("#soi-duoi span").textContent=to?A.anh[i].ten+(chon.has(i)?"":`, ${viSao(i)}`):L(`Page ${i+1} of ${n}`,`Trang ${i+1} / ${n}`);
   $("#soi-chon").hidden=!to;$("#soi-chon").textContent=to&&chon.has(i)?L("Deselect","Bỏ chọn"):L("Select","Chọn");
   $("#truoc").disabled=!i;$("#sau").disabled=i===n-1;if(!$("#hop").open)$("#hop").showModal()}
 const latSoi=b=>{const n=S.l==="to"?A.anh.length:B.trang.length,i=S.i+b;if(i>=0&&i<n)soi(S.l,i)},dongSoi=()=>$("#hop").close();
@@ -941,7 +955,7 @@ const locAnh=thu(async()=>{
   const het=G.so==="het",so=canAnh();if(!het&&!(so>=1))throw Error(L("Enter a number of 1 or more.","Nhập số từ 1 trở lên."));
   if(A)await goiLuu(L("Before updating the selection","Trước khi cập nhật lựa chọn"));
   A=await doi("loc",{so_anh:het?0:so,gemini:$("#gemini").checked,ten:$("#ten-tiec").value,ngay:$("#ngay-tiec").value},"anh");
-  B=null;cu=locCu=false;G.xem=tang="";chon=new Set(A.anh.flatMap((a,i)=>a.chon?[i]:[]));
+  B=null;boTay.clear();cu=locCu=false;G.xem=tang="";chon=new Set(A.anh.flatMap((a,i)=>a.chon?[i]:[]));
   tab="";sang(2);
   const g=[...A.ghi_chu];if(A.bo_qua.length)g.push(L(`${A.bo_qua.length} files skipped: `,`Bỏ qua ${A.bo_qua.length} file: `)+`${A.bo_qua.slice(0,3).map(([t,l])=>`${t} (${l})`).join(", ")}${A.bo_qua.length>3?"…":""}`);if(g.length)tin(g.join("\n"),false);luu(L("Import","Nhập ảnh"))});
 const danTrang=thu(async(tu_dau=false)=>{const y=buoc===3&&!tu_dau?$("#vung").scrollTop:0,dau=!B||tu_dau;if(dau)await goiLuu(B?L("Before resetting the layout","Trước khi dàn lại từ đầu"):L("Library","Thư viện"));
@@ -1090,5 +1104,6 @@ hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước")
 $("#luu-key").onclick=()=>lamAi(async()=>{const k=$("#ai_key").value;await luuCd("ai_key",k);if(k.trim())await noiAi();else tinAi(L("Key removed.","Đã xóa key."))});
 const khoi=thu(async()=>{dienCd(await goi("dau"));dienKho();await xemKho();goiY();sang(1);const mo=decodeURIComponent(location.hash.slice(1));if(mo)history.replaceState(null,"",location.pathname+location.search);if(mo.length>1)moDuAn(mo);else if(D.mo_ngay)moDuAn(D.mo_ngay)})();
 </script>
+__HUONG_DAN__
 </body>
 </html>

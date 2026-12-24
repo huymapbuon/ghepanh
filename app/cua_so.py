@@ -26,6 +26,7 @@ from viec import L
 
 KHOA = secrets.token_urlsafe(24)  # trang web khac khong goi duoc vao day
 TRANG = Path(__file__).resolve().parent / "giao_dien.html"
+TAP = TRANG.parent / "huong_dan"  # huong dan lan dau mo app: giao dien va anh ve minh hoa
 
 
 class Dung(Exception):
@@ -797,11 +798,11 @@ class May(BaseHTTPRequestHandler):
         if not self.dung_nha() or not secrets.compare_digest(khoa, KHOA):
             return self.tra(403, "text/plain", b"")
         if u.path == "/":
-            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).replace("__LOGO__", json.dumps(ngay_le.logo(P.cd["logo_le"]))).encode())
+            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__HUONG_DAN__", (TAP / "huong_dan.html").read_text(encoding="utf-8")).replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).replace("__LOGO__", json.dumps(ngay_le.logo(P.cd["logo_le"]))).encode())
         try:
             _, loai, i = u.path.split("/")
-            if loai == "logo":
-                return self.tra(200, "image/webp", {p.name: p for p in ngay_le.DAY.glob("*.webp")}[i].read_bytes())
+            if loai in ("logo", "huong-dan"):
+                return self.tra(200, "image/webp", {p.name: p for p in (TAP if loai == "huong-dan" else ngay_le.DAY).glob("*.webp")}[i].read_bytes())
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
         except (ValueError, KeyError, IndexError, TypeError, OSError):
             self.tra(404, "text/plain", b"")
