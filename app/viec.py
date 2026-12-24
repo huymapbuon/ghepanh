@@ -14,7 +14,7 @@ F_CD = NHA / "caidat.json"
 MAC_DINH = {
     "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "Twofold"), "nen": "#FFFFFF", "max_slide": 10,
     "bleed_mm": 5, "le_mm": 15, "khe_mm": 4, "gay_mm": 20, "tung_trang": False, "icc": "",
-    "ai_hang": "vision", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en",  # key va model luu rieng tung hang
+    "ai_hang": "vision", "ai_key": {}, "ai_model": {}, "ai_dia_chi": "http://localhost:1234/v1", "ngon_ngu": "en", "logo_le": True,  # key va model luu rieng tung hang
 }
 TS = json.loads((Path(__file__).resolve().parent / "thong_so.json").read_text(encoding="utf-8"))
 SO_ANH_TB = {"bai-dang": 4, "carousel": 1.5, "album": 3.5}  # so anh muon co moi bai / moi slide / moi trang doi
@@ -83,7 +83,7 @@ def sua_cd(cd, khoa, gia_tri):
     elif khoa == "nen":
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", gia_tri):
             raise Loi(L("Use the #RRGGBB format, e.g. #FAF7F2.", "Mã màu dạng #RRGGBB, ví dụ #FAF7F2."))
-    elif khoa == "tung_trang":
+    elif khoa in ("tung_trang", "logo_le"):
         gia_tri = bool(gia_tri)
     elif khoa == "icc":
         kiem_icc(gia_tri)

@@ -13,6 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 dong_goi.py
-      - run: gh release create "v$(cat phien_ban.txt)" twofold.zip app/ban.json --title "$(cat phien_ban.txt)" --generate-notes
+      - run: |  # so nay da phat hanh thi chi thay file: bam Run workflow
+          so=$(cat phien_ban.txt)
+          gh release upload "v$so" twofold.zip app/ban.json --clobber || gh release create "v$so" twofold.zip app/ban.json --title "$so" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

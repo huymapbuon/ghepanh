@@ -1,0 +1,21 @@
+{
+ "tet-duong": {"loai": "phao", "mau": ["#ffe27a", "#ff8fa8", "#9be7ff"], "so": 7, "dua": 2, "s": "255,214,110"},
+ "tet": {"loai": "mai", "mau": ["#ffd23f", "#ff9db8"], "so": 20, "dua": 2, "s": "255,205,100"},
+ "gio-to": {"loai": "bui", "mau": ["#ffe27a"], "so": 16, "dua": 0, "s": "255,215,120"},
+ "30-4": {"loai": "sao", "mau": ["#ffe27a"], "so": 18, "dua": 2, "s": "255,214,90"},
+ "1-5": {"loai": "bui", "mau": ["#fff0a8"], "so": 14, "dua": 2, "s": "255,230,150"},
+ "27-7": {"loai": "dom", "mau": ["#ffb84a"], "so": 14, "dua": 0, "s": "255,170,70"},
+ "2-9": {"loai": "sao", "mau": ["#ffe27a"], "so": 20, "dua": 0, "s": "255,205,70"},
+ "24-11": {"loai": "bui", "mau": ["#ffe27a"], "so": 16, "dua": 3, "s": "255,205,110"},
+ "ram-gieng": {"loai": "dom", "mau": ["#ffc24a"], "so": 18, "dua": 5, "s": "255,190,70"},
+ "8-3": {"loai": "mai", "mau": ["#ff6f8f", "#fff0f2"], "so": 16, "dua": 3, "s": "255,235,200"},
+ "phat-dan": {"loai": "bui", "mau": ["#fff6c8"], "so": 18, "dua": 0, "s": "255,244,190"},
+ "1-6": {"loai": "giay", "mau": ["#ff4d5e", "#ffd23f", "#3fd07a", "#ffffff"], "so": 22, "dua": 6, "s": "255,255,220"},
+ "doan-ngo": {"loai": "mai", "mau": ["#c9f07a", "#8fd35a"], "so": 14, "dua": 2, "s": "245,255,170"},
+ "vu-lan": {"loai": "mai", "mau": ["#ff6f85", "#ffffff"], "so": 15, "dua": 2, "s": "255,220,225"},
+ "trung-thu": {"loai": "dom", "mau": ["#ffc24a"], "so": 18, "dua": 5, "s": "255,176,60"},
+ "20-10": {"loai": "mai", "mau": ["#ff5f95", "#fff0f5"], "so": 16, "dua": 2, "s": "255,235,240"},
+ "20-11": {"loai": "bui", "mau": ["#fff6d8"], "so": 14, "dua": 2, "s": "255,240,190"},
+ "noel": {"loai": "tuyet", "mau": ["#ffffff"], "so": 34, "dua": 2.5, "s": "255,232,170"},
+ "thuong": {"loai": "bui", "mau": ["#ffe27a"], "so": 12, "dua": 0, "s": "255,200,90"}
+}

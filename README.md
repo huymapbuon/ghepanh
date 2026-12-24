@@ -34,6 +34,8 @@ Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Pr
 3. **Layout:** app dàn sẵn, bạn đổi tùy ý.
 4. **Export:** đánh dấu sản phẩm rồi bấm **Export**.
 
+Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, cả dương lịch và âm lịch. Tắt trong **Preferences**. Biểu tượng trong Finder không đổi.
+
 Ảnh gốc chỉ được đọc, không bị sửa, di chuyển hay xóa.
 
 ## Chỉnh bố cục

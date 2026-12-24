@@ -17,6 +17,7 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import cap_nhat as cn
+import ngay_le
 import thu_vien as tv
 import viec
 from viec import L
@@ -108,6 +109,8 @@ class Phien:
 
     def cai_dat(self, d):
         viec.sua_cd(self.cd, d["khoa"], d["gia_tri"])
+        if d["khoa"] == "logo_le":
+            logo_dock()
         return self.dau(d)
 
     def cap_nhat_tool(self, d):
@@ -741,9 +744,11 @@ class May(BaseHTTPRequestHandler):
         if not self.dung_nha() or not secrets.compare_digest(khoa, KHOA):
             return self.tra(403, "text/plain", b"")
         if u.path == "/":
-            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).encode())
+            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).replace("__LOGO__", json.dumps(ngay_le.logo(P.cd["logo_le"]))).encode())
         try:
             _, loai, i = u.path.split("/")
+            if loai == "logo":
+                return self.tra(200, "image/webp", {p.name: p for p in ngay_le.DAY.glob("*.webp")}[i].read_bytes())
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
         except (ValueError, KeyError, IndexError, TypeError, OSError):
             self.tra(404, "text/plain", b"")
@@ -774,6 +779,23 @@ class MayChu(ThreadingHTTPServer):
             super().handle_error(*a)
 
 
+def logo_dock():
+    """Doi bieu tuong tren Dock theo ngay le. Chi doi luc app dang chay, bieu tuong trong Finder giu nguyen."""
+    if sys.platform != "darwin" or not P.cua_so:
+        return
+    try:
+        from AppKit import NSApplication, NSImage
+        from Foundation import NSData
+        from PIL import Image
+        from PyObjCTools import AppHelper
+        b = BytesIO()
+        Image.open(ngay_le.DAY / f"{ngay_le.logo(P.cd['logo_le'])['ma']}-dock.webp").save(b, "PNG")
+        d = b.getvalue()
+        AppHelper.callAfter(lambda: NSApplication.sharedApplication().setApplicationIconImage_(NSImage.alloc().initWithData_(NSData.dataWithBytes_length_(d, len(d)))))
+    except Exception:  # khong doi duoc bieu tuong thi app van chay binh thuong
+        traceback.print_exc()
+
+
 def nhan_mo_file():
     """Bam dup file .tfp trong Finder thi mo ngay trong cua so nay."""
     try:
@@ -801,6 +823,7 @@ def mo(file_save=""):
         P.cua_so.events.closing += P.luu_khi_dong
         if sys.platform == "darwin":
             nhan_mo_file()
+            logo_dock()
         webview.start()
     except Exception:  # khong mo duoc cua so rieng thi dung trinh duyet
         traceback.print_exc()
