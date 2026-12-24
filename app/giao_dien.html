@@ -116,7 +116,9 @@ kbd{font:inherit;background:var(--o);box-shadow:inset 0 0 0 1px var(--mo);border
 #ds-tv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
 .dau-tv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .dau-tv h2{font-size:17px}
-.tv{text-align:left;min-width:0}
+.tv-o{position:relative;min-width:0}
+.tv-o>.nut{position:absolute;top:9px;right:9px;width:34px;height:30px;padding:0;font-size:17px;line-height:1;background:var(--kinh-dac);box-shadow:0 1px 5px #0005}
+.tv{text-align:left;min-width:0;width:100%}
 .tv .bia{display:block;width:100%;aspect-ratio:4/5;border-radius:12px;background:var(--mo) center/cover;box-shadow:0 6px 20px #00000038;transition:transform .2s}
 .tv:hover .bia{transform:translateY(-3px)}
 .tv strong,.tv span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -201,7 +203,7 @@ dialog{color:var(--chu)}
 #cai{border:0;border-radius:24px;padding:22px;width:360px;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #cai h2{font-size:17px;margin-bottom:16px}
 #cai::backdrop,#ls::backdrop{background:#0005}
-#ls{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
+#ls,#da{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #ls[open]{display:flex;flex-direction:column}
 #ls h2{font-size:17px}
 #ls-ds{overflow-y:auto;margin:14px -8px;flex:1;min-height:0}
@@ -390,6 +392,11 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 <dialog id="ls"><h2></h2><p class="nhac" id="ls-file" style="overflow-wrap:anywhere"></p>
   <label class="ten" for="ten-moc" style="margin-top:14px" data-l="Tên phiên bản">Version Name</label><div class="hang"><input type="text" id="ten-moc" spellcheck="false"><button class="nut" id="luu-moc" data-l="Lưu">Save</button></div><div id="ls-ds"></div>
   <button class="chinh" id="dong-ls" data-l="Xong">Done</button></dialog>
+<dialog id="da"><h2></h2><p class="nhac" id="da-file" style="overflow-wrap:anywhere"></p>
+  <label class="ten" for="da-ten" style="margin-top:14px" data-l="Tên dự án">Project Name</label><div class="hang"><input type="text" id="da-ten" spellcheck="false"><button class="nut" id="da-luu" data-l="Đổi tên">Rename</button></div><p class="nhac" data-l="Đổi cả tên thư mục và file .ghp.">Renames the project folder and the .ghp file.</p>
+  <div class="muc" style="margin-top:14px"><button class="nut" id="da-bo" data-l="Bỏ khỏi danh sách">Remove from List</button><p class="nhac" data-l="File giữ nguyên, mở lại được bằng Mở dự án.">Files stay in place. Use Open Project to open it again.</p></div>
+  <div class="muc"><button class="nut" id="da-rac"></button><p class="nhac" data-l="Chuyển cả thư mục dự án, gồm Selects và Export. Ảnh gốc không bị đụng tới.">Moves the whole project folder, including Selects and Export. Source photos are not touched.</p></div>
+  <p class="loi" id="da-tin"></p><button class="chinh" id="dong-da" data-l="Xong">Done</button></dialog>
 <dialog id="hd"><nav></nav><div id="hd-nd"></div><div id="hd-duoi"><button class="nut" id="dong-hd" data-l="Đóng">Close</button></div></dialog>
 <dialog id="hop"><img alt=""><div class="kinh" id="soi-duoi"><button class="nut" id="truoc" aria-label="Previous">‹</button><button class="nut" id="sau" aria-label="Next">›</button><span></span><button class="nut" id="soi-chon"></button><button class="nut" id="dong" data-l="Đóng">Close</button></div></dialog>
 <script>
@@ -564,13 +571,22 @@ function bamAnh(e,i,o){
   else if(e.metaKey||e.ctrlKey){dau.has(i)?dau.delete(i):dau.add(i);neo=i;veDauAnh()}
   else doi1(i,o)}
 
+/* ---- nut ⋯ cua tung du an trong Recent Projects ---- */
+let daChon=null;
+function quanLy(t){daChon=t;$("#da h2").textContent=t.ten;$("#da-file").textContent=t.file.split("/").slice(0,-1).join("/");$("#da-ten").value=t.ten;$("#da-tin").textContent="";$("#da").showModal();$("#da-ten").select()}
+const suaDa=async(viec,them={})=>{try{await goi("sua-danh-sach",{file:daChon.file,viec,...them});$("#da").close();tin("");dienCd(await goi("dau"));capNhat();await veDau()}catch(e){$("#da-tin").textContent=e.message}};
+$("#da-luu").onclick=()=>{const ten=$("#da-ten").value.trim();if(ten)suaDa("doi-ten",{ten})};$("#da-ten").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#da-luu").click()}};
+$("#da-bo").onclick=()=>suaDa("bo");hoiLai($("#da-rac"),L("Move to Trash","Chuyển vào Thùng rác"),L("Click again to confirm","Bấm lần nữa để xác nhận"),()=>suaDa("rac"));$("#dong-da").onclick=()=>$("#da").close();
+/* nut can bam hai lan */
+function hoiLai(o,ten,hoi,lam){const ve=()=>{delete o.dataset.chac;o.textContent=ten};ve();o.onclick=()=>{if(o.dataset.chac){ve();return lam()}o.dataset.chac=1;o.textContent=hoi;setTimeout(ve,4000)}}
+
 /* ---- noi dung ---- */
 async function veDau(){
   if(A)return veAnh();
   const{ds}=await goi("gan-day").catch(()=>({ds:[]}));if(A||buoc!==1)return;
   const moFile=el("button",{className:"nut",textContent:L("Open Project…","Mở dự án…"),onclick:thu(async()=>moDuAn((await goi("chon-file")).file))});
   if(ds.length)return $("#vung").replaceChildren(el("div",{className:"dau-tv"},el("h2",{textContent:L("Recent Projects","Dự án gần đây")}),moFile),el("div",{id:"ds-tv"},...ds.map(t=>
-    el("button",{className:"tv",title:t.file,onclick:()=>dang||moDuAn(t.file)},el("i",{className:"bia",style:t.bia?`background-image:url(data:image/jpeg;base64,${t.bia})`:""}),el("strong",{textContent:t.ten}),el("span",{textContent:t.ngay||L("No date","Chưa có ngày")}),el("span",{textContent:t.tom_tat}),el("span",{textContent:L("Saved ","Lưu ")+gioNgay(t.sua_luc,true)})))));
+    el("div",{className:"tv-o"},el("button",{className:"tv",title:t.file,onclick:()=>dang||moDuAn(t.file)},el("i",{className:"bia",style:t.bia?`background-image:url(data:image/jpeg;base64,${t.bia})`:""}),el("strong",{textContent:t.ten}),el("span",{textContent:t.ngay||L("No date","Chưa có ngày")}),el("span",{textContent:t.tom_tat}),el("span",{textContent:L("Saved ","Lưu ")+gioNgay(t.sua_luc,true)})),el("button",{className:"nut",textContent:"⋯",title:L("Manage ","Quản lý ")+t.ten,"aria-label":L("Manage ","Quản lý ")+t.ten,onclick:()=>quanLy(t)})))));
   const s=el("div",{className:"trong"});
   s.innerHTML='<svg viewBox="0 0 200 128" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="24" width="60" height="80" rx="7"/><rect x="71" y="8" width="126" height="54" rx="7"/><rect x="71" y="70" width="59" height="50" rx="7"/><rect x="138" y="70" width="59" height="50" rx="7" stroke="#ffc400" stroke-width="4"/></svg>';
   s.append(el("p",{textContent:D.cd.thu_muc_anh?L("Check the settings on the left, then click Import.","Kiểm tra thiết lập bên trái rồi bấm Nhập ảnh."):L("Choose a source folder to begin.","Chọn thư mục nguồn để bắt đầu.")}),moFile);$("#vung").replaceChildren(s)}
@@ -797,12 +813,12 @@ const HD=[
     [L("Your originals","Ảnh gốc"),L("Originals are only read, never changed or moved.","Ảnh gốc chỉ được đọc, không bị sửa hay di chuyển.")]]],
   [L("Import","Nhập ảnh"),L("Set up the project before any photo is analyzed.","Thiết lập dự án trước khi phân tích ảnh."),[
     [L("Source Folder","Thư mục nguồn"),L("Click Choose, or paste a path. Subfolders are included, and photos with the same name stay separate.","Bấm Chọn hoặc dán đường dẫn. Thư mục con được tính luôn, ảnh trùng tên vẫn được tách riêng.")],
-    [L("Project Name","Tên dự án"),L("Accents are removed and the date goes first, for example 2026-12-12_Nhan-Thu.","Tên tự bỏ dấu và có ngày đứng trước, ví dụ 2026-12-12_Nhan-Thu.")],
+    [L("Project Name","Tên dự án"),L("Accents are removed and the date goes first, for example 2026-12-12_Nhan-Thu. In Recent Projects, click ⋯ to rename, remove or delete a project.","Tên tự bỏ dấu và có ngày đứng trước, ví dụ 2026-12-12_Nhan-Thu. Ở Dự án gần đây, bấm ⋯ để đổi tên, bỏ khỏi danh sách hoặc xóa dự án.")],
     [L("Output","Sản phẩm"),L("Social makes single posts or a carousel. Album makes print spreads. More outputs can be added later in Layout.","Social tạo bài đơn hoặc carousel. Album tạo trang đôi để in. Có thể thêm sản phẩm khác ở bước Dàn trang.")],
     [L("Selection","Chọn ảnh"),L("Auto Select picks enough photos for the number of posts, slides or spreads. Use All keeps every photo.","Tự động chọn lấy đủ ảnh cho số bài, slide hoặc trang đôi. Dùng tất cả giữ mọi ảnh.")]]],
   [L("Library","Thư viện"),L("Decide which photos go into the layout.","Quyết định ảnh nào vào bố cục."),[
     [L("Select","Chọn ảnh"),L("Click a photo to select or deselect it.","Bấm ảnh để chọn hoặc bỏ chọn.")],
-    [L("Star ratings","Xếp hạng sao"),L("Photos are rated from 5 stars, the strongest, down to 0. Use Filter to see a rating and up. Photos with 0 stars show the reason, a duplicate or a softer shot, and can still be selected.","Ảnh được xếp từ 5 sao, đẹp nhất, xuống 0 sao. Dùng Bộ lọc để xem từ một mức sao trở lên. Ảnh 0 sao có ghi lý do, bị trùng hoặc kém nét, và vẫn chọn lại được.")],
+    [L("Star ratings","Xếp hạng sao"),L("Photos are rated from 5 stars, the strongest, down to 0. Use Filter to see a rating and up. Photos with 0 stars show the reason, a duplicate or a blurry shot, and can still be selected.","Ảnh được xếp từ 5 sao, đẹp nhất, xuống 0 sao. Dùng Bộ lọc để xem từ một mức sao trở lên. Ảnh 0 sao có ghi lý do, bị trùng hoặc bị mờ, và vẫn chọn lại được.")],
     [L("Move to a collection","Chuyển bộ sưu tập"),L("Drag a photo onto a collection at the top. To move several, ⌘-click or ⇧-click them first, then press 1 to 4.","Kéo ảnh lên bộ sưu tập ở phía trên. Nhiều ảnh thì ⌘ bấm hoặc ⇧ bấm trước, rồi nhấn 1 đến 4.")],
     [L("Suggestions","Gợi ý"),L("Yellow labels mark photos that may belong elsewhere. Click a label to accept it.","Nhãn vàng là ảnh có thể thuộc nơi khác. Bấm nhãn để đồng ý.")],
     [L("Loupe view","Xem phóng to"),L("Press Space on a photo. Use ← → to browse and Enter to select.","Nhấn Space trên ảnh. Dùng ← → để xem tiếp, Enter để chọn.")]]],

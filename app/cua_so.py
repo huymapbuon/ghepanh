@@ -475,6 +475,10 @@ class Phien:
         return {"ten": self.so["ten"], "ngay": self.so["ngay"], "luc": self.so["sua_luc"][11:16], "ten_tm": self.f.parent.name, "file": str(self.f), "du_an": str(self.f.parent),
                 "da_xuat": self.so["da_xuat"], "so_ban": sum(not m["tu_dong"] for m in self.so["lich_su"])}
 
+    def ranh(self):
+        if self.viec["dang"]:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+
     def doi_ten(self, d):
         if self.viec["dang"] or not self.f:
             raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
@@ -508,10 +512,14 @@ class Phien:
         self.cd.update({k: v for k, v in t["in"].items() if k != "icc" or not v or Path(v).is_file()})
         viec.luu_cd(self.cd)
         self.kq["dung"] = [theo_so[i] for i in t["chon"] if i in theo_so]
-        for i, (tang, thu_tu) in self.so["pheu"].items():
-            if int(i) in theo_so:
-                theo_so[int(i)].update(tang=tang, thu_tu=thu_tu)
-        self.kq["ly_do"] = {theo_so[int(i)]["ten"]: l for i, l in self.so["ly_do"].items() if int(i) in theo_so}
+        if self.so["pheu"]:
+            for i, (tang, thu_tu) in self.so["pheu"].items():
+                if int(i) in theo_so:
+                    theo_so[int(i)].update(tang=tang, thu_tu=thu_tu)
+            self.kq["ly_do"] = {theo_so[int(i)]["ten"]: l for i, l in self.so["ly_do"].items() if int(i) in theo_so}
+        else:  # du an cua ban truoc: cham sao lai theo cach moi, trong dung tab nguoi dung da chia
+            import chon_anh as ca
+            self.kq["ly_do"] = ca.pheu(anh)
         ban = {ten: self.mo_san_pham(ten, s, theo_so) for ten, s in t["san_pham"].items()}
         self.ban = {ten: sp for ten, sp in ban.items() if sp}
         self.sp = self.ban.get(t["dang_mo"]) or next(iter(self.ban.values()), None)
@@ -603,6 +611,24 @@ class Phien:
     def gan_day(self, _):
         return {"ds": [dict(t, bia=tv.bia(t["file"])) for t in tv.danh_sach()]}
 
+    def sua_danh_sach(self, d):
+        """Sua mot du an ngay trong Recent Projects, khong mo no. viec: doi-ten, bo, rac."""
+        self.ranh()
+        f = Path(d["file"])
+        if f == self.f:  # danh sach chi hien khi giao dien da dong du an, nen bo luon o day
+            self.f = self.so = self.kq = self.sp = None
+            self.ban = {}
+        if d["viec"] == "bo":
+            tv.bo_khoi_danh_sach(f)
+        elif d["viec"] == "rac":
+            tv.vao_thung_rac(f)
+        else:
+            so = tv.doc(f)
+            if so["ban_goc"] < 3 or f.suffix != tv.DUOI:
+                raise viec.Loi(L("Open this older project once before renaming it.", "Mở dự án cũ này một lần rồi mới đổi tên được."))
+            tv.ghi(tv.doi_ten(f, so, d["ten"], so["ngay"]), so)
+        return self.gan_day(d)
+
     def lich_su(self, _):
         if not self.so:
             raise viec.Loi(L("No project is open.", "Chưa mở dự án nào."))
@@ -663,7 +689,7 @@ class Phien:
 
 P = Phien()
 API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
-       "doi-khung": P.doi_khung, "mau": P.mau, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
+       "doi-khung": P.doi_khung, "mau": P.mau, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
        "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "tien-do": P.tien_do}
 
 

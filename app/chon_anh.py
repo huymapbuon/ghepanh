@@ -1,13 +1,15 @@
 """Cham diem va xep hang anh tiec tu 0 den 5 sao, rieng tung tab."""
 import math
+import statistics
 from collections import Counter
 from datetime import datetime
 
 from viec import L
 
 NGHI = 8 * 60       # nghi chup lau hon 8 phut thi tinh la sang phan khac cua buoi tiec
-MUC = (.6, .45, .3, .15, .07)  # tu 1 sao, 2 sao... tro len chiem khoang bay nhieu so anh cua tab
-SAN = (6, 5, 4, 3, 1)          # nhung khong it hon bay nhieu tam, de tab it anh khong bi loc sach
+MUC = (1, .65, .35, .15, .05)  # tu 1 sao, 2 sao... tro len chiem bay nhieu trong so anh khong loi cua tab: hinh thap, cang nhieu sao cang it
+SAN = (0, 0, 3, 2, 1)          # nhung khong it hon bay nhieu tam, de tab it anh van du mot bo cuc
+NHOE = .25                     # net chua bang 1/4 muc giua cua ca buoi thi la mo that. Anh net binh thuong o 80 anh tiec toi deu tu 0.4
 DOAN_DAI = 25 * 60  # phan dai hon 25 phut thi chia nho tiep
 
 
@@ -39,7 +41,9 @@ def cham_diem(anh):
             phan.append((a["ai"]["diem"] / 10, 0.35))
         elif a["ten"] in dep:
             phan.append((dep[a["ten"]], 0.35))
-        a["nham"], a["net_hang"] = ti_le_nham(a), net[a["ten"]]
+        a["nham"] = ti_le_nham(a)
+        nhom, lay = (co, _net_mat) if _net_mat(a) is not None else (khong, lambda a: a["net"])
+        a["nhoe"] = len(nhom) >= 5 and lay(a) < NHOE * statistics.median(map(lay, nhom))
         # hon nhau, cuoi lon cung nham mat, nen chi tru nhe
         a["diem"] = sum(d * t for d, t in phan) / sum(t for _, t in phan) - 0.25 * a["nham"] - (0.4 if a["ai"] and a["ai"]["loi"] else 0)
 
@@ -61,7 +65,7 @@ def gom_chum(anh):
 
 def dai_dien(chum):
     """Trong mot chum thi nham mat bi tru nang, vi thuong co tam khac mo mat."""
-    return max(chum, key=lambda a: a["diem"] - 0.4 * a["nham"])
+    return max(chum, key=lambda a: (not a["nhoe"], a["diem"] - 0.4 * a["nham"]))
 
 
 def chia_doan(anh):
@@ -110,7 +114,7 @@ def _thu_tu(anh):
 def chu_ly_do(s):
     """Ly do bi loai luu bang ma de doi ngon ngu duoc. File save cu luu san cau tieng Viet thi giu nguyen."""
     if s == "soft":
-        return L("Softer than similar photos", "Thiếu nét hơn các ảnh tương tự")
+        return L("Out of focus or motion blur", "Mờ nét hoặc bị nhòe")
     if s.startswith("dup|"):
         _, ten, nham = s.split("|")
         return L(f"Duplicate of {ten}", f"Trùng với {ten}") + (L(", eyes closed", ", nhắm mắt") if nham == "1" else "")
@@ -118,17 +122,17 @@ def chu_ly_do(s):
 
 
 def moc_sao(n):
-    """Trong tab co n anh, bao nhieu anh duoc tu 1, 2, 3, 4, 5 sao tro len."""
+    """Trong n anh khong loi cua mot tab, bao nhieu anh duoc tu 1, 2, 3, 4, 5 sao tro len."""
     return [min(n, max(san, math.ceil(muc * n))) for muc, san in zip(MUC, SAN)]
 
 
 def sao(i, n):
-    """So sao cua anh dung thu i trong tab co n anh. Anh khong bi loai thi it nhat 1 sao."""
-    return max(1, sum(i < g for g in moc_sao(n)))
+    """So sao cua anh dung thu i trong n anh khong loi."""
+    return sum(i < g for g in moc_sao(n))
 
 
 def pheu(anh):
-    """Gan a['tang'] (so sao, 0: anh trung hoac kem net) va a['thu_tu'] trong tab. Tra ve {ten: vi sao 0 sao}.
+    """Gan a['tang'] (so sao, 0 chi danh cho anh trung hoac mo that) va a['thu_tu'] trong tab. Tra ve {ten: vi sao 0 sao}.
     Anh con lai xep thu tu sao cho phan nao cua buoi tiec cung co mat som, roi toi dep nhat."""
     ly_do = {}
     for tab in dict.fromkeys(a["tab"] for a in anh):
@@ -140,18 +144,13 @@ def pheu(anh):
             for a in c:
                 if a is not d:
                     ly_do[a["ten"]] = f"dup|{d['ten']}|{int(a['nham'] > d['nham'])}"
-        dem = Counter(a["doan"] for a in con.values())
-        for a in sorted(con.values(), key=lambda a: a["net_hang"]):
-            if len(con) <= moc_sao(len(v))[0]:
-                break
-            if dem[a["doan"]] > 1:  # khong bo tam cuoi cung cua mot phan
-                dem[a["doan"]] -= 1
-                del con[a["ten"]]
-                ly_do[a["ten"]] = "soft"
+        for a in [a for a in con.values() if a["nhoe"]]:
+            del con[a["ten"]]
+            ly_do[a["ten"]] = "soft"
         for a in v:
             a["tang"], a["thu_tu"] = 0, 0
         for i, a in enumerate(_thu_tu(list(con.values()))):
-            a["tang"], a["thu_tu"] = sao(i, len(v)), i
+            a["tang"], a["thu_tu"] = sao(i, len(con)), i
     return ly_do
 
 

@@ -28,7 +28,7 @@ import viec
 from viec import L, bo_dau, ten_file
 
 DUOI, DUOI_CU = ".ghp", ".ghepanh"
-PHIEN_BAN = 4  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
+PHIEN_BAN = 5  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
 SO_TU_DONG = 20  # giu bay nhieu ban auto save gan nhat; ban nguoi dung tu luu thi giu mai
 CACH_TU_DONG = 5 * 60
 KHOA_IN = ("nen", "bleed_mm", "le_mm", "khe_mm", "gay_mm", "tung_trang", "icc", "max_slide")
@@ -157,18 +157,12 @@ def _nang_2(d):
     return dict(d, phien_ban=3, ten=sach_ten(d["ten"]), da_xuat=da_xuat, doi_sp=doi)  # doi_sp chi dung trong bo nho, xem doi_thu_muc_cu
 
 
-def _nang_3(d):
-    """Ban 3: chi co 3 muc sao. Xep lai thang 5 sao theo thu tu da co trong tab."""
-    from chon_anh import sao
-    for ds in ((d["hien_tai"] or {}).get("tab") or {}).values():
-        for so in map(str, ds):
-            tang, thu_tu = d["pheu"].get(so, (0, 0))
-            if tang:
-                d["pheu"][so] = [sao(thu_tu, len(ds)), thu_tu]
-    return dict(d, phien_ban=4)
+def _bo_sao(d):
+    """Ban 3 va 4 cham sao theo cach cu. Bo di, luc mo se cham lai."""
+    return dict(d, phien_ban=d["phien_ban"] + 1, pheu={}, ly_do={})
 
 
-NANG = {1: _nang_1, 2: _nang_2, 3: _nang_3}
+NANG = {1: _nang_1, 2: _nang_2, 3: _bo_sao, 4: _bo_sao}
 
 
 def doi_thu_muc_cu(f, d):
@@ -284,6 +278,31 @@ def tom_tat(d, t=None):
 def danh_sach():
     """Du an khong con (o dia chua cam, da xoa) thi khong hien; cam lai se hien."""
     return [t for t in _doc_the() if Path(t["file"]).is_file()]
+
+
+def bo_khoi_danh_sach(f):
+    _ghi_the([t for t in _doc_the() if t["file"] != str(f)])
+
+
+def vao_thung_rac(f):
+    """Chuyen ca thu muc du an vao Thung rac cua macOS, lay lai duoc. Anh goc khong nam trong do."""
+    p, d = Path(f).parent, doc(f)
+    if Path(f).suffix != DUOI:  # du an ban cu co the nam ngay trong thu muc anh
+        raise viec.Loi(L("Open this older project once before deleting it.", "Mở dự án cũ này một lần rồi mới xóa được."))
+    if Path(d["thu_muc"]).resolve().is_relative_to(p.resolve()):
+        raise viec.Loi(L("The source photos are inside this project folder. Move them out before deleting it.", "Ảnh gốc đang nằm trong thư mục dự án này. Hãy chuyển ảnh ra ngoài trước khi xóa."))
+    try:
+        from Foundation import NSURL, NSFileManager
+        xong, _, loi = NSFileManager.defaultManager().trashItemAtURL_resultingItemURL_error_(NSURL.fileURLWithPath_(str(p)), None, None)
+        if not xong:
+            raise OSError(loi.localizedDescription() if loi else "")
+    except ImportError:
+        rac = Path.home() / ".Trash"
+        rac.mkdir(exist_ok=True)
+        p.rename(rac / f"{p.name}_{datetime.now():%H%M%S}")
+    except OSError as e:
+        raise viec.Loi(L(f"Could not move the project to the Trash. {e}", f"Không chuyển được dự án vào Thùng rác. {e}"))
+    bo_khoi_danh_sach(f)
 
 
 def bia(f):

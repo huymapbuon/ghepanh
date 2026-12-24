@@ -220,7 +220,7 @@ def loc(thu_muc, so_anh, dung_gemini, cd, bao, tay={}):
     if so_anh:
         kq["dung"] = ca.chon(anh, so_anh)
         if len(kq["dung"]) < so_anh:
-            kq["ghi_chu"].append(L(f"{so_anh} photos requested, {len(kq['dung'])} have 1 star or more. The rest are duplicates or soft; see 0 stars.", f"Cần {so_anh} ảnh, chỉ {len(kq['dung'])} ảnh từ 1 sao trở lên. Phần còn lại trùng hoặc thiếu nét, xem ở mục 0 sao."))
+            kq["ghi_chu"].append(L(f"{so_anh} photos requested, {len(kq['dung'])} have 1 star or more. The rest are duplicates or blurry; see 0 stars.", f"Cần {so_anh} ảnh, chỉ {len(kq['dung'])} ảnh từ 1 sao trở lên. Phần còn lại trùng hoặc mờ, xem ở mục 0 sao."))
     return kq
 
 

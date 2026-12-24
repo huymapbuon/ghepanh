@@ -71,18 +71,18 @@ ghepanh album ~/Pictures/EventA --kho 25x35 --so-anh 55 --luu-vao ~/Desktop/Even
 
 ## Cách chọn ảnh: thang 0 đến 5 sao
 
-App xếp hạng riêng từng bộ sưu tập, nên bộ ít ảnh không bị mất hết. Phần trăm là mức nhắm tới.
+App xếp hạng riêng từng bộ sưu tập, nên bộ ít ảnh không bị mất hết. 
 
-| Mức | Số ảnh trong bộ sưu tập |
+| Mức | Trong số ảnh không lỗi |
 |---|---|
-| ★★★★★ | khoảng 7% đẹp nhất |
-| ★★★★ trở lên | khoảng 15% |
-| ★★★ trở lên | khoảng 30% |
-| ★★ trở lên | khoảng 45% |
-| ★ trở lên | khoảng 60% |
-| 0 sao | ảnh trùng trong một loạt bấm và ảnh kém nét nhất |
+| ★★★★★ | 5% đẹp nhất |
+| ★★★★ trở lên | 15% |
+| ★★★ trở lên | 35% |
+| ★★ trở lên | 65% |
+| ★ trở lên | tất cả |
+| 0 sao | chỉ ảnh trùng trong một loạt bấm và ảnh mờ, nhòe rõ |
 
-Phần nào của buổi tiệc cũng có ảnh ở mức cao, và app không cho 0 sao tấm cuối cùng của một phần. Bộ sưu tập ít ảnh thì giữ tối thiểu 6, 5, 4, 3 và 1 tấm từ 1 đến 5 sao.
+Ảnh mờ là ảnh có độ nét chưa bằng một phần tư mức giữa của cả buổi. Ảnh nhòe nhẹ không bị 0 sao, chỉ bị xếp ít sao hơn. Phần nào của buổi tiệc cũng có ảnh ở mức cao. Bộ sưu tập ít ảnh thì có tối thiểu 1 tấm 5 sao, 2 tấm từ 4 sao và 3 tấm từ 3 sao.
 
 Cần bao nhiêu ảnh thì lấy từ 5 sao xuống. Bộ sưu tập nào cũng được ít nhất 3 ảnh nếu có. Ảnh 0 sao vẫn bấm để lấy lại được.
 
