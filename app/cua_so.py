@@ -199,7 +199,7 @@ class Phien:
         if not dung:
             raise viec.Loi(L("No photos selected.", "Chưa chọn ảnh nào."))
         kho = viec.tim_kho(d["mang"], d["nen_tang"], d["kho"])
-        loai = "album" if d["mang"] == "album" else d["loai"]
+        loai = d["loai"] = "album" if d["mang"] == "album" else d["loai"]  # d["loai"] vao file save, thieu no thi mo lai thanh trang don
         if loai == "carousel" and not kho["slide"]:
             raise viec.Loi(L(f"{kho['ten']} does not support carousels.", f"{kho['ten']} không hỗ trợ carousel."))
         ten = viec.ten_san_pham(loai, kho)
@@ -690,13 +690,16 @@ class Phien:
     def mo_san_pham(self, ten, s, theo_so):
         """Dung lai bo cuc cua mot san pham. None neu khong con anh nao."""
         import dan_trang as dt
+        if s["mang"] == "album":  # ban 1.0 ghi nham loai cua album la bai-dang
+            s = dict(s, loai="album")
         kho = viec.tim_kho(s["mang"], s["nen_tang"], s["kho"])
         ds = dt.nap_khung(s["loai"], kho, dict(self.cd, sat_mep=s["sat_mep"]))
         ma, trang = {k["id"]: k for k in ds}, []
         for khung, cac_so, tab, *hinh in s["bo_cuc"]:
             k, nhom = ma.get(khung), [theo_so.get(i) for i in cac_so]
             if hinh:  # khung nguoi dung tu sua: hinh dang, so trang
-                k = dt.khung_rieng(next(q for q in ds if q["trang"] == hinh[1]), hinh[0], hinh[2] if len(hinh) > 2 else None)
+                goc = dt.khung_nen({"trang": hinh[1]}, ds)  # khong co: album tung bi mo nham thanh trang don
+                k = goc and dt.khung_rieng(goc, hinh[0], hinh[2] if len(hinh) > 2 else None)
             if k and k["n"] == len(nhom) and all(nhom):
                 trang.append((k, nhom, tab))
                 continue
