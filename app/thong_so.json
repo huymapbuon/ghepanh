@@ -1,0 +1,32 @@
+{
+ "ghi_chu": "Tra ngay 23/12/2026. Sua hoac them dong la menu tu cap nhat. tren/duoi: px chua cho giao dien app. phai: px ben phai khong de mat nguoi vao. slide: so slide toi da nen tang cho phep, 0 = chi ghep anh don.",
+ "social": [
+  {"ma": "instagram", "ten": "Instagram Post", "w": 1080, "h": 1350, "slide": 20, "nguon": "Buffer 2026; app 20 slide theo nguon thu cap, API cua Meta ghi 10", "vi": "Bài đăng Instagram"},
+  {"ma": "instagram-cao", "ten": "Instagram Tall Post", "w": 1080, "h": 1440, "slide": 20, "nguon": "Buffer 2026", "vi": "Bài đăng Instagram cao"},
+  {"ma": "story", "ten": "Story", "w": 1080, "h": 1920, "tren": 250, "duoi": 250, "slide": 0, "nguon": "Buffer 2026", "vi": "Story Instagram, Facebook"},
+  {"ma": "facebook", "ten": "Facebook Post", "w": 1080, "h": 1350, "slide": 0, "nguon": "Hootsuite 12/2026, Dribbble 2026", "vi": "Bài đăng Facebook"},
+  {"ma": "tiktok", "ten": "TikTok Photo", "w": 1080, "h": 1920, "tren": 250, "duoi": 270, "phai": 100, "slide": 35, "nguon": "Krumzi, frankdeardurff.com 2026; tren 250 lay theo story", "vi": "Ảnh TikTok"},
+  {"ma": "threads", "ten": "Threads", "w": 1080, "h": 1350, "slide": 20, "nguon": "oppira.com dan Meta for Developers", "vi": "Threads"},
+  {"ma": "pinterest", "ten": "Pinterest Pin", "w": 1000, "h": 1500, "slide": 0, "nguon": "Hootsuite 12/2026", "vi": "Pinterest Pin"}
+ ],
+ "co_social": [
+  ["4:5 Portrait", 1080, 1350],
+  ["3:4 Portrait", 1080, 1440],
+  ["2:3 Portrait", 1080, 1620],
+  ["1:1 Square", 1080, 1080],
+  ["9:16 Full Screen", 1080, 1920],
+  ["1.91:1 Landscape", 1080, 566]
+ ],
+ "album": [
+  {"kho": "20x30", "ten": "Portrait", "vi": "Dọc"},
+  {"kho": "25x35", "ten": "Portrait", "vi": "Dọc"},
+  {"kho": "30x30", "ten": "Square", "vi": "Vuông"},
+  {"kho": "30x40", "ten": "Large Portrait", "vi": "Dọc, khổ lớn"},
+  {"kho": "30x45", "ten": "Large Portrait", "vi": "Dọc, khổ lớn"},
+  {"kho": "25x25", "ten": "Square", "vi": "Vuông"},
+  {"kho": "35x35", "ten": "Square", "vi": "Vuông"},
+  {"kho": "40x40", "ten": "Large Square", "vi": "Vuông, khổ lớn"},
+  {"kho": "35x30", "ten": "Landscape", "vi": "Ngang"},
+  {"kho": "40x30", "ten": "Large Landscape", "vi": "Ngang, khổ lớn"}
+ ]
+}

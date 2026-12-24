@@ -1,0 +1,17 @@
+# Doi so trong phien_ban.txt roi day len main: tu dong goi va phat hanh ban moi cho app tai ve.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [phien_ban.txt]
+permissions:
+  contents: write
+jobs:
+  phat-hanh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 dong_goi.py
+      - run: gh release create "v$(cat phien_ban.txt)" ghepanh.zip app/ban.json --title "$(cat phien_ban.txt)" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

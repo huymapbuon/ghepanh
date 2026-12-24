@@ -1,0 +1,122 @@
+# ghepanh
+
+Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền mạch và album in. Chạy offline trên máy Mac.
+
+## Cài
+
+Cần máy Mac chip Apple (M1 trở lên), macOS 13 trở lên.
+
+1. Mở `GhepAnh.dmg`, kéo **Ghép ảnh** vào thư mục **Applications**.
+2. Bấm đúp Ghép ảnh trong Applications. macOS báo không xác minh được, vì app không đăng ký với Apple. Bấm **Xong**, đừng bấm chuyển vào Thùng rác.
+3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật**, kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Ghép ảnh, rồi nhập mật khẩu máy.
+
+Từ lần sau bấm đúp là mở. Lần đầu đọc ảnh, macOS hỏi quyền mở thư mục: bấm **Cho phép**.
+
+App không mở được thì gửi file `~/.ghepanh/nhat_ky.txt` để tìm lỗi (trong Finder bấm ⇧⌘G rồi dán đường dẫn).
+
+## Dùng
+
+Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Preferences** (nút góc trên bên phải). Nút **?** mở hướng dẫn cho từng bước ngay trong app.
+
+1. **Import:** chọn thư mục ảnh, tên dự án, ngày, sản phẩm (Social hoặc Album) và số bài. Bấm **Import**.
+2. **Library:** app chọn sẵn ảnh và chia vào Decor, Backdrop, Ceremony, Party. Bấm ảnh để chọn hoặc bỏ chọn, kéo ảnh lên tên bộ sưu tập để chuyển.
+3. **Layout:** app dàn sẵn, bạn đổi tùy ý.
+4. **Export:** đánh dấu sản phẩm rồi bấm **Export**.
+
+Ảnh gốc chỉ được đọc, không bị sửa, di chuyển hay xóa.
+
+## Chỉnh bố cục
+
+- **Bấm một lần** để chọn khung, không làm đổi ảnh. **Bấm đúp** ảnh thứ hai để đổi chỗ với ảnh đang chọn. Kéo ảnh này thả lên ảnh kia cũng đổi chỗ.
+- **Thay ảnh:** chọn khung, bấm đúp ảnh ở dải ảnh bên dưới.
+- **Số ảnh mỗi trang:** nút − và + ở bảng bên phải.
+- **Mẫu bố cục:** bấm hình mẫu ở bảng bên phải.
+- **Đổi kích thước khung:** chọn khung rồi kéo cạnh, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. Giữ ⌘ và kéo bên trong khung để di chuyển.
+- **Chia khung, bỏ ảnh:** Split Vertical, Split Horizontal, Remove Photo (phím Delete).
+- **Vùng cắt:** kéo bên trong khung đang chọn, dùng thanh Zoom, Reset Crop để trả về.
+- **Trang:** Add Page, Delete Page, Move Up, Move Down.
+- **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
+
+## Thư mục dự án
+
+```
+2026-12-12_Nhan-Thu/
+    2026-12-12_Nhan-Thu.ghp       file dự án
+    Selects/                      Decor, Backdrop, Ceremony, Party
+    Export/
+        Facebook-Post-1080x1350/
+        Album-25x35-cm/
+    Previous/                     các lần xuất trước
+```
+
+- Tên thư mục và file luôn không dấu, ngày theo dạng năm-tháng-ngày để tự xếp đúng thứ tự.
+- App tự lưu sau mỗi thao tác. **Save Version** (⌘S) đặt tên cho một phiên bản để quay lại sau.
+- Dự án của bản trước (`.ghepanh`) mở ra sẽ được đổi sang `.ghp` và tên không dấu.
+- Muốn lên Google Drive: cài Google Drive cho máy tính rồi chọn một thư mục trong Drive ở mục Location.
+- Mỗi lần xuất có `report.txt`: ảnh nào ở đâu, ảnh nào bị loại và vì sao, chỗ nào cần kiểm tra (tìm chữ `CHECK`).
+
+## Dung lượng
+
+App không lưu bản sao ảnh. Ảnh xem trước nằm trong bộ nhớ (tối đa 300 MB) và mất khi thoát. Thư mục `~/.ghepanh` chỉ có cài đặt, danh sách dự án và số liệu phân tích. File `.ghp` có một ảnh bìa nhỏ khoảng 20 đến 40 KB để nhận ra dự án.
+
+## Chạy bằng Terminal (tùy chọn)
+
+Giải nén `ghepanh.zip`, gõ `bash ` (có dấu cách), kéo file `cai_dat.sh` vào Terminal, bấm Return, rồi mở cửa sổ Terminal mới.
+
+```
+ghepanh social ~/Pictures/EventA --nen-tang instagram --so-anh 30
+ghepanh social ~/Pictures/EventA --nen-tang tiktok --carousel --so-anh 15
+ghepanh album ~/Pictures/EventA --kho 25x35 --so-anh 55 --luu-vao ~/Desktop/EventA
+```
+
+## Cách chọn ảnh: 3 tầng
+
+App lọc riêng từng bộ sưu tập, nên bộ ít ảnh không bị mất hết. Phần trăm là mức nhắm tới.
+
+1. **★, còn khoảng 60%:** bỏ ảnh trùng trong một loạt bấm (giữ tấm đẹp nhất, ưu tiên mở mắt), rồi bỏ ảnh kém nét nhất. Không bỏ tấm cuối cùng của một phần buổi tiệc.
+2. **★★, còn khoảng 30%:** phần nào của buổi tiệc cũng có ảnh, cảnh chưa có được ưu tiên trước.
+3. **★★★, còn khoảng 15%:** đẹp nhất trong số đó.
+
+Bộ sưu tập ít ảnh thì giữ tối thiểu 6, 4 và 3 tấm ở ba tầng.
+
+Cần bao nhiêu ảnh thì lấy ★★★ trước, thiếu mới xuống ★★ rồi ★. Bộ sưu tập nào cũng được ít nhất 3 ảnh nếu có. Ảnh bị loại nằm trong mục Rejected, bấm để lấy lại.
+
+Điểm của ảnh gồm độ nét trên khuôn mặt 40%, thẩm mỹ 35%, chất lượng khuôn mặt 25%. Ảnh nhắm mắt chỉ bị trừ điểm, không bị loại thẳng, vì app hay nhầm người cúi mặt hoặc cười híp mắt.
+
+Khi ghép, app tránh để chung một bố cục những ảnh khác không gian hoặc chụp cách xa nhau.
+
+Điểm thẩm mỹ và chất lượng khuôn mặt lấy từ Apple Vision. Thẩm mỹ cần macOS 15 trở lên; máy cũ hơn thì app bỏ phần đó và vẫn chạy.
+Nếu chụp bằng nhiều máy, hãy chỉnh đồng hồ các máy khớp nhau, vì thứ tự ảnh dựa vào giờ chụp.
+
+## Nhiều ảnh, nhiều máy
+
+Chọn thư mục mẹ là đủ, app đọc cả thư mục con (ví dụ `Máy A`, `Máy B`).
+
+- Trùng tên nhưng khác ảnh: giữ cả hai, hiện thành `Máy A/DSC0001.jpg` và `Máy B/DSC0001.jpg`.
+- Cùng một file chép hai nơi: chỉ dùng một bản, bản kia ghi trong báo cáo.
+
+App không đổi tên, không di chuyển và không xóa ảnh gốc.
+
+## Gemini (không bắt buộc)
+
+Thêm key trong Preferences. Khi dùng, bản thu nhỏ của ảnh được gửi lên Google, nên ảnh khách chỉ dùng key đã bật thanh toán.
+
+## Trước khi in
+
+Mặc định: JPG trang đôi, 300 DPI, sRGB, bleed 5 mm, lề 15 mm. Hỏi xưởng ba điều rồi sửa ở bước Layout nếu khác:
+
+1. Bleed bao nhiêu mm, hay xưởng tự thêm (khi đó đặt bleed là 0)?
+2. Nộp file trang đôi hay từng trang rời? Kiểu từng trang rời không có bleed ở phía gáy.
+3. Có bắt buộc CMYK không? Nếu có, xin file ICC của xưởng rồi chọn ở mục Color Space. Không có ICC thì cứ để sRGB.
+
+Khổ tự nhập là khổ **một trang**, không phải khổ khi mở ra. Tỉ lệ rộng/cao cho phép từ 0,6 đến 1,7.
+
+## Cập nhật
+
+Mở **Preferences**, bấm **Check for Updates**. App chỉ hỏi GitHub khi bạn bấm. Không có mạng thì dùng **Install from File…** với file `ghepanh.zip`.
+
+App kiểm từng file trong gói trước khi cài. Cài xong thì thoát (⌘Q) rồi mở lại. Phiên bản không mở được thì app tự về bản trước. Phiên bản nào đổi cả thư viện đi kèm thì app báo cài lại bằng `.dmg`.
+
+## Gỡ
+
+Xóa Ghép ảnh trong Applications và thư mục `~/.ghepanh`. Dự án của bạn nằm ở nơi lưu đã chọn, không bị xóa. Nếu có cài lệnh Terminal thì xóa thêm `~/.local/bin/ghepanh` và hai dòng "them boi ghepanh" cuối file `~/.zshrc`.

@@ -1,0 +1,763 @@
+"""Cua so cua ghepanh: may chu nho chi nghe tren may nay, giao dien nam trong giao_dien.html."""
+import json
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import traceback
+import webbrowser
+import zlib
+from base64 import b64encode
+from collections import OrderedDict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import parse_qs, urlparse
+
+import cap_nhat as cn
+import thu_vien as tv
+import viec
+from viec import L
+
+KHOA = secrets.token_urlsafe(24)  # trang web khac khong goi duoc vao day
+TRANG = Path(__file__).resolve().parent / "giao_dien.html"
+
+
+class Dung(Exception):
+    """Nguoi dung bam Dung."""
+
+
+BO_NHO = 300 * 2**20  # anh xem truoc giu trong bo nho toi da 300 MB, khong ghi ra dia
+SO_BUOC = 60  # hoan tac toi da bay nhieu buoc
+
+
+class Phien:
+    """Trang thai cua cua so. Moi luc chi chay mot viec."""
+
+    def __init__(self):
+        self.cd = viec.doc_cd()
+        self.cua_so = None
+        self.viec = {"ten": "", "i": 0, "n": 0, "dang": False, "loi": "", "kq": None}
+        self.dung = False
+        self.kq = None
+        self.ban = {}  # {ten san pham: bo cuc cua no}, vi du Facebook va Album cung mot tiec
+        self.sp = None  # san pham dang mo, la mot trong self.ban
+        self.f = self.so = None  # duong dan va noi dung file save dang mo
+        self.buoc, self.o_buoc = [], -1  # cac trang thai de hoan tac va vi tri dang dung
+        self.khoa_luu = threading.Lock()
+        self.da_len = False  # giao dien da hien
+        self.mo_ngay = ""
+        self.lan = 0  # tang moi khi nap bo anh khac, de trinh duyet tai lai anh
+        self.dem, self.nang = OrderedDict(), 0  # anh xem truoc, chi nam trong bo nho
+        self.nghen = threading.Semaphore(4)
+
+    def bao(self, ten, i, n):
+        if self.dung:
+            raise Dung
+        self.viec.update(ten=ten, i=i, n=n)
+
+    def chay(self, ham):
+        if self.viec["dang"]:
+            raise viec.Loi(L("A task is already running. Wait or press Stop.", "Đang có tác vụ chạy. Đợi hoặc bấm Dừng."))
+        self.dung = False
+        self.viec = {"ten": L("Preparing", "Đang chuẩn bị"), "i": 0, "n": 0, "dang": True, "loi": "", "kq": None}
+
+        def lam():
+            v = self.viec
+            try:
+                v["kq"] = ham()
+            except Dung:
+                v["loi"] = L("Stopped.", "Đã dừng.")
+            except viec.Loi as e:
+                v["loi"] = str(e)
+            except Exception as e:
+                traceback.print_exc()
+                v["loi"] = L("Unexpected error", "Lỗi không mong muốn") + f": {type(e).__name__}: {e}"
+            v["dang"] = False
+
+        threading.Thread(target=lam, daemon=True).start()
+
+    # ---------- viec ----------
+    def dau(self, _):
+        cn.mo_duoc()
+        self.da_len = True
+        cd = {k: v for k, v in self.cd.items() if k != "gemini_key"}
+        f = tv.tim(cd["thu_muc_anh"])
+        return {"cd": cd, "co_key": bool(self.cd["gemini_key"]), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "moi_bai": viec.SO_ANH_TB, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
+                "tiec": tv.goi_y_tiec(cd["thu_muc_anh"]) if cd["thu_muc_anh"] and Path(cd["thu_muc_anh"]).is_dir() else {"ten": "", "ngay": ""}}
+
+    def cai_dat(self, d):
+        viec.sua_cd(self.cd, d["khoa"], d["gia_tri"])
+        return self.dau(d)
+
+    def cap_nhat_tool(self, d):
+        """viec: file (goi tren may), xem hoac tai (GitHub), lui (ve ban truoc)."""
+        repo = self.cd["kho_cap_nhat"]
+        ham = {"file": lambda: cn.cai(d["file"]), "xem": lambda: cn.xem_moi(repo), "tai": lambda: cn.cai_tu_xa(repo), "lui": cn.lui}
+        return {"so": ham[d["viec"]]()}
+
+    def kho(self, d):
+        k = viec.tim_kho(d["mang"], d["nen_tang"], d["kho"])
+        if d["mang"] == "album":
+            return {"dong": viec.thong_so_in(k, self.cd), "slide": 0}
+        dong = [("File", f"JPEG {k['w']} x {k['h']} px, sRGB")]
+        if k.get("tren"):
+            dong.append((L("Safe Area", "Vùng an toàn"), L(f"{k['tren']} px top, {k['duoi']} px bottom", f"{k['tren']} px trên, {k['duoi']} px dưới")))
+        return {"dong": dong, "slide": k["slide"]}
+
+    def chon_thu_muc(self, d):
+        """Mo bang chon cua macOS. khoa: thu_muc_anh, thu_muc_ra hoac icc."""
+        khoa, cu = d["khoa"], self.cd[d["khoa"]]
+        la_file = khoa == "icc"
+        if self.cua_so:
+            import webview
+            kieu = webview.FileDialog.OPEN if la_file else webview.FileDialog.FOLDER
+            kq = self.cua_so.create_file_dialog(kieu, directory="" if la_file else cu)
+            p = kq[0] if kq else ""
+        elif sys.platform == "darwin":
+            lenh = 'POSIX path of (choose file with prompt "ICC Profile")' if la_file else 'POSIX path of (choose folder)'
+            p = subprocess.run(["osascript", "-e", "activate", "-e", lenh], capture_output=True, text=True).stdout.strip()
+        else:
+            raise viec.Loi(L("No file dialog here. Paste the path instead.", "Không có hộp thoại chọn file. Hãy dán đường dẫn."))
+        if p:
+            viec.sua_cd(self.cd, khoa, str(p))
+        return self.dau(d)
+
+    def loc(self, d):
+        thu_muc = self.cd["thu_muc_anh"]
+        if not thu_muc or not Path(thu_muc).is_dir():
+            raise viec.Loi(L("Choose a source folder first.", "Chọn thư mục nguồn trước."))
+        if d["gemini"] and not self.cd["gemini_key"]:
+            raise viec.Loi(L("Add a Gemini API key first.", "Thêm Gemini API key trước."))
+
+        def lam():
+            cu = self.so if self.kq and self.kq["thu_muc"] == thu_muc else None  # loc lai tiec dang mo thi giu du an va cac anh da chuyen tab
+            kq = viec.loc(thu_muc, int(d["so_anh"]), d["gemini"], self.cd, self.bao, tv.tab_da_chuyen(cu))
+            if not cu:
+                self.f, self.so = tv.tao(self.cd["thu_muc_ra"], thu_muc, d["ten"] or Path(thu_muc).name, d["ngay"])
+            self.kq, self.ban, self.sp = kq, {}, None
+            self.buoc, self.o_buoc = [], -1
+            self.lan += 1
+            self.dem.clear()
+            return "loc"
+        self.chay(lam)
+
+    def anh(self, _):
+        import canh
+        import chon_anh as ca
+        if not self.kq:
+            raise viec.Loi(L("No photos imported.", "Chưa nhập ảnh."))
+        q, co = self.kq, {a["ten"] for a in self.kq["dung"]}
+        doan = [g for g, _, _ in ca.tom_tat_doan(q["anh"], q["dung"])]
+        so = sorted({a["doan"] for a in q["anh"]})
+        return {"lan": self.lan, "tab": [(ma, L(ten, canh.TEN_VI[ma])) for ma, ten in canh.TAB.items()], "goi_y": canh.goi_y(q["anh"]), "doan": doan, "ghi_chu": q["ghi_chu"], "bo_qua": q["bo_qua"],
+                "anh": [{"ten": a["ten"], "tl": a["tl"], "doan": so.index(a["doan"]), "tab": a["tab"], "tang": a["tang"], "chon": a["ten"] in co, "nham": a["nham"] > 0,
+                         "ly_do": ca.chu_ly_do(q["ly_do"].get(a["ten"], ""))} for a in q["anh"]]}
+
+    def chuyen_tab(self, d):
+        """Chuyen cac anh d["anh"] sang tab d["tab"], roi goi y lai theo lua chon moi."""
+        import canh
+        if self.viec["dang"] or not self.kq:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+        if d["tab"] not in canh.TAB:
+            raise viec.Loi(f"Unknown collection: {d['tab']}")
+        for i in d["anh"]:
+            self.kq["anh"][i].update(tab=d["tab"], tab_tay=True)
+        return {"tab": [a["tab"] for a in self.kq["anh"]], "goi_y": canh.goi_y(self.kq["anh"])}
+
+    def dan(self, d):
+        """Dan trang cho san pham dang chon tren giao dien. San pham khac trong du an giu nguyen."""
+        if not self.kq:
+            raise viec.Loi(L("Import photos first.", "Nhập ảnh trước."))
+        dung = [self.kq["anh"][i] for i in sorted(set(d["chon"]))]
+        if not dung:
+            raise viec.Loi(L("No photos selected.", "Chưa chọn ảnh nào."))
+        kho = viec.tim_kho(d["mang"], d["nen_tang"], d["kho"])
+        loai = "album" if d["mang"] == "album" else d["loai"]
+        if loai == "carousel" and not kho["slide"]:
+            raise viec.Loi(L(f"{kho['ten']} does not support carousels.", f"{kho['ten']} không hỗ trợ carousel."))
+        ten = viec.ten_san_pham(loai, kho)
+        # san pham da co thi giu bo cuc cua no; kho moi cung loai thi theo khung va anh cua san pham dang mo
+        goc = None if d.get("tu_dau") else self.ban.get(ten) or (self.sp if self.sp and self.sp.loai == loai else None)
+        if d.get("them") and self.ban and ten not in self.ban and not goc:
+            dung = self.du_anh(dung, loai)
+
+        def lam():
+            self.bao(L("Building layout", "Đang dàn trang"), 0, 0)
+            trang, ds = viec.xep(dung, loai, kho, d["sat_mep"], self.cd, *((goc.trang, goc.tab) if goc else ()))
+            self.sp = self.ban[ten] = SimpleNamespace(ten=ten, nhan={k: d[k] for k in ("mang", "nen_tang", "kho", "loai", "sat_mep")}, trang=trang, ds=ds, dung=dung,
+                                                      loai=loai, kho=kho, cd=dict(self.cd), tab={a["ten"]: a["tab"] for a in dung}, cat=dict(goc.cat) if goc else {})
+            return "dan"
+        self.chay(lam)
+
+    def du_anh(self, dung, loai):
+        """Them mot loai san pham moi: so anh vua voi loai do. Thieu thi lay tiep theo pheu, thua thi giu anh dep nhat."""
+        import chon_anh as ca
+        can = round(viec.SO_BAI_GOI_Y[loai] * viec.SO_ANH_TB[loai])
+        if len(dung) >= can:
+            return ca.chon(dung, can) or dung
+        co = {a["ten"] for a in dung}
+        them = sorted((a for a in self.kq["anh"] if a["tang"] and a["ten"] not in co), key=lambda a: (-a["tang"], a["thu_tu"]))[:can - len(dung)]
+        co |= {a["ten"] for a in them}
+        return [a for a in self.kq["anh"] if a["ten"] in co]
+
+    def chon_sp(self, d):
+        """Chuyen sang san pham khac cua du an."""
+        if self.viec["dang"] or d["ten"] not in self.ban:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+        self.sp = self.ban[d["ten"]]
+        self.cap_nhat(self.sp)
+        return dict(self.bo_cuc(d), nhan=self.sp.nhan)
+
+    def cap_nhat(self, sp):
+        """Anh vua doi tab, mau nen hay le vua doi luc dang mo san pham khac thi san pham nay theo cung. Bo cuc va cho dat anh giu nguyen."""
+        tab = {a["ten"]: a["tab"] for a in sp.dung}
+        if sp.tab != tab or sp.cd != self.cd:
+            sp.trang, sp.ds = viec.xep(sp.dung, sp.loai, sp.kho, sp.nhan["sat_mep"], self.cd, sp.trang, sp.tab)
+            sp.cd, sp.tab = dict(self.cd), tab
+
+    def bo_sp(self, d):
+        if self.viec["dang"] or len(self.ban) < 2:
+            raise viec.Loi(L("A project needs at least one output.", "Dự án cần ít nhất một sản phẩm."))
+        self.ban.pop(d["ten"], None)
+        if not any(sp is self.sp for sp in self.ban.values()):
+            self.sp = next(iter(self.ban.values()))
+            self.cap_nhat(self.sp)
+        return dict(self.bo_cuc(d), nhan=self.sp.nhan)
+
+    def ma_bo_cuc(self, k, nhom):
+        """Ma theo noi dung: bo cuc khong doi thi trinh duyet dung lai anh xem truoc da tai."""
+        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"]) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"])) for a in nhom])).encode()))
+
+    def bo_cuc(self, _):
+        import dan_trang as dt
+        if not self.sp:
+            raise viec.Loi(L("No layout yet.", "Chưa dàn trang."))
+        so = {a["ten"]: i for i, a in enumerate(self.kq["anh"])}
+
+        def mot(k, nhom, tab):
+            o = [{"anh": so[a["ten"]], **self.vung_cat(a, q), "x": q["hop"][0] / k["W"], "y": q["hop"][1] / k["H"], "w": (q["hop"][2] - q["hop"][0]) / k["W"],
+                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"]} for a, q in zip(nhom, k["o"])]
+            return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat)}
+
+        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
+
+    def vung_cat(self, a, o):
+        """Phan nao cua anh dang hien trong o, de giao dien keo va phong truc tiep."""
+        import dan_trang as dt
+        tay = self.sp.cat.get(a["ten"])
+        (x0, y0, x1, y1), (h0, k0, h1, k1) = o["anh"], o["hop"]
+        return {"cat": dt.cat_anh(a, o, tay)[1], "phong": tay[2] if tay else 1, "tay": bool(tay),
+                "trong": [(x0 - h0) / (h1 - h0), (y0 - k0) / (k1 - k0), (x1 - x0) / (h1 - h0), (y1 - y0) / (k1 - k0)]}
+
+    def cat_tay(self, d):
+        """Nguoi dung tu dat vung cat cua anh trong o d["tu"]. d["cat"] = [tam ngang, tam doc, do phong], hoac None de tool tu cat lai."""
+        if self.viec["dang"] or not self.sp:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+        t, o = d["tu"]
+        ten = self.sp.trang[t][1][o]["ten"]
+        if d["cat"]:
+            self.sp.cat[ten] = [round(float(v), 4) for v in d["cat"]]
+        else:
+            self.sp.cat.pop(ten, None)
+        return self.bo_cuc(d)
+
+    def sua_duoc(self):
+        if self.viec["dang"] or not self.sp:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+
+    def doi_khung(self, d):
+        import dan_trang as dt
+        self.sua_duoc()
+        k, nhom, tab = self.sp.trang[d["i"]]
+        self.sp.trang[d["i"]] = (*dt.khung_khac(k, nhom, self.sp.ds, 1 if d["toi"] else -1), tab)
+        return self.bo_cuc(d)
+
+    def mau(self, d):
+        """Cac khung mau cung so anh cho trang d["i"], de giao dien ve hinh nho."""
+        import dan_trang as dt
+        k = self.sp.trang[d["i"]][0]
+        hinh = lambda q: [[o["hop"][0] / q["W"], o["hop"][1] / q["H"], (o["hop"][2] - o["hop"][0]) / q["W"], (o["hop"][3] - o["hop"][1]) / q["H"], o["xoay"]] for o in q["o"]]
+        return {"dang": k["id"], "ds": [{"id": q["id"], "tl": q["W"] / q["H"], "o": hinh(q)} for q in dt.cac_mau(k, self.sp.ds)]}
+
+    def con_trong(self, nhom, tab):
+        """Anh chua dung, anh hop voi trang nay nhat dung truoc. Uu tien cung bo suu tap."""
+        import canh
+        co = {a["ten"] for _, n, _ in self.sp.trang for a in n}
+        con = [a for a in self.kq["anh"] if a["ten"] not in co]
+        if not con:
+            raise viec.Loi(L("All photos are already placed.", "Mọi ảnh đều đã được dùng."))
+        if nhom:
+            return sorted(canh.xep_thay(nhom[0], con, nhom, tab), key=lambda a: (a["tab"] != tab, a["tang"] == 0))
+        return sorted(con, key=lambda a: (a["tab"] != tab, -a["tang"], a["thu_tu"]))
+
+    def sua_trang(self, d):
+        """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
+        hinh (cac o co hinh dang moi d["o"]), them-trang, xoa-trang, doi-cho (d["toi"])."""
+        import dan_trang as dt
+        self.sua_duoc()
+        sp, i, v = self.sp, d["i"], d["viec"]
+        trang = list(sp.trang)
+        k, nhom, tab = trang[i]
+        chon_o = d.get("s", 0)
+        if v == "mau":
+            moi = next(q for q in sp.ds if q["id"] == d["khung"])
+            trang[i] = (moi, dt._dat_doc(dt.doc_anh(k, nhom), moi), tab)
+        elif v == "them":
+            trang[i] = (*dt.doi_so(k, nhom, sp.ds, them=self.con_trong(nhom, tab)[0]), tab)
+        elif v == "chia":
+            moi = self.con_trong(nhom, tab)[0]
+            trang[i] = (dt.chia_o(k, chon_o, d["ngang"]), nhom[:chon_o + 1] + [moi] + nhom[chon_o + 1:], tab)
+        elif v == "bot":
+            if k["n"] < 2:
+                return self.sua_trang({"viec": "xoa-trang", "i": i})
+            trang[i] = (*dt.doi_so(k, nhom, sp.ds, bot=chon_o), tab)
+        elif v == "hinh":
+            qs = dt.ta_o(k)
+            for q, h in zip(qs, d["o"]):
+                q["h"] = [round(min(1, max(0, float(x))), 5) for x in h]
+            trang[i] = (dt.khung_rieng(k, qs), nhom, tab)
+        elif v == "them-trang":
+            con = [a for a in self.con_trong([], tab) if a["tab"] == tab] or self.con_trong([], tab)
+            ung = [q for q in sp.ds if q["trang"] == k["trang"] and q["n"] <= len(con)]
+            n = min({q["n"] for q in ung}, key=lambda n: (abs(n - 3), n))
+            anh = sorted(con[:n], key=lambda a: self.kq["anh"].index(a))
+            trang.insert(i + 1, (*dt.khung_vua(k, anh, [q for q in ung if q["n"] == n]), tab))
+            i += 1
+        elif v == "xoa-trang":
+            if len(trang) < 2:
+                raise viec.Loi(L("A layout needs at least one page.", "Bố cục cần ít nhất một trang."))
+            trang.pop(i)
+            i = max(0, i - 1)
+        elif v == "doi-cho":
+            cung = [j for j, t in enumerate(trang) if t[2] == tab]
+            j = cung.index(i) + (1 if d["toi"] else -1)
+            if 0 <= j < len(cung):
+                trang[i], trang[cung[j]] = trang[cung[j]], trang[i]
+                i = cung[j]
+        sp.trang = trang
+        self.gom_anh()
+        return dict(self.bo_cuc(d), o_trang=i)
+
+    def gom_anh(self):
+        """Anh dang dung la nhung anh nam tren cac trang."""
+        co = {a["ten"] for _, nhom, _ in self.sp.trang for a in nhom}
+        self.sp.dung = [a for a in self.kq["anh"] if a["ten"] in co]
+        self.sp.tab = {a["ten"]: a["tab"] for a in self.sp.dung}
+
+    def doi_anh(self, d):
+        """Dat anh so d["anh"] vao o d["tu"] = [bo cuc, o]. Anh do dang nam o o khac thi hai o doi cho cho nhau."""
+        self.sua_duoc()
+        (t, o), moi = d["tu"], self.kq["anh"][d["anh"]]
+        cu = self.sp.trang[t][1][o]
+        self.sp.trang = [(k, [cu if a is moi else a for a in nhom], tab) for k, nhom, tab in self.sp.trang]
+        self.sp.trang[t][1][o] = moi
+        self.gom_anh()
+        return self.bo_cuc(d)
+
+    def goi_y_thay(self, d):
+        """So thu tu cac anh chua dung, anh hop voi bo cuc nhat dung truoc."""
+        import canh
+        _, nhom, tab = self.sp.trang[d["tu"][0]]
+        co = {a["ten"] for a in self.sp.dung}
+        so = {a["ten"]: i for i, a in enumerate(self.kq["anh"])}
+        con = [a for a in self.kq["anh"] if a["ten"] not in co]
+        return {"anh": [so[a["ten"]] for a in canh.xep_thay(nhom[d["tu"][1]], con, nhom, tab)]}
+
+    def xuat(self, d):
+        """Xuat cac san pham duoc chon vao thu muc du an."""
+        import canh
+        cac = [self.ban[t] for t in d["san_pham"] if t in self.ban]
+        if not cac:
+            raise viec.Loi(L("Select at least one output.", "Chọn ít nhất một sản phẩm."))
+        du_an = self.f.parent
+
+        def lam():
+            can = 0
+            for sp in cac:
+                self.cap_nhat(sp)
+                tam = du_an / tv.XUAT / f".{sp.ten}"
+                shutil.rmtree(tam, ignore_errors=True)
+                try:
+                    can += viec.xuat(self.kq, sp.dung, sp.trang, sp.loai, sp.kho, sp.cd, lambda _, i, n: self.bao(L(f"Exporting {sp.ten}", f"Đang xuất {sp.ten}"), i, n), tam, sp.cat)
+                    tv.thay_ban_xuat(du_an, sp.ten, tam)
+                finally:
+                    shutil.rmtree(tam, ignore_errors=True)
+                self.so["da_xuat"][sp.ten] = tv.bay_gio()
+            if d["kem_anh"]:
+                co = {a["ten"] for sp in self.ban.values() for a in sp.dung}
+                tv.chep_anh_loc(du_an, [a for a in self.kq["anh"] if a["ten"] in co], self.kq["anh"], canh.TAB, self.bao)
+            return {"ra": str(du_an), "can": can}
+        self.chay(lam)
+
+    # ---------- file save ----------
+    def so_hieu(self):
+        """{ten anh: so thu tu trong file save}. Anh moi thi them vao cuoi, so cu khong doi de lich su van dung."""
+        vi_tri = {p: i for i, p in enumerate(self.so["anh"])}
+        kq = {}
+        for a in self.kq["anh"]:
+            p = tv.duong(a, self.kq["thu_muc"])
+            if p not in vi_tri:
+                vi_tri[p] = len(self.so["anh"])
+                self.so["anh"].append(p)
+            kq[a["ten"]] = vi_tri[p]
+        return kq
+
+    def luu(self, d):
+        """Luu trang thai hien tai. d["moc"]: ten ban can giu trong lich su; d["tu_dong"]: ban auto save hay ban nguoi dung tu luu."""
+        if not self.kq or not self.f or self.viec["dang"]:
+            return {}
+        with self.khoa_luu:
+            self.ghi_trang_thai(d)
+            moc, tu_dong = d.get("moc"), d.get("tu_dong", True)
+            if not moc and tv.den_gio_tu_luu(self.so):
+                moc = L("Auto Save", "Tự động lưu")
+            if moc:
+                tv.them_moc(self.so, moc, tu_dong)
+                self.so["bia"] = b64encode(self.bia(d["chon"])).decode()
+            tv.ghi(self.f, self.so)
+        return self.the()
+
+    def anh_mo_dau(self, i):
+        """Anh thu i cho man hinh khoi dong, doc thang tu thu muc anh goc cua du an gan nhat. Khong luu lai."""
+        from phan_tich import SRGB_ICC, mo_anh
+        with self.nghen:
+            im = mo_anh(tv.anh_tieu_bieu()[i], (700, 700))
+        im.thumbnail((700, 700))
+        b = BytesIO()
+        im.save(b, "JPEG", quality=80, icc_profile=SRGB_ICC)
+        return b.getvalue()
+
+    def ghi_trang_thai(self, d):
+        """Gom moi lua chon hien tai vao self.so["hien_tai"]."""
+        import canh
+        import dan_trang as dt
+        so, anh = self.so_hieu(), self.kq["anh"]
+        theo_tab = lambda tab: {t: [so[n] for n, x in tab.items() if x == t] for t in canh.TAB}
+        self.so["thu_muc"] = self.kq["thu_muc"]
+        self.so["ly_do"] = {so[t]: l for t, l in self.kq["ly_do"].items()}
+        self.so["pheu"] = {so[a["ten"]]: [a["tang"], a["thu_tu"]] for a in anh}
+        self.so["hien_tai"] = json.loads(json.dumps({
+            "nhan": d["nhan"], "in": {k: self.cd[k] for k in tv.KHOA_IN}, "tab": theo_tab({a["ten"]: a["tab"] for a in anh}),
+            "tay": [so[a["ten"]] for a in anh if a["tab_tay"]], "nghi": {so[a["ten"]]: a["nghi"] for a in anh if a["nghi"]},
+            "chon": [so[anh[i]["ten"]] for i in sorted(d["chon"])], "cu": d["cu"], "buoc": d["buoc"], "dang_mo": self.sp.ten if self.sp else "",
+            "san_pham": {t: dict(sp.nhan, tab=theo_tab(sp.tab), bo_cuc=[[k["id"], [so[a["ten"]] for a in nhom], tab] + ([dt.ta_o(k), k["trang"]] if k["id"] == dt.TU else []) for k, nhom, tab in sp.trang],
+                                      cat={so[n]: c for n, c in sp.cat.items() if n in so})
+                         for t, sp in self.ban.items()}}))
+
+    # ---------- hoan tac ----------
+    def ghi_buoc(self, d):
+        """Giao dien goi sau moi thao tac. Trang thai khac buoc truoc thi them mot buoc de ⌘Z lui ve."""
+        if not self.kq or not self.f or self.viec["dang"]:
+            return {}
+        with self.khoa_luu:
+            self.ghi_trang_thai(d)
+            moi = json.dumps(self.so["hien_tai"])
+        bo_buoc = lambda s: {k: v for k, v in json.loads(s).items() if k != "buoc"}
+        if not self.buoc or bo_buoc(self.buoc[self.o_buoc]) != bo_buoc(moi):
+            self.buoc = self.buoc[:self.o_buoc + 1][-SO_BUOC:] + [moi]
+            self.o_buoc = len(self.buoc) - 1
+        return {"lui": self.o_buoc, "toi": len(self.buoc) - 1 - self.o_buoc}
+
+    def hoan_tac(self, d):
+        """d["toi"] sai: lui mot buoc (⌘Z). Dung: lam lai (⇧⌘Z)."""
+        i = self.o_buoc + (1 if d["toi"] else -1)
+        if self.viec["dang"] or not 0 <= i < len(self.buoc):
+            return {}
+        self.o_buoc = i
+        return dict(self.ap_dung(json.loads(self.buoc[i])), bao=[])
+
+    def the(self):
+        return {"ten": self.so["ten"], "ngay": self.so["ngay"], "luc": self.so["sua_luc"][11:16], "ten_tm": self.f.parent.name, "file": str(self.f), "du_an": str(self.f.parent),
+                "da_xuat": self.so["da_xuat"], "so_ban": sum(not m["tu_dong"] for m in self.so["lich_su"])}
+
+    def doi_ten(self, d):
+        if self.viec["dang"] or not self.f:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+        with self.khoa_luu:
+            self.f = tv.doi_ten(self.f, self.so, d["ten"], d["ngay"])
+            tv.ghi(self.f, self.so)
+        return self.the()
+
+    def bia(self, chon):
+        """Anh bia: bo cuc dau tien, chua dan thi anh dau tien duoc chon."""
+        from phan_tich import SRGB_ICC, mo_anh
+        import dan_trang as dt
+        if self.sp:
+            im = dt.ve(dt.thu_nho(self.sp.trang[0][0], 480), self.sp.trang[0][1], self.sp.cd["nen"], self.sp.cat)
+        else:
+            im = mo_anh(self.kq["anh"][chon[0] if chon else 0]["path"], (480, 480))
+        im.thumbnail((480, 480))
+        b = BytesIO()
+        im.save(b, "JPEG", quality=78, icc_profile=SRGB_ICC)
+        return b.getvalue()
+
+    def ap_dung(self, t):
+        """Dua mot trang thai da luu len man hinh. Tra ve cac dieu can bao cho nguoi dung."""
+        so, anh = self.so_hieu(), self.kq["anh"]
+        theo_so = {so[a["ten"]]: a for a in anh}
+        o_tab = {i: tab for tab, ds in t["tab"].items() for i in ds}
+        tay = set(t["tay"])
+        for i, a in theo_so.items():
+            if i in o_tab:
+                a.update(tab=o_tab[i], tab_tay=i in tay, nghi=t["nghi"].get(str(i)))
+        self.cd.update({k: v for k, v in t["in"].items() if k != "icc" or not v or Path(v).is_file()})
+        viec.luu_cd(self.cd)
+        self.kq["dung"] = [theo_so[i] for i in t["chon"] if i in theo_so]
+        for i, (tang, thu_tu) in self.so["pheu"].items():
+            if int(i) in theo_so:
+                theo_so[int(i)].update(tang=tang, thu_tu=thu_tu)
+        self.kq["ly_do"] = {theo_so[int(i)]["ten"]: l for i, l in self.so["ly_do"].items() if int(i) in theo_so}
+        ban = {ten: self.mo_san_pham(ten, s, theo_so) for ten, s in t["san_pham"].items()}
+        self.ban = {ten: sp for ten, sp in ban.items() if sp}
+        self.sp = self.ban.get(t["dang_mo"]) or next(iter(self.ban.values()), None)
+        thieu = [self.so["anh"][i] for i in o_tab if i not in theo_so]
+        them = len([i for i in theo_so if i not in o_tab])
+        bao = []
+        if thieu:
+            bao.append(L(f"{len(thieu)} photos are missing: ", f"Thiếu {len(thieu)} ảnh: ") + ", ".join(thieu[:3]) + ("…" if len(thieu) > 3 else "") + L(". Their pages were adjusted.", ". Các trang liên quan đã được điều chỉnh."))
+        if them:
+            bao.append(L(f"{them} new photos in the source folder, not selected.", f"Có {them} ảnh mới trong thư mục nguồn, chưa được chọn."))
+        return {"trang_thai": {k: t[k] for k in ("nhan", "cu", "buoc")}, "bo_cuc": bool(self.sp), "bao": bao, "the": self.the()}
+
+    def mo_san_pham(self, ten, s, theo_so):
+        """Dung lai bo cuc cua mot san pham. None neu khong con anh nao."""
+        import dan_trang as dt
+        kho = viec.tim_kho(s["mang"], s["nen_tang"], s["kho"])
+        ds = dt.nap_khung(s["loai"], kho, dict(self.cd, sat_mep=s["sat_mep"]))
+        ma, trang = {k["id"]: k for k in ds}, []
+        for khung, cac_so, tab, *hinh in s["bo_cuc"]:
+            k, nhom = ma.get(khung), [theo_so.get(i) for i in cac_so]
+            if hinh:  # khung nguoi dung tu sua: hinh dang, so trang
+                k = dt.khung_rieng(next(q for q in ds if q["trang"] == hinh[1]), hinh[0])
+            if k and k["n"] == len(nhom) and all(nhom):
+                trang.append((k, nhom, tab))
+                continue
+            if k and k["n"] == len(nhom):
+                vua = dt.con_lai(k, nhom, lambda a: True, ds)
+            else:
+                con = [a for a in nhom if a]
+                vua = con and dt.khung_vua({"trang": ds[0]["trang"]}, con, ds)
+            if vua:
+                trang.append((*vua, tab))
+        if not trang:
+            return None
+        co = {a["ten"] for _, nhom, _ in trang for a in nhom}
+        o_tab = {i: tab for tab, cac_so in s["tab"].items() for i in cac_so}
+        return SimpleNamespace(ten=ten, nhan={k: s[k] for k in ("mang", "nen_tang", "kho", "loai", "sat_mep")}, trang=trang, ds=ds, loai=s["loai"], kho=kho, cd=dict(self.cd),
+                               dung=[a for a in self.kq["anh"] if a["ten"] in co], tab={a["ten"]: o_tab.get(i, a["tab"]) for i, a in theo_so.items() if a["ten"] in co},
+                               cat={theo_so[int(i)]["ten"]: c for i, c in s.get("cat", {}).items() if int(i) in theo_so})
+
+    def mo_du_an(self, d):
+        """Mo file save: doc lai anh (nhanh, vi da nho ket qua phan tich) roi dua ve dung cho dang lam."""
+        f = Path(d["file"])
+        so = tv.doc(f)
+        if not so["hien_tai"]:
+            raise viec.Loi(L("This project is empty.", "Dự án này chưa có nội dung."))
+        if d.get("thu_muc"):  # nguoi dung vua chi cho moi cua thu muc anh
+            if not tv.co_anh(d["thu_muc"], so):
+                raise viec.Loi(L("None of the project photos are in this folder.", "Thư mục này không chứa ảnh của dự án."))
+            thu_muc = Path(d["thu_muc"])
+        else:
+            try:
+                thu_muc = tv.thu_muc_anh(f, so)
+            except tv.ThieuAnh as e:
+                return {"thieu_anh": str(e)}
+        self.mo_ngay = ""
+
+        def lam():
+            kq = viec.phan(thu_muc, self.bao, {})
+            self.f, self.so, self.kq = f, so, kq
+            self.lan += 1
+            self.dem.clear()
+            self.buoc, self.o_buoc = [], -1
+            self.cd["thu_muc_anh"] = str(thu_muc)
+            if so["ban_goc"] == 1:  # ban cu luu trong thu muc anh: tao thu muc du an moi, file cu de nguyen
+                g = tv.goi_y_tiec(str(thu_muc))
+                self.f, d2 = tv.tao(self.cd["thu_muc_ra"], thu_muc, g["ten"], g["ngay"])
+                so.update(ten=d2["ten"], ngay=d2["ngay"])
+            else:
+                self.cd["thu_muc_ra"] = str(f.parent.parent)
+                if so["ban_goc"] < tv.PHIEN_BAN or f.suffix != tv.DUOI:
+                    self.f = tv.doi_thu_muc_cu(f, so)
+            return self.ap_dung(so["hien_tai"])
+        self.chay(lam)
+
+    def chon_file(self, d):
+        """Bang chon cua macOS: file save, goi cap nhat, hoac thu muc anh khi can chi lai cho."""
+        thu_muc, goi = d.get("thu_muc", False), d.get("goi", False)
+        if self.cua_so:
+            import webview
+            kq = self.cua_so.create_file_dialog(webview.FileDialog.FOLDER) if thu_muc else \
+                self.cua_so.create_file_dialog(webview.FileDialog.OPEN, file_types=("Ghép ảnh Update (*.zip)" if goi else "Ghép ảnh Project (*.ghp;*.ghepanh)",))
+            return {"file": kq[0] if kq else ""}
+        if sys.platform != "darwin":
+            raise viec.Loi(L("No file dialog here.", "Không có hộp thoại chọn file."))
+        lenh = 'POSIX path of (choose folder)' if thu_muc else 'POSIX path of (choose file)'
+        return {"file": subprocess.run(["osascript", "-e", "activate", "-e", lenh], capture_output=True, text=True).stdout.strip().rstrip("/")}
+
+    def gan_day(self, _):
+        return {"ds": [dict(t, bia=tv.bia(t["file"])) for t in tv.danh_sach()]}
+
+    def lich_su(self, _):
+        if not self.so:
+            raise viec.Loi(L("No project is open.", "Chưa mở dự án nào."))
+        return dict(self.the(), ds=[{"luc": m["luc"], "viec": m["viec"], "tu_dong": m["tu_dong"], "tom_tat": tv.tom_tat(self.so, m["trang_thai"])}
+                                    for m in self.so["lich_su"]][::-1])
+
+    def quay_lai(self, d):
+        """Dua du an ve mot ban cu. Ban dang lam da duoc giao dien luu truoc do, nen khong mat."""
+        if self.viec["dang"] or not self.so:
+            raise viec.Loi(L("Please wait for the current task to finish.", "Vui lòng đợi tác vụ hiện tại hoàn tất."))
+        moc = next((m for m in self.so["lich_su"] if m["luc"] == d["luc"] and m["viec"] == d["viec"]), None)
+        if not moc:
+            raise viec.Loi(L("This version is no longer in the history.", "Phiên bản này không còn trong lịch sử."))
+        return self.ap_dung(json.loads(json.dumps(moc["trang_thai"])))
+
+    def mo_ket_qua(self, _):
+        p = self.f.parent if self.f else Path(self.cd["thu_muc_ra"]).expanduser()
+        if not p.is_dir():
+            raise viec.Loi(L(f"Folder not found: {p}", f"Không tìm thấy thư mục: {p}"))
+        if sys.platform == "darwin":
+            subprocess.run(["open", str(p)])
+
+    def dung_lai(self, _):
+        self.dung = True
+
+    def tien_do(self, _):
+        return self.viec
+
+    # ---------- hinh ----------
+    def hinh(self, loai, i, v):
+        """Anh nho (thu), anh phong to (to) hoac bo cuc xem truoc (xem), co nho dem."""
+        from phan_tich import SRGB_ICC, mo_anh
+        import dan_trang as dt
+        canh = {"thu": 360, "to": 1500}.get(loai)
+        if canh:
+            vat = self.kq["anh"][i]
+            ma = (loai, str(vat["path"]))
+        else:
+            k, nhom, _ = self.sp.trang[i]
+            ma = (loai, self.ma_bo_cuc(k, nhom))
+            if v != ma[1]:  # trinh duyet xin ban cu, bo cuc vua doi
+                raise KeyError(v)
+        if ma not in self.dem:
+            with self.nghen:
+                if canh:
+                    im = mo_anh(vat["path"], (canh, canh))
+                    im.thumbnail((canh, canh))
+                else:
+                    im = dt.ve(dt.thu_nho(k, 1600), nhom, self.sp.cd["nen"], self.sp.cat)
+            b = BytesIO()
+            im.save(b, "JPEG", quality=86, icc_profile=SRGB_ICC)
+            self.dem[ma] = b.getvalue()
+            self.nang += len(self.dem[ma])
+            while self.nang > BO_NHO and len(self.dem) > 1:  # chi giu trong bo nho, dong app la het
+                self.nang -= len(self.dem.popitem(last=False)[1])
+        return self.dem[ma]
+
+
+P = Phien()
+API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
+       "doi-khung": P.doi_khung, "mau": P.mau, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
+       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "tien-do": P.tien_do}
+
+
+class May(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def tra(self, ma, kieu, du_lieu, nho=False):
+        self.send_response(ma)
+        self.send_header("Content-Type", kieu)
+        self.send_header("Content-Length", str(len(du_lieu)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(du_lieu)
+
+    def dung_nha(self):
+        """Chi nhan yeu cau tu chinh cua so nay."""
+        return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        hoi = parse_qs(u.query)
+        khoa, v = hoi.get("k", [""])[0], hoi.get("v", [""])[0]
+        if not self.dung_nha() or not secrets.compare_digest(khoa, KHOA):
+            return self.tra(403, "text/plain", b"")
+        if u.path == "/":
+            return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).encode())
+        try:
+            _, loai, i = u.path.split("/")
+            if loai == "mo":
+                return self.tra(200, "image/jpeg", P.anh_mo_dau(int(i)))
+            self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
+        except (ValueError, KeyError, IndexError, TypeError, OSError):
+            self.tra(404, "text/plain", b"")
+
+    def do_POST(self):
+        if not self.dung_nha() or not secrets.compare_digest(self.headers.get("X-Khoa", ""), KHOA):
+            return self.tra(403, "text/plain", b"")
+        ham = API.get(self.path[len("/api/"):])
+        if not ham:
+            return self.tra(404, "text/plain", b"")
+        d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        try:
+            kq, ma = ham(d) or {}, 200
+        except viec.Loi as e:
+            kq, ma = {"loi": str(e)}, 400
+        except Exception as e:
+            traceback.print_exc()
+            kq, ma = {"loi": L("Unexpected error", "Lỗi không mong muốn") + f": {type(e).__name__}: {e}"}, 500
+        self.tra(ma, "application/json", json.dumps(kq, ensure_ascii=False).encode())
+
+
+class MayChu(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, *a):
+        """Cuon nhanh thi cua so huy tai anh giua chung: khong phai loi."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(*a)
+
+
+def nhan_mo_file():
+    """Bam dup file .ghp trong Finder thi mo ngay trong cua so nay."""
+    try:
+        import objc
+        from webview.platforms.cocoa import BrowserView
+
+        def application_openFile_(self, app, ten):
+            P.mo_ngay = str(ten)  # app vua bat: giao dien tu lay khi len xong
+            if P.da_len:  # dang chay: bao cho giao dien. Phai o luong khac vi evaluate_js doi luong chinh
+                threading.Thread(target=lambda: P.cua_so.evaluate_js(f"moDuAn({json.dumps(str(ten))})"), daemon=True).start()
+            return True
+        objc.classAddMethods(BrowserView.AppDelegate, [objc.selector(application_openFile_, selector=b"application:openFile:", signature=b"Z@:@@")])
+    except Exception:  # thieu tinh nang nay thi van mo duoc bang nut trong tool
+        traceback.print_exc()
+
+
+def mo(file_save=""):
+    P.mo_ngay = str(file_save)
+    may = MayChu(("127.0.0.1", 0), May)
+    threading.Thread(target=may.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{may.server_port}/?k={KHOA}"
+    try:
+        import webview
+        P.cua_so = webview.create_window("Ghép ảnh", url, width=1360, height=880, min_size=(1000, 640), background_color="#121214")  # cung mau man hinh khoi dong, khoi chop trang
+        if sys.platform == "darwin":
+            nhan_mo_file()
+        webview.start()
+    except Exception:  # khong mo duoc cua so rieng thi dung trinh duyet
+        traceback.print_exc()
+        P.cua_so = None
+        webbrowser.open(url)
+        print(L(f"Opening in your browser. If nothing appears, open this address in Safari:\n{url}\nKeep this window open. Press Control-C to quit.",
+                f"Đang mở trong trình duyệt. Nếu không thấy, mở địa chỉ này trong Safari:\n{url}\nGiữ cửa sổ này mở. Bấm Control-C để thoát."))
+        try:
+            threading.Event().wait()
+        except KeyboardInterrupt:
+            pass
+    P.dung = True  # dong cua so thi bo viec dang chay

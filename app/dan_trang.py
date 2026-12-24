@@ -1,0 +1,442 @@
+"""Chon khung cho tung nhom anh, tim vi tri cat giu mat nguoi, roi xuat file."""
+import json
+import math
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from PIL import Image, ImageCms, ImageFilter
+
+from canh import TAB, lech_canh
+from viec import SO_ANH_TB, L, Loi
+from phan_tich import SRGB, SRGB_ICC, mo_anh
+
+DPI = 300
+F_KHUNG = Path(__file__).resolve().parent / "khung/khung.json"
+
+
+def mm(v):
+    return round(v / 25.4 * DPI)
+
+
+def nap_khung(loai, kho, cd):
+    """Doi khung.json thanh toa do pixel. kho: album {w, h} mot trang theo cm; social {w, h, tren, duoi, phai} theo px."""
+    if loai == "album":
+        pw, ph = mm(kho["w"] * 10), mm(kho["h"] * 10)
+        bl, le, khe, nep = mm(cd["bleed_mm"]), mm(cd["le_mm"]), mm(cd["khe_mm"]), mm(cd["gay_mm"])
+    else:
+        pw, ph = kho["w"], kho["h"]
+        bl, le, khe, nep = 0, round(0.03 * pw), round(0.01 * pw), round(0.02 * pw)
+    if cd["sat_mep"]:
+        le = 0
+    tren, duoi, phai_app = kho.get("tren", 0), kho.get("duoi", 0), kho.get("phai", 0)
+    cao = ph - tren - duoi
+    ds = []
+    for k in json.loads(F_KHUNG.read_text(encoding="utf-8"))["khung"]:
+        if k["loai"].replace("_", "-") != loai:
+            continue
+        n, luoi = k["trang"], k["kieu"] == "luoi"
+        W, H = pw * n + 2 * bl, ph + 2 * bl
+        qua_gay = any(o["o"][0] < 1 < o["o"][0] + o["o"][2] for o in k["o"])
+        if loai == "album" and cd["tung_trang"] and qua_gay:  # in tung trang roi thi khong de anh vat qua gay
+            continue
+        cac_o = []
+        for o in k["o"]:
+            x, y, w, h = o["o"]
+            x2, y2 = x + w, y + h
+            trai, dinh, phai, day = x < .001, y < .001, x2 > n - .001, y2 > .999
+            if o.get("tran") or k.get("tran") or (cd["sat_mep"] and luoi):  # tran het phan bleed
+                nua = khe / 2 if luoi else 0
+                hop = [0 if trai else bl + x * pw + nua, 0 if dinh else bl + y * ph + nua,
+                       W if phai else bl + x2 * pw - nua, H if day else bl + y2 * ph - nua]
+            elif luoi:
+                gay = lambda v: loai == "album" and not qua_gay and abs(v - 1) < .001
+                hop = [bl + x * pw + (le if trai or gay(x) else khe / 2), bl + tren + y * cao + (le if dinh else khe / 2),
+                       bl + x2 * pw - (le if phai or gay(x2) else khe / 2), bl + tren + y2 * cao - (le if day else khe / 2)]
+            else:
+                hop = [bl + x * pw, bl + tren + y * cao, bl + x2 * pw, bl + tren + y2 * cao]
+            hop = [round(v) for v in hop]
+            v, c = round(o.get("vien", 0) * pw), round(o.get("chan", 0) * pw)
+            a = [hop[0] + v, hop[1] + v, hop[2] - v, hop[3] - max(v, c)]
+            cac_o.append({"hop": hop, "anh": a, "vien": v, "xoay": o.get("xoay", 0), "bong": o.get("bong", 0),
+                          "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
+        mep = [(bl + i * pw - nep, 0, bl + i * pw + nep, H) for i in range(1, n)]
+        if phai_app:  # cot nut bam cua app
+            mep += [((i + 1) * pw - phai_app, 0, (i + 1) * pw, H) for i in range(n)]
+        _tranh(cac_o, mep)
+        ds.append({"id": k["id"], "ten": k["ten"], "goc": k["ten"].split(" (lật")[0], "n": k["so_anh"], "trang": n,
+                   "W": W, "H": H, "o": cac_o, "mep": mep, "khe": khe, "bong": any(o["bong"] for o in cac_o)})
+    return ds
+
+
+def _tranh(cac_o, mep):
+    """Mat khong duoc roi vao gay, mep slide hoac duoi anh khac."""
+    for i, o in enumerate(cac_o):
+        o["tranh"] = mep + [q["hop"] for q in cac_o[i + 1:]]
+
+
+# ---------- khung nguoi dung tu sua ----------
+TU = "custom"  # ma cua khung nguoi dung tu sua. Hinh dang luu bang ti le, xem ta_o
+
+
+def ta_o(k):
+    """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong."""
+    W, H = k["W"], k["H"]
+    return [{"h": [round(o["hop"][0] / W, 5), round(o["hop"][1] / H, 5), round(o["hop"][2] / W, 5), round(o["hop"][3] / H, 5)],
+             "v": [round(abs(o["anh"][i] - o["hop"][i]) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"]} for o in k["o"]]
+
+
+def khung_rieng(goc, qs):
+    """Khung tu hinh dang qs, tren trang cung co voi khung goc."""
+    W, H, cac_o = goc["W"], goc["H"], []
+    for q in qs:
+        h = [round(q["h"][0] * W), round(q["h"][1] * H), round(q["h"][2] * W), round(q["h"][3] * H)]
+        v = [round(x * W) for x in q["v"]]
+        a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
+        if a[2] - a[0] < 8 or a[3] - a[1] < 8:
+            raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
+        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
+    _tranh(cac_o, goc["mep"])
+    return {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
+
+
+def khung_nen(k, ds):
+    """Mot khung bat ky cung so trang trong bo khung ds: lay co trang, gay, khe cua kho dang dung."""
+    return next((q for q in ds if q["trang"] == k["trang"]), None)
+
+
+def chia_o(k, s, ngang):
+    """Chia o s lam hai, o moi nam ngay sau. ngang: hai o canh nhau; khong thi tren duoi."""
+    qs = ta_o(k)
+    h, khe = qs[s]["h"], k["khe"] / (k["W"] if ngang else k["H"])
+    i = 0 if ngang else 1
+    giua = (h[i] + h[i + 2]) / 2
+    a, b = list(h), list(h)
+    a[i + 2], b[i] = giua - khe / 2, giua + khe / 2
+    qs[s:s + 1] = [dict(qs[s], h=a), dict(qs[s], h=b)]
+    return khung_rieng(k, qs)
+
+
+def bo_o(k, s):
+    """Bo o s, cac o ke ben gian ra lap cho trong. Khong co canh nao khop thi de trong cho do."""
+    qs = ta_o(k)
+    h = qs.pop(s)["h"]
+    if not qs:
+        return None
+    sai = .004
+    for i in (0, 1):  # 0: lap theo chieu ngang, 1: chieu doc
+        j, tl = 1 - i, 1.0
+        gan = 2.2 * k["khe"] / (k["W"] if i == 0 else k["H"]) + sai
+        for ke, mep in ((i + 2, i), (i, i + 2)):  # o ben trai (tren) gian sang phai (xuong), roi nguoc lai
+            kem = [q for q in qs if not q["x"] and abs(q["h"][ke] - h[mep]) <= gan and q["h"][j] >= h[j] - sai and q["h"][j + 2] <= h[j + 2] + sai]
+            if not kem:
+                continue
+            kem.sort(key=lambda q: q["h"][j])
+            lien = all(b["h"][j] - a["h"][j + 2] <= 2.2 * k["khe"] / min(k["W"], k["H"]) + sai for a, b in zip(kem, kem[1:]))
+            if lien and abs(kem[0]["h"][j] - h[j]) <= sai and abs(kem[-1]["h"][j + 2] - h[j + 2]) <= sai * tl:
+                for q in kem:
+                    q["h"][ke] = h[ke]
+                return khung_rieng(k, qs)
+    return khung_rieng(k, qs)
+
+
+def doi_so(k, nhom, ds, them=None, bot=None):
+    """Them mot anh hoac bo o so bot. Khung mau thi lay mau hop nhat cho so anh moi, giu thu tu doc; khung tu sua, hoac khong co mau, thi chia hoac bo o."""
+    if them is not None:
+        vua = k["id"] != TU and khung_vua(k, doc_anh(k, nhom) + [them], ds)
+        if vua and vua[0]["trang"] == k["trang"]:
+            return vua
+        s = max(range(k["n"]), key=lambda i: k["o"][i]["dt"])
+        h = k["o"][s]["hop"]
+        return chia_o(k, s, h[2] - h[0] > h[3] - h[1]), nhom[:s + 1] + [them] + nhom[s + 1:]
+    theo = [a for a in doc_anh(k, nhom) if a is not nhom[bot]]
+    vua = k["id"] != TU and khung_vua(k, theo, ds)
+    if vua and vua[0]["trang"] == k["trang"]:
+        return vua
+    return bo_o(k, bot), nhom[:bot] + nhom[bot + 1:]
+
+
+def con_lai(k, nhom, giu, ds):
+    """Bo cuc sau khi mot so anh khong con dung. giu(anh) -> bool. None neu khong con anh nao."""
+    con = [a for a in doc_anh(k, nhom) if a and giu(a)]
+    if not con:
+        return None
+    if k["id"] == TU:
+        for i in reversed(range(len(nhom))):
+            if not (nhom[i] and giu(nhom[i])):
+                k, nhom = bo_o(k, i), nhom[:i] + nhom[i + 1:]
+        return k, nhom
+    return khung_vua(k, con, ds)
+
+
+def cac_mau(k, ds):
+    """Cac khung mau cung so anh, cung so trang voi khung k; khung lat ra giong het nhau chi giu mot."""
+    hinh = lambda q: tuple((*q["o"][i]["hop"], q["o"][i]["xoay"]) for i in _thu_tu_doc(q))
+    return list({hinh(q): q for q in reversed(ds) if q["n"] == k["n"] and q["trang"] == k["trang"]}.values())[::-1]
+
+
+def _giao(a, b):
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+PHONG_TOI_DA = 4  # nguoi dung phong anh trong khung toi da bay nhieu lan
+
+
+def cat_anh(a, o, tay=None):
+    """Tra ve (chi phi, hop cat 0-1, so mat bi pham, he so phong to). tay = (tam ngang, tam doc, do phong) neu nguoi dung tu chinh vung cat."""
+    tl = a["tl"] / o["tl"]
+    cw, ch = min(1, 1 / tl), min(1, tl)
+    if tay:
+        z = min(PHONG_TOI_DA, max(1, tay[2]))
+        cw, ch = cw / z, ch / z
+    mat = [m["hop"] for m in a["mat"]]
+    nang = [(m[2] - m[0]) * (m[3] - m[1]) for m in mat]
+    if mat:
+        tx = sum(n * (m[0] + m[2]) / 2 for n, m in zip(nang, mat)) / sum(nang)
+        ty = sum(n * (m[1] + m[3]) / 2 for n, m in zip(nang, mat)) / sum(nang)
+    else:
+        tx, ty = a["tam"] or (0.5, 0.5)
+    x0, y0, x1, y1 = o["anh"]
+    tot = None
+    for t in ([i / 20 for i in range(21)] if mat and not tay else [None]):
+        if tay:
+            cx, cy = min(max(tay[0] - cw / 2, 0), 1 - cw), min(max(tay[1] - ch / 2, 0), 1 - ch)
+        elif t is None:
+            cx, cy = min(max(tx - cw / 2, 0), 1 - cw), min(max(ty - ch * .45, 0), 1 - ch)
+        else:
+            cx, cy = t * (1 - cw), t * (1 - ch)
+        phat, pham = 0.3 * (abs(cx + cw / 2 - tx) + abs(cy + ch * .42 - ty)), 0
+        hut = 0
+        for m, n in zip(mat, nang):
+            dx, dy = (m[2] - m[0]) * .12, (m[3] - m[1]) * .2
+            f = (max(0, m[0] - dx), max(0, m[1] - dy), min(1, m[2] + dx), min(1, m[3] + dy))
+            px = (x0 + (f[0] - cx) / cw * (x1 - x0), y0 + (f[1] - cy) / ch * (y1 - y0),
+                  x0 + (f[2] - cx) / cw * (x1 - x0), y0 + (f[3] - cy) / ch * (y1 - y0))
+            if _giao(f, (cx, cy, cx + cw, cy + ch)) < (f[2] - f[0]) * (f[3] - f[1]) * .97 or any(_giao(px, q) > 0 for q in o["tranh"]):
+                pham += n > .4 * max(nang)
+                hut += 1.5 * n
+            # khoang tho: nua be ngang mat o hai ben va nua chieu cao phia tren, tru khi anh goc von da sat
+            rx, ry = (m[2] - m[0]) * .5, (m[3] - m[1]) * .5
+            thieu = max(0, cx - max(0, m[0] - rx), min(1, m[2] + rx) - cx - cw) / rx + max(0, cy - max(0, m[1] - ry)) / ry
+            hut += .8 * n * min(1, thieu)
+        phat += hut / (sum(nang) or 1)
+        if tot is None or phat < tot[0]:
+            tot = (phat, (cx, cy, cx + cw, cy + ch), pham)
+    mat_di = 1 - min(tl, 1 / tl)
+    phong = (x1 - x0) / (a["w"] * cw)
+    return tot[0] + mat_di + 2 * max(0, mat_di - .25) + .3 * max(0, min(phong, 3) - 1), tot[1], tot[2], phong
+
+
+def gan(nhom, khung):
+    """Ghep anh voi o cung dang (ngang, vuong, doc); cung dang thi anh diem cao vao o lon, uu tien anh co nguoi."""
+    bac = lambda tl: round(math.log(tl) * 4)
+    a = sorted(nhom, key=lambda a: (bac(a["tl"]), a["diem"] + (.5 if a["mat"] else 0)))
+    o = sorted(khung["o"], key=lambda o: (bac(o["tl"]), o["dt"]))
+    dang = [bac(x["tl"]) for x in a]
+    for d in set(dang):  # cac anh cung dang chia nhau mot cum o: o lon nhat trong cum danh cho anh dung cuoi
+        i = dang.index(d)
+        j = i + dang.count(d)
+        o[i:j] = sorted(o[i:j], key=lambda o: o["dt"])
+    return list(zip(a, o))
+
+
+def dat(nhom, k):
+    """Tu xep nhom anh vao khung. Tra ve anh theo dung thu tu cac o; tu day nguoi dung doi cho tung o."""
+    cap = {id(o): a for a, o in gan(nhom, k)}
+    return [cap[id(o)] for o in k["o"]]
+
+
+def rai_ngang(anh):
+    """Trong tung luc chup lien nhau (nghi khong qua 5 phut), rai deu anh ngang giua anh doc de bai dang co ca hai."""
+    kq, luc = [], []
+    for a in anh:
+        if not luc or a["doan"] != luc[-1][-1]["doan"] or (a["gio"] and luc[-1][-1]["gio"] and a["gio"] - luc[-1][-1]["gio"] > 300):
+            luc.append([])
+        luc[-1].append(a)
+    for v in luc:
+        vi_tri = lambda n: [(i + .5) / n for i in range(n)]
+        ngang, doc = [a for a in v if a["tl"] > 1.15], [a for a in v if a["tl"] <= 1.15]
+        moc = list(zip(vi_tri(len(ngang)) + vi_tri(len(doc)), ngang + doc))
+        kq += [a for _, a in sorted(moc, key=lambda m: m[0])]
+    return kq
+
+
+def xep(anh, ds, loai):
+    """Quy hoach dong: chia chuoi anh thanh tung bo cuc, giu thu tu chup, tong chi phi nho nhat."""
+    if loai == "bai-dang":
+        anh = rai_ngang(anh)
+    theo_n, nho = {}, {}
+    for k in ds:
+        theo_n.setdefault(k["n"], []).append(k)
+    tot = [(0, [])] + [None] * len(anh)
+    for i in range(1, len(anh) + 1):
+        for n, khungs in theo_n.items():
+            if n > i or tot[i - n] is None:
+                continue
+            truoc, duong = tot[i - n]
+            truoc += lech_canh(anh[i - n:i])  # tranh ghep anh khac khong gian, khac luc
+            dem, gan_day = Counter(k["goc"] for k, _ in duong), [k["goc"] for k, _ in duong[-4:]]
+            for k in khungs:
+                muc = SO_ANH_TB[loai] * (k["trang"] if loai == "carousel" else 1)
+                c = truoc + .12 * (n - muc) ** 2 / muc + (.25 if k["bong"] else 0) + .06 * dem[k["goc"]] + (.8 if k["goc"] in gan_day else 0)
+                for a, o in gan(anh[i - n:i], k):
+                    if tot[i] and c >= tot[i][0]:
+                        break
+                    ma = (a["ten"], id(o))
+                    if ma not in nho:
+                        nho[ma] = cat_anh(a, o)[0]
+                    c += nho[ma]
+                if tot[i] is None or c < tot[i][0]:
+                    tot[i] = (c, duong + [(k, (i - n, i))])
+    return [(k, dat(anh[s:e], k)) for k, (s, e) in tot[-1][1]]
+
+
+def _thu_tu_doc(k):
+    """So thu tu cac o theo cach mat doc: tung trang, tu tren xuong, tu trai qua."""
+    w = k["W"] / k["trang"]
+    con = sorted(range(k["n"]), key=lambda i: (int(sum(k["o"][i]["hop"][::2]) / 2 // w), k["o"][i]["hop"][1]))
+    hang = []
+    for i in con:
+        o = k["o"][i]["hop"]
+        t = int((o[0] + o[2]) / 2 // w)
+        if not hang or t != hang[-1][0] or o[1] > hang[-1][1] + .1 * k["H"]:
+            hang.append((t, o[1], []))
+        hang[-1][2].append(i)
+    return [i for _, _, h in hang for i in sorted(h, key=lambda i: k["o"][i]["hop"][0])]
+
+
+def doc_anh(k, nhom):
+    """Anh cua bo cuc theo thu tu doc. Doi khung thi thu tu nay giu nguyen."""
+    return [nhom[i] for i in _thu_tu_doc(k)]
+
+
+def _dat_doc(theo, k):
+    """Anh thu nhat vao o thu nhat, va cu the. Chi cat lai cho vua, khong xao cho."""
+    nhom = [None] * k["n"]
+    for a, i in zip(theo, _thu_tu_doc(k)):
+        nhom[i] = a
+    return nhom
+
+
+def _hop(theo, k):
+    return sum(cat_anh(a, o)[0] for a, o in zip(_dat_doc(theo, k), k["o"]))
+
+
+def khung_khac(k, nhom, ds, buoc=1):
+    """Khung mau ke tiep (buoc = 1) hoac truoc do (-1) cho dung nhom anh nay, giu thu tu anh. Khung hop voi thu tu do nhat dung truoc."""
+    theo = doc_anh(k, nhom)
+    xep_hang = sorted(cac_mau(k, ds), key=lambda q: _hop(theo, q))
+    if not xep_hang:
+        return k, nhom
+    hinh = lambda q: [o["hop"] for o in q["o"]]
+    vi_tri = next((i for i, q in enumerate(xep_hang) if q["id"] == k["id"] or hinh(q) == hinh(k)), -1 if buoc > 0 else 0)
+    moi = xep_hang[(vi_tri + buoc) % len(xep_hang)]
+    return moi, _dat_doc(theo, moi)
+
+
+def khung_vua(k, theo, ds):
+    """Khung hop nhat cho so anh con lai (da bot anh, hoac khung cu khong dung duoc nua). None neu khong co khung nao."""
+    ung = [q for q in ds if q["n"] == len(theo)]
+    ung = [q for q in ung if q["trang"] == k["trang"]] or ung
+    if not ung:
+        return None
+    moi = min(ung, key=lambda q: _hop(theo, q))
+    return moi, _dat_doc(theo, moi)
+
+
+def thu_nho(k, canh):
+    """Ban nho cua khung de xem truoc cho nhanh."""
+    t = min(1, canh / max(k["W"], k["H"]))
+    nho = lambda hop: [round(v * t) for v in hop]
+    o = [dict(o, hop=nho(o["hop"]), anh=nho(o["anh"]), tranh=[nho(q) for q in o["tranh"]], vien=max(1, round(o["vien"] * t)) if o["vien"] else 0) for o in k["o"]]
+    return dict(k, W=round(k["W"] * t), H=round(k["H"] * t), o=o)
+
+
+def canh_bao(k, nhom, loai, cat={}):
+    """Nhung cho nen xem lai cua mot bo cuc. cat: {ten anh: vung cat nguoi dung tu chinh}."""
+    kq = []
+    for a, o in zip(nhom, k["o"]):
+        _, _, pham, phong = cat_anh(a, o, cat.get(a["ten"]))
+        if pham:
+            kq.append(L(f"{a['ten']}: a face is cropped, covered or too close to the fold", f"{a['ten']}: khuôn mặt bị cắt, bị che hoặc sát đường gấp"))
+        if loai == "album" and phong > 1.5:
+            kq.append(L(f"{a['ten']}: only {DPI / phong:.0f} ppi at this size", f"{a['ten']}: chỉ đạt {DPI / phong:.0f} ppi ở kích thước này"))
+        elif loai != "album" and phong > 1.2:
+            kq.append(L(f"{a['ten']}: upscaled {phong:.1f}x", f"{a['ten']}: bị phóng lớn {phong:.1f} lần"))
+    return kq
+
+
+def _nap_o(viec):
+    a, o, tay = viec
+    c = cat_anh(a, o, tay)[1]
+    x0, y0, x1, y1 = o["anh"]
+    im = mo_anh(a["path"], (round((x1 - x0) / (c[2] - c[0])), round((y1 - y0) / (c[3] - c[1]))))
+    w, h = im.size
+    return im.resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS, box=(c[0] * w, c[1] * h, c[2] * w, c[3] * h))
+
+
+def ve(khung, nhom, nen, cat={}):
+    to = Image.new("RGB", (khung["W"], khung["H"]), nen)
+    viec = [(a, o, cat.get(a["ten"])) for a, o in zip(nhom, khung["o"])]
+    with ThreadPoolExecutor(4) as p:
+        for (_, o, _), im in zip(viec, p.map(_nap_o, viec)):
+            x0, y0, x1, y1 = o["hop"]
+            if not (o["vien"] or o["xoay"]):
+                to.paste(im, (x0, y0))
+                continue
+            the = Image.new("RGBA", (x1 - x0, y1 - y0), "white")
+            the.paste(im, (o["anh"][0] - x0, o["anh"][1] - y0))
+            the = the.rotate(o["xoay"], Image.Resampling.BICUBIC, expand=True)
+            px, py = (x0 + x1 - the.width) // 2, (y0 + y1 - the.height) // 2
+            if o["bong"]:
+                r = max(4, khung["H"] // 110)
+                mo = Image.new("L", (the.width + 6 * r, the.height + 6 * r), 0)
+                mo.paste(the.getchannel("A").point(lambda v: v * 80 // 255), (3 * r, 3 * r))
+                to.paste((40, 35, 30), (px - 3 * r, py - 3 * r + r // 2), mo.filter(ImageFilter.GaussianBlur(r)))
+            to.paste(the, (px, py), the)
+    return to
+
+
+def _luu(im, path, dpi, icc=""):
+    """Mac dinh sRGB. Co icc thi doi sang CMYK theo dung profile cua xuong in."""
+    nhung = SRGB_ICC
+    if icc:
+        dich = ImageCms.ImageCmsProfile(icc)
+        im = ImageCms.profileToProfile(im, SRGB, dich, renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC, outputMode="CMYK",
+                                       flags=ImageCms.Flags.BLACKPOINTCOMPENSATION)
+        nhung = dich.tobytes()
+    im.save(path, "JPEG", quality=95, subsampling=0, icc_profile=nhung, dpi=(dpi, dpi))
+
+
+def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}):
+    """Ghi file vao thu muc ra. Tra ve (cac dong bao cao, so cho can kiem tra)."""
+    dong, can_xem, bai, slide = [], 0, 1, 0
+    for i, (k, nhom, tab) in enumerate(trang, 1):
+        im, ma = ve(k, nhom, cd["nen"], cat), TAB[tab].lower()
+        if loai == "carousel":
+            if slide and (slide + k["trang"] > cd["max_slide"] or tab != trang[i - 2][2]):  # moi tab mot carousel rieng
+                bai, slide = bai + 1, 0
+            tm = ra / f"carousel_{bai:02}_{ma}"
+            tm.mkdir(exist_ok=True)
+            w = k["W"] // k["trang"]
+            for s in range(k["trang"]):
+                _luu(im.crop((s * w, 0, (s + 1) * w, k["H"])), tm / f"slide_{slide + s + 1:02}.jpg", 72)
+            ten = f"carousel_{bai:02}_{ma} slide {slide + 1}-{slide + k['trang']}"
+            slide += k["trang"]
+        elif loai == "album":
+            if cd["tung_trang"]:
+                ten, nua = f"page_{2 * i - 1:03}, page_{2 * i:03}", im.width // 2
+                _luu(im.crop((0, 0, nua, im.height)), ra / f"page_{2 * i - 1:03}.jpg", DPI, cd["icc"])
+                _luu(im.crop((nua, 0, im.width, im.height)), ra / f"page_{2 * i:03}.jpg", DPI, cd["icc"])
+            else:
+                ten = f"spread_{i:02}.jpg"
+                _luu(im, ra / ten, DPI, cd["icc"])
+        else:
+            ten = f"post_{i:02}_{ma}.jpg"
+            _luu(im, ra / ten, 72)
+        dong.append(f"{ten} | {TAB[tab]} | {k['id']}: " + ", ".join(a["ten"] for a in nhom))
+        loi = canh_bao(k, nhom, loai, cat)
+        dong += [f"   CHECK: {l}" for l in loi]
+        can_xem += len(loi)
+        bao(i, len(trang))
+    return dong, can_xem

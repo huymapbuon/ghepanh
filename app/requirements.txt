@@ -1,0 +1,7 @@
+pillow>=10
+pillow-heif
+numpy
+opencv-python-headless>=4.8
+onnxruntime>=1.16
+pywebview>=6.0; sys_platform == "darwin"
+pyobjc-framework-Vision; sys_platform == "darwin"
