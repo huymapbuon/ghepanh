@@ -9,11 +9,10 @@ from pathlib import Path
 
 NHA = Path(os.environ.get("GHEPANH_HOME", Path.home() / ".ghepanh"))
 F_CD = NHA / "caidat.json"
-KHO_GOC = "huymapbuon/ghepanh"  # noi tai ban moi mac dinh tren GitHub
 MAC_DINH = {
     "thu_muc_anh": "", "thu_muc_ra": str(Path.home() / "Pictures" / "GhepAnh"), "nen": "#FFFFFF", "max_slide": 10,
     "bleed_mm": 5, "le_mm": 15, "khe_mm": 4, "gay_mm": 20, "tung_trang": False, "icc": "",
-    "gemini_key": "", "gemini_model": "gemini-3.5-flash-lite", "kho_cap_nhat": KHO_GOC, "ngon_ngu": "en",
+    "gemini_key": "", "gemini_model": "gemini-3.5-flash-lite", "ngon_ngu": "en",
 }
 TS = json.loads((Path(__file__).resolve().parent / "thong_so.json").read_text(encoding="utf-8"))
 SO_ANH_TB = {"bai-dang": 4, "carousel": 1.5, "album": 3.5}  # so anh muon co moi bai / moi slide / moi trang doi
@@ -52,7 +51,6 @@ def doc_cd():
         cd = {**MAC_DINH, **json.loads(F_CD.read_text(encoding="utf-8"))}
     except (OSError, ValueError):
         cd = dict(MAC_DINH)
-    cd["kho_cap_nhat"] = cd["kho_cap_nhat"] or KHO_GOC
     NGU = cd["ngon_ngu"]
     shutil.rmtree(NHA / "mo_dau", ignore_errors=True)  # ban truoc luu anh nho o day; tool khong giu anh nao trong thu muc rieng
     return cd
@@ -83,10 +81,6 @@ def sua_cd(cd, khoa, gia_tri):
         gia_tri = str(Path(gia_tri.strip()).expanduser())
         if not Path(gia_tri).is_dir():
             raise Loi(L(f"Folder not found: {gia_tri}", f"Không tìm thấy thư mục: {gia_tri}"))
-    elif khoa == "kho_cap_nhat":
-        gia_tri = re.sub(r"^(https://)?(www\.)?github\.com/", "", gia_tri.strip()).strip("/")
-        if gia_tri and not re.fullmatch(r"[\w.-]+/[\w.-]+", gia_tri):
-            raise Loi(L("Use the account/repository format.", "Nhập theo dạng tài-khoản/kho."))
     elif khoa == "ngon_ngu":
         gia_tri = NGU = "vi" if gia_tri == "vi" else "en"
     elif khoa in ("gemini_key", "gemini_model"):

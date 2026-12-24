@@ -94,8 +94,7 @@ class Phien:
 
     def cap_nhat_tool(self, d):
         """viec: file (goi tren may), xem hoac tai (GitHub), lui (ve ban truoc)."""
-        repo = self.cd["kho_cap_nhat"]
-        ham = {"file": lambda: cn.cai(d["file"]), "xem": lambda: cn.xem_moi(repo), "tai": lambda: cn.cai_tu_xa(repo), "lui": cn.lui}
+        ham = {"file": lambda: cn.cai(d["file"]), "xem": cn.xem_moi, "tai": cn.cai_tu_xa, "lui": cn.lui}
         return {"so": ham[d["viec"]]()}
 
     def kho(self, d):
@@ -422,16 +421,6 @@ class Phien:
             tv.ghi(self.f, self.so)
         return self.the()
 
-    def anh_mo_dau(self, i):
-        """Anh thu i cho man hinh khoi dong, doc thang tu thu muc anh goc cua du an gan nhat. Khong luu lai."""
-        from phan_tich import SRGB_ICC, mo_anh
-        with self.nghen:
-            im = mo_anh(tv.anh_tieu_bieu()[i], (700, 700))
-        im.thumbnail((700, 700))
-        b = BytesIO()
-        im.save(b, "JPEG", quality=80, icc_profile=SRGB_ICC)
-        return b.getvalue()
-
     def ghi_trang_thai(self, d):
         """Gom moi lua chon hien tai vao self.so["hien_tai"]."""
         import canh
@@ -719,8 +708,6 @@ class May(BaseHTTPRequestHandler):
             return self.tra(200, "text/html; charset=utf-8", TRANG.read_text(encoding="utf-8").replace("__KHOA__", KHOA).replace("__NGU__", viec.NGU).encode())
         try:
             _, loai, i = u.path.split("/")
-            if loai == "mo":
-                return self.tra(200, "image/jpeg", P.anh_mo_dau(int(i)))
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
         except (ValueError, KeyError, IndexError, TypeError, OSError):
             self.tra(404, "text/plain", b"")

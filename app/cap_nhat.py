@@ -1,4 +1,4 @@
-"""Cap nhat code cua tool tu file ghepanh.zip tren may, hoac tu trang phat hanh GitHub cua nguoi dung.
+"""Cap nhat code cua tool tu file ghepanh.zip tren may, hoac tu trang phat hanh GitHub (KHO).
 Chi chay khi nguoi dung bam. Ban moi nam rieng trong ~/.ghepanh/ban, ban cu giu nguyen de lui ve."""
 import hashlib
 import json
@@ -17,6 +17,7 @@ DAY = Path(__file__).resolve().parent
 BAN = viec.NHA / "ban"
 F = viec.NHA / "tinh_trang.json"
 GITHUB = "https://github.com"
+KHO = "huymapbuon/ghepanh"
 
 thu_tu = lambda so: tuple(int(v) for v in so.split("."))
 
@@ -111,28 +112,26 @@ def cai(f):
 
 
 # ---------- tu xa ----------
-def _tai(repo, ten, f):
-    if not repo:
-        raise viec.Loi(viec.L("Enter the GitHub repository first.", "Nhập kho GitHub trước."))
-    dia_chi = f"{GITHUB}/{repo}/releases/latest/download/{ten}"
+def _tai(ten, f):
+    dia_chi = f"{GITHUB}/{KHO}/releases/latest/download/{ten}"
     try:
         with urllib.request.urlopen(dia_chi, timeout=30) as r, open(f, "wb") as g:
             shutil.copyfileobj(r, g)
     except urllib.error.HTTPError as e:
-        raise viec.Loi(viec.L(f"No release found at {repo}, or the repository is private.", f"Không có bản phát hành ở {repo}, hoặc kho đang để riêng tư.") if e.code == 404 else f"GitHub: HTTP {e.code}")
+        raise viec.Loi(viec.L(f"The update server is not responding (HTTP {e.code}). Try again later.", f"Máy chủ cập nhật không phản hồi (HTTP {e.code}). Thử lại sau."))
     except OSError as e:
         raise viec.Loi(viec.L("Download failed. Check your connection.", "Tải không thành công. Kiểm tra kết nối mạng.") + f" ({getattr(e, 'reason', e)})")
 
 
-def xem_moi(repo):
+def xem_moi():
     """So ban moi nhat tren GitHub, rong neu dang dung ban moi nhat."""
     with tempfile.TemporaryDirectory() as d:
-        _tai(repo, "ban.json", f := Path(d) / "ban.json")
+        _tai("ban.json", f := Path(d) / "ban.json")
         b = _kiem_ban(_doc(f, None))
     return b["so"] if thu_tu(b["so"]) > thu_tu(SO) else ""
 
 
-def cai_tu_xa(repo):
+def cai_tu_xa():
     with tempfile.TemporaryDirectory() as d:
-        _tai(repo, "ghepanh.zip", f := Path(d) / "ghepanh.zip")
+        _tai("ghepanh.zip", f := Path(d) / "ghepanh.zip")
         return cai(f)

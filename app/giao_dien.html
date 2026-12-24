@@ -40,8 +40,10 @@ h1,h2,h3,p{margin:0}
 #banh{top:14px;right:16px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 #banh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 
-#nut-luu{top:14px;height:48px;border-radius:24px;padding:0 20px;font-weight:600}
-#so-luu{top:14px;height:48px;border-radius:24px;padding:0 18px;display:flex;align-items:center;gap:9px;max-width:calc(100vw - var(--ben) - 790px)}
+#nut-luu{top:21px;height:34px;border-radius:17px;padding:0 13px 0 10px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+#nut-luu[hidden],#so-luu[hidden]{display:none}
+#nut-luu svg,#so-luu svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#so-luu{top:21px;height:34px;border-radius:17px;padding:0 13px;font-size:12px;display:flex;align-items:center;gap:7px;max-width:calc(100vw - var(--ben) - 790px)}
 #so-luu b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #so-luu span{color:var(--phu);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:1300px){#so-luu b{display:none}}
@@ -201,6 +203,11 @@ body.keo,body.keo *{cursor:grabbing!important;-webkit-user-select:none;user-sele
 
 dialog{color:var(--chu)}
 #cai{border:0;border-radius:24px;padding:22px;width:360px;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
+#ban>.hang{justify-content:space-between;align-items:center}
+#ban>.hang .ten{margin:0}
+#ban details{margin-top:10px}
+#ban summary{color:var(--phu);font-size:12px;cursor:pointer}
+#ban details .hang{margin-top:9px;flex-wrap:wrap}
 #cai h2{font-size:17px;margin-bottom:16px}
 #cai::backdrop,#ls::backdrop{background:#0005}
 #ls,#da{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
@@ -261,7 +268,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #khay .dai button.nham{box-shadow:0 0 0 3px var(--chon)}
 #khay .hang{margin-bottom:9px}
 #giup{top:14px;right:76px;width:48px;height:48px;border-radius:50%;font-size:18px;font-weight:600}
-#nut-luu{right:136px}#so-luu{right:auto;right:calc(136px + var(--luu,120px) + 12px)}
+#nut-luu{right:136px}#so-luu{right:auto;right:calc(136px + var(--luu,70px) + 8px)}
 #hd{border:0;border-radius:24px;padding:0;width:min(860px,calc(100vw - 80px));height:min(620px,calc(100vh - 80px));background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #hd[open]{display:grid;grid-template-columns:200px 1fr;grid-template-rows:1fr auto}
 #hd::backdrop{background:#0005}
@@ -278,24 +285,22 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #hd-nd dd{font-weight:400;max-width:56ch}
 #hd-duoi{padding:12px 28px 20px;display:flex;justify-content:flex-end}
 /* ---- man hinh khoi dong ---- */
-#mo-dau{position:fixed;inset:0;z-index:99;background:#121214;overflow:hidden;color:#f6f6f4;cursor:default}
-#mo-dau .den{position:absolute;left:50%;top:-22vh;width:120vmax;height:150vh;margin-left:-60vmax;transform-origin:50% 0;pointer-events:none;
-  background:conic-gradient(from 180deg at 50% 0,transparent -17deg,#ffe9b02e -9deg,#fff4d85c 0deg,#ffe9b02e 9deg,transparent 17deg);filter:blur(18px)}
-#mo-dau i{position:absolute;overflow:hidden;background:linear-gradient(160deg,#4a4a4e,#242427 60%,#39343a);box-shadow:0 18px 50px #0009,inset 0 0 0 1px #ffffff26}
-#mo-dau i::before{content:"";position:absolute;inset:0;background:var(--anh) 50% 30%/cover no-repeat}
-#mo-dau i::after{content:"";position:absolute;inset:0;background:var(--mau);opacity:var(--phu-mau,0)}
-#mo-dau svg{position:absolute;fill:none;stroke:#1b1b1d;stroke-width:26;stroke-linecap:round}
-#mo-dau h1{position:absolute;left:0;right:0;margin:0;text-align:center;font-size:clamp(34px,4.6vw,60px);font-weight:650;letter-spacing:-.035em;line-height:1.15}
+#mo-dau{position:fixed;inset:0;z-index:99;background:#121214;color:#f6f6f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:default;transition:opacity .25s}
+#mo-dau.het{opacity:0}
+#mo-dau svg{height:112px}
+#mo-dau h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em}
+#mo-dau svg,#mo-dau h1{animation:mo-ra .35s ease-out both}
+@keyframes mo-ra{from{opacity:0}}
 </style>
 </head>
 <body>
-<div id="mo-dau" aria-hidden="true"><div class="den"></div></div>
+<div id="mo-dau" aria-hidden="true"><svg viewBox="0 0 500 560"><rect width="284" height="560" rx="30" fill="#f6f6f4"/><rect x="320" width="180" height="262" rx="30" fill="#a3a3a4"/><rect x="320" y="298" width="180" height="262" rx="30" fill="#ffc21f"/><g fill="none" stroke="#1b1b1d" stroke-width="26"><circle cx="110" cy="264" r="62"/><circle cx="174" cy="296" r="62"/></g></svg><h1>Ghép ảnh</h1></div>
 <main id="vung" tabindex="-1"></main>
 
 <nav class="kinh" id="buoc"><div class="gat">
   <button data-v="1"><i>1</i><span data-l="Nhập">Import</span></button><button data-v="2"><i>2</i><span data-l="Thư viện">Library</span></button><button data-v="3"><i>3</i><span data-l="Dàn trang">Layout</span></button><button data-v="4"><i>4</i><span data-l="Xuất">Export</span></button></div></nav>
-<button class="kinh" id="so-luu" hidden title="History" data-lt="Lịch sử"><b></b><span></span></button>
-<button class="kinh" id="nut-luu" hidden title="Save Version (⌘S)" data-lt="Lưu phiên bản (⌘S)" data-l="Lưu phiên bản">Save Version</button>
+<button class="kinh" id="so-luu" hidden title="History" data-lt="Lịch sử"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5v3.5H7M4 8.5a6.5 6.5 0 1 1-.4 3.2M10 6.8V10l2.4 1.6"/></svg><b></b><span></span></button>
+<button class="kinh" id="nut-luu" hidden title="Save (⌘S)" data-lt="Lưu (⌘S)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3H14l3 3v9.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5z"/><path d="M6.5 3v4.5h6V3M6 17v-5.5h8V17"/></svg><span data-l="Lưu">Save</span></button>
 <button class="kinh" id="giup" title="Help" data-lt="Trợ giúp">?</button>
 <button class="kinh" id="banh" title="Preferences" data-lt="Tùy chọn"><svg viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
 
@@ -385,9 +390,8 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <div class="so"><label for="max_slide" data-l="Số slide tối đa mỗi carousel">Maximum slides per carousel</label><input type="number" id="max_slide" data-cd></div>
   <div class="muc" style="margin-top:14px"><label class="ten" for="gemini_key" data-l="Gemini API Key (tùy chọn)">Gemini API Key (optional)</label><div class="hang"><input type="password" id="gemini_key" autocomplete="off"><button class="nut" id="luu-key" data-l="Lưu">Save</button></div><p class="nhac" id="tin-key"></p></div>
   <div class="muc"><label class="ten" for="gemini_model">Gemini Model</label><input type="text" id="gemini_model" data-cd spellcheck="false"></div>
-  <div class="muc" id="ban"><span class="ten"><span data-l="Phiên bản">Version</span> <b id="so-ban"></b></span>
-    <div class="hang" style="flex-wrap:wrap"><button class="nut" data-cn="xem" data-l="Kiểm tra cập nhật">Check for Updates</button><button class="nut" data-cn="file" data-l="Cài từ file…">Install from File…</button><button class="nut" data-cn="lui"></button></div>
-    <label class="ten" for="kho_cap_nhat" style="margin-top:12px" data-l="Kho cập nhật trên GitHub">GitHub Update Repository</label><input type="text" id="kho_cap_nhat" data-cd spellcheck="false" placeholder="account/repository"><p class="nhac" id="tin-ban"></p></div>
+  <div class="muc" id="ban"><div class="hang"><span class="ten"><span data-l="Phiên bản">Version</span> <b id="so-ban"></b></span><button class="nut" id="ban-moi"></button></div><p class="nhac" id="tin-ban"></p>
+    <details id="ban-khac"><summary data-l="Tùy chọn khác">More Options</summary><div class="hang"><button class="nut" id="ban-file" data-l="Cài từ file…">Install from File…</button><button class="nut" id="ban-lui"></button></div></details></div>
   <button class="chinh" id="dong-cai" data-l="Xong">Done</button></dialog>
 <dialog id="ls"><h2></h2><p class="nhac" id="ls-file" style="overflow-wrap:anywhere"></p>
   <label class="ten" for="ten-moc" style="margin-top:14px" data-l="Tên phiên bản">Version Name</label><div class="hang"><input type="text" id="ten-moc" spellcheck="false"><button class="nut" id="luu-moc" data-l="Lưu">Save</button></div><div id="ls-ds"></div>
@@ -546,8 +550,8 @@ function veTab(){
   $("#tab").replaceChildren(...[["",L("All","Tất cả")],...A.tab].map(([v,t])=>el("button",{"data-v":v,"aria-pressed":tab===v,onclick:()=>{tab=v;chiGoi=false;tang="";boNhac();capNhat();buoc===2?veAnh():veBc();if(buoc===3)chonTrang(oTrang);$("#vung").scrollTop=0}},t,el("span",{textContent:dem(v)}))))}
 const SAO=[0,1,2,3,4,5].map(n=>"★".repeat(n)||L("0 stars","0 sao"));
 function vePheu(){
-  const v=A.anh.map((a,i)=>[a,i]).filter(([a])=>!tab||a.tab===tab),qua=k=>v.filter(([a])=>a.tang>=k).length;
-  $("#pheu").replaceChildren(...[["",L("All Photos","Tất cả ảnh"),v.length],["5",SAO[5],qua(5)],...[4,3,2,1].map(k=>[""+k,SAO[k]+L(" and up"," trở lên"),qua(k)]),["0",SAO[0],v.length-qua(1)]].map(([k,t,n])=>
+  const v=A.anh.map((a,i)=>[a,i]).filter(([a])=>!tab||a.tab===tab),dem=k=>v.filter(([a])=>a.tang===k).length;
+  $("#pheu").replaceChildren(...[["",L("All Photos","Tất cả ảnh"),v.length],...[5,4,3,2,1,0].map(k=>[""+k,SAO[k],dem(k)])].map(([k,t,n])=>
     el("button",{"aria-pressed":tang===k,onclick:()=>{tang=k;chiGoi=false;boDau();capNhat();veAnh();$("#vung").scrollTop=0}},t,el("span",{textContent:n}))));
   const c=[5,4,3,2,1,0].map(k=>[k,v.filter(([a,i])=>a.tang===k&&chon.has(i)).length]).filter(x=>x[1]);
   $("#pheu-loi").textContent=c.length?L("Selected by rating. ","Đã chọn theo sao. ")+c.map(([k,n])=>`${k}★:\u00a0${n}`).join(", "):L("Nothing selected.","Chưa chọn ảnh nào.")}
@@ -596,7 +600,7 @@ function doi1(i,b){const co=!chon.has(i);co?chon.add(i):chon.delete(i);cu=!!B;
 function veAnh(){
   const khung=document.createDocumentFragment();
   for(const[t,ten]of A.tab)if(!tab||t===tab)A.doan.forEach((g,d)=>{
-    const hien=A.anh.map((a,i)=>[a,i]).filter(([a,i])=>a.tab===t&&a.doan===d&&(!G.xem||chon.has(i)===(G.xem==="co"))&&(!chiGoi||A.goi_y[i])&&(!tang||(tang==="0"?!a.tang:a.tang>=+tang)));if(!hien.length)return;
+    const hien=A.anh.map((a,i)=>[a,i]).filter(([a,i])=>a.tab===t&&a.doan===d&&(!G.xem||chon.has(i)===(G.xem==="co"))&&(!chiGoi||A.goi_y[i])&&(!tang||a.tang===+tang));if(!hien.length)return;
     khung.append(el("section",{className:"doan","data-t":t,"data-d":d},el("h2",{},tab?g:`${ten}, ${g}`,el("span",{textContent:demDoan(t,d)}),el("button",{className:"nut",textContent:L("Mark All","Đánh dấu tất cả"),onclick:()=>{hien.forEach(([,i])=>dau.add(i));veDauAnh()}})),
       el("div",{className:"luoi-anh"},...hien.map(([a,i])=>{
         const o=el("button",{className:"anh"+(chon.has(i)?" co":""),"data-i":i,title:`${a.ten} ${a.ly_do||SAO[a.tang]}`,"aria-pressed":chon.has(i),"aria-label":a.ten,style:`--tl:${Math.min(2.2,Math.max(.5,a.tl))}`,onclick:e=>bamAnh(e,i,o)},theAnh(hinh("thu",i,A.lan)),el("b"));
@@ -796,10 +800,10 @@ $("#kho").onchange=$("#tu-nhap").onchange=async()=>{await xemKho();await doiKhuo
 $("#co-anh").oninput=e=>document.body.style.setProperty("--cao",e.target.value+"px");document.body.style.setProperty("--cao","150px");
 $$("[data-chon]").forEach(b=>b.onclick=()=>chonNoi(b.dataset.chon));
 $("#nguon").onchange=thu(async e=>{await goiLuu();await luuCd("thu_muc_anh",e.target.value);boCu()});$("#dich").onchange=thu(async e=>{await luuCd("thu_muc_ra",e.target.value);tin("")});
-$$("[data-cd]").forEach(e=>e.onchange=thu(async()=>{await luuCd(e.id,e.value);if(!["gemini_model","kho_cap_nhat"].includes(e.id)){await xemKho();if(e.id!=="max_slide")await doiKhuon()}}));
+$$("[data-cd]").forEach(e=>e.onchange=thu(async()=>{await luuCd(e.id,e.value);if(e.id!=="gemini_model"){await xemKho();if(e.id!=="max_slide")await doiKhuon()}}));
 $("#tung_trang").onchange=thu(async e=>{await luuCd("tung_trang",!!e.target.value);await xemKho();await doiKhuon()});
 $("#he-mau").onchange=thu(async e=>{const c=D.cd.icc;try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho();if(c!==D.cd.icc)await doiKhuon()}});
-$("#banh").onclick=()=>{veBan();$("#tin-ban").textContent="";$("#tin-key").textContent="";$("#cai").showModal()};$("#dong-cai").onclick=()=>$("#cai").close();
+$("#banh").onclick=()=>{veBan();$("#tin-key").textContent="";$("#cai").showModal()};$("#dong-cai").onclick=()=>$("#cai").close();
 /* doi ngon ngu: luu, tai lai giao dien roi mo lai dung du an, khong chay man hinh khoi dong */
 $("#ngon_ngu").onchange=async e=>{const v=e.target.value;try{if(dang)throw Error(L("Wait for the current task to finish.","Đợi tác vụ hiện tại xong."));await goiLuu();await goi("cai-dat",{khoa:"ngon_ngu",gia_tri:v});location.hash=soLuu?encodeURIComponent(soLuu.file):"-";location.reload()}catch(x){$("#cai").close();e.target.value=NGU;tin(x.message)}};
 
@@ -818,7 +822,7 @@ const HD=[
     [L("Selection","Chọn ảnh"),L("Auto Select picks enough photos for the number of posts, slides or spreads. Use All keeps every photo.","Tự động chọn lấy đủ ảnh cho số bài, slide hoặc trang đôi. Dùng tất cả giữ mọi ảnh.")]]],
   [L("Library","Thư viện"),L("Decide which photos go into the layout.","Quyết định ảnh nào vào bố cục."),[
     [L("Select","Chọn ảnh"),L("Click a photo to select or deselect it.","Bấm ảnh để chọn hoặc bỏ chọn.")],
-    [L("Star ratings","Xếp hạng sao"),L("Photos are rated from 5 stars, the strongest, down to 0. Use Filter to see a rating and up. Photos with 0 stars show the reason, a duplicate or a blurry shot, and can still be selected.","Ảnh được xếp từ 5 sao, đẹp nhất, xuống 0 sao. Dùng Bộ lọc để xem từ một mức sao trở lên. Ảnh 0 sao có ghi lý do, bị trùng hoặc bị mờ, và vẫn chọn lại được.")],
+    [L("Star ratings","Xếp hạng sao"),L("Photos are rated from 5 stars, the strongest, down to 0. Use Filter to see the photos of one rating. Photos with 0 stars show the reason, a duplicate or a blurry shot, and can still be selected.","Ảnh được xếp từ 5 sao, đẹp nhất, xuống 0 sao. Dùng Bộ lọc để xem ảnh của từng mức sao. Ảnh 0 sao có ghi lý do, bị trùng hoặc bị mờ, và vẫn chọn lại được.")],
     [L("Move to a collection","Chuyển bộ sưu tập"),L("Drag a photo onto a collection at the top. To move several, ⌘-click or ⇧-click them first, then press 1 to 4.","Kéo ảnh lên bộ sưu tập ở phía trên. Nhiều ảnh thì ⌘ bấm hoặc ⇧ bấm trước, rồi nhấn 1 đến 4.")],
     [L("Suggestions","Gợi ý"),L("Yellow labels mark photos that may belong elsewhere. Click a label to accept it.","Nhãn vàng là ảnh có thể thuộc nơi khác. Bấm nhãn để đồng ý.")],
     [L("Loupe view","Xem phóng to"),L("Press Space on a photo. Use ← → to browse and Enter to select.","Nhấn Space trên ảnh. Dùng ← → để xem tiếp, Enter để chọn.")]]],
@@ -840,56 +844,33 @@ const HD=[
     [L("Print","In ấn"),L("Set bleed, margin, fold and CMYK profile in Layout, following your print lab.","Đặt bleed, lề, gáy và ICC CMYK ở bước Dàn trang, theo xưởng in.")]]],
   [L("Versions and Storage","Phiên bản và lưu trữ"),L("One .ghp file holds the whole project.","Một file .ghp chứa toàn bộ dự án."),[
     [L("Auto Save","Tự động lưu"),L("Every change is saved within seconds. Restore points are kept as you work.","Mọi thay đổi được lưu sau vài giây. Các mốc khôi phục được giữ trong lúc làm.")],
-    [L("Save Version","Lưu phiên bản"),L("Press ⌘S to name a version. Named versions stay until you delete the project.","Nhấn ⌘S để đặt tên phiên bản. Phiên bản có tên được giữ tới khi xóa dự án.")],
+    [L("Save","Lưu"),L("Click Save or press ⌘S to name a version. Named versions stay until you delete the project.","Bấm Lưu hoặc nhấn ⌘S để đặt tên phiên bản. Phiên bản có tên được giữ tới khi xóa dự án.")],
     [L("Undo","Hoàn tác"),L("⌘Z and ⇧⌘Z, up to 60 steps.","⌘Z và ⇧⌘Z, tối đa 60 bước.")],
     [L("Disk space","Dung lượng"),L("The app never stores copies of your photos. Previews live in memory and are gone when you quit. Photos are written only when you export.","App không lưu bản sao ảnh của bạn. Ảnh xem trước nằm trong bộ nhớ và mất khi thoát. Ảnh chỉ được ghi ra khi bạn xuất.")]]],
   [L("Updates","Cập nhật"),L("Open Preferences to check for a new version.","Mở Tùy chọn để kiểm tra phiên bản mới."),[
-    [L("Check for Updates","Kiểm tra cập nhật"),L("Asks GitHub only when you click it.","Chỉ hỏi GitHub khi bạn bấm.")],
-    [L("Install from File","Cài từ file"),L("Installs an update .zip without internet.","Cài gói .zip khi không có mạng.")],
-    [L("Go back","Quay lại"),L("The earlier version stays available. A version that fails to open is skipped automatically.","Phiên bản trước vẫn còn. Phiên bản không mở được sẽ tự bị bỏ qua.")]]],
+    [L("Check for Updates","Kiểm tra cập nhật"),L("The app looks for updates only when you click. If there is one, click Update, then quit and reopen the app.","App chỉ tìm bản mới khi bạn bấm. Có bản mới thì bấm Cập nhật, rồi thoát và mở lại app.")],
+    [L("Install from File","Cài từ file"),L("In More Options. Installs an update .zip without internet.","Trong Tùy chọn khác. Cài gói .zip khi không có mạng.")],
+    [L("Restore Previous Version","Khôi phục bản trước"),L("In More Options. Returns to the version you used before. A version that fails to open is skipped automatically.","Trong Tùy chọn khác. Quay về bản bạn dùng trước đó. Bản không mở được sẽ tự bị bỏ qua.")]]],
   [L("Shortcuts","Phím tắt"),"",[
-    ["⌘Z / ⇧⌘Z",L("Undo / Redo","Hoàn tác / Làm lại")],["⌘S",L("Save Version","Lưu phiên bản")],["Space",L("Loupe view (Library)","Xem phóng to (Thư viện)")],["1 – 4",L("Move to collection (Library)","Chuyển bộ sưu tập (Thư viện)")],
+    ["⌘Z / ⇧⌘Z",L("Undo / Redo","Hoàn tác / Làm lại")],["⌘S",L("Save","Lưu")],["Space",L("Loupe view (Library)","Xem phóng to (Thư viện)")],["1 – 4",L("Move to collection (Library)","Chuyển bộ sưu tập (Thư viện)")],
     ["Delete",L("Remove photo from the page (Layout)","Bỏ ảnh khỏi trang (Dàn trang)")],["⌥ + "+L("drag edge","kéo cạnh"),L("Resize one frame only (Layout)","Chỉ đổi khung này (Dàn trang)")],["⌘ + "+L("drag","kéo"),L("Move the frame (Layout)","Di chuyển khung (Dàn trang)")],["Esc",L("Deselect","Bỏ chọn")]]]];
 function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x],i)=>el("button",{textContent:x,"aria-pressed":i===k,onclick:()=>veHd(i)})));
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
 
-/* ---- man hinh khoi dong: cac khung anh bay vao thanh bo cuc, thu lai thanh logo. Bam hoac go phim la bo qua ---- */
-(async()=>{
-  if(location.hash)return $("#mo-dau").remove();  /* vua doi ngon ngu */
-  const m=$("#mo-dau"),W=innerWidth,H=innerHeight,g=12,em="cubic-bezier(.22,1,.36,1)",dem=(e,k,o)=>e.animate(k,{fill:"both",easing:em,...o});
-  let xong=false;const het=()=>{if(xong)return;xong=true;dem(m,[{opacity:1,transform:"none"},{opacity:0,transform:"scale(1.06)"}],{duration:420,easing:"ease-out"}).onfinish=()=>m.remove()};
-  addEventListener("pointerdown",het,{once:true});addEventListener("keydown",het,{once:true});
-  /* logo o giua: cung ti le voi icon cua app */
-  const c=Math.min(H*.3,230)/560,X=W/2-250*c,Y=H/2-360*c,logo=[[X,Y,284*c,560*c],[X+320*c,Y,180*c,262*c],[X+320*c,Y+298*c,180*c,262*c]],mau=["#f6f6f4","#a3a3a4","linear-gradient(#ffd64a,#ffb800)"];
-  /* bo cuc day man hinh: [x,y,rong,cao] theo phan tram; ba khung dau se thanh logo */
-  const o=[[26,8,22,60],[50,8,24,36],[50,46,24,46],[2,8,22,34],[2,44,22,48],[76,8,22,50],[76,60,22,32],[26,70,22,22]].map(([x,y,w,h])=>[x*W/100+g/2,y*H/100+g/2,w*W/100-g,h*H/100-g]);
-  const hop=([x,y,w,h],r)=>({left:x+"px",top:y+"px",width:w+"px",height:h+"px",borderRadius:r+"px"});
-  const chu=el("h1",{textContent:"Ghép ảnh",style:`top:${Y+560*c+34}px`}),nhan=el("div",{innerHTML:'<svg viewBox="0 0 284 560"><circle cx="110" cy="264" r="62" pathLength="1"/><circle cx="174" cy="296" r="62" pathLength="1"/></svg>'}).firstChild;
-  Object.assign(nhan.style,{left:X+"px",top:Y+"px",width:284*c+"px",height:560*c+"px"});
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches){logo.forEach((q,i)=>m.append(el("i",{style:`--mau:${mau[i]};--phu-mau:1`},"")));[...m.querySelectorAll("i")].forEach((e,i)=>Object.assign(e.style,hop(logo[i],30*c)));m.append(nhan,chu);return setTimeout(het,700)}
-  dem(m.querySelector(".den"),[{transform:"rotate(-13deg)",opacity:0},{opacity:1,offset:.35},{transform:"rotate(9deg)",opacity:.75}],{duration:2600,easing:"ease-in-out"});
-  const ds=o.map((q,i)=>{const e=el("i",{style:`--mau:${mau[i]||"#0000"}`});Object.assign(e.style,hop(q,14));m.append(e);
-    const dx=(q[0]+q[2]/2-W/2)*.9,dy=(q[1]+q[3]/2-H/2)*.9;dem(e,[{opacity:0,transform:`translate(${dx}px,${dy}px) scale(1.35)`},{opacity:1,transform:"none"}],{duration:820,delay:60+[0,2,3,1,4,5,6,7][i]*45});return e});
-  ds.forEach((e,i)=>e.style.setProperty("--anh",`url("${hinh("mo",i,"")}")`));  /* anh cua tiec gan nhat; chua co tiec nao thi khung de tron */
-  const cho=ms=>new Promise(r=>setTimeout(r,ms));await cho(1150);
-  ds.forEach((e,i)=>{if(i<3){dem(e,[hop(o[i],14),hop(logo[i],30*c)],{duration:760,easing:"cubic-bezier(.65,0,.2,1)"});e.animate([{opacity:0},{opacity:1}],{duration:460,delay:240,fill:"both",pseudoElement:"::after"})}
-    else dem(e,[{opacity:1,transform:"none"},{opacity:0,transform:`translate(${(W/2-o[i][0]-o[i][2]/2)*.35}px,${(H/2-o[i][1]-o[i][3]/2)*.35}px) scale(.8)`}],{duration:480,easing:"ease-in"})});
-  await cho(620);m.append(nhan,chu);
-  nhan.querySelectorAll("circle").forEach((v,i)=>dem(v,[{strokeDasharray:"0 1",opacity:0},{opacity:1,offset:.05},{strokeDasharray:"1 1",opacity:1}],{duration:560,delay:90+i*130}));
-  dem(chu,[{opacity:0,transform:"translateY(16px)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:560,delay:80});
-  await cho(1050);het()})();
-/* ---- cap nhat: chi chay khi bam ---- */
-const veBan=()=>{$("#so-ban").textContent=D.ban.so;const l=$("#ban [data-cn=lui]");l.hidden=!D.ban.truoc;l.textContent=L("Go Back to ","Quay lại ")+D.ban.truoc};
-$$("#ban [data-cn]").forEach(b=>b.onclick=async()=>{
-  const viec=b.dataset.cn,noi=t=>$("#tin-ban").textContent=t,mo=L("Quit (⌘Q) and reopen the app to use it.","Thoát (⌘Q) rồi mở lại app để dùng.");let file;
-  $$("#ban button").forEach(x=>x.disabled=true);
-  try{
-    if(viec==="file"){file=(await goi("chon-file",{goi:true})).file;if(!file)return}
-    noi(viec==="xem"?L("Checking GitHub…","Đang kiểm tra GitHub…"):viec==="tai"?L("Downloading…","Đang tải…"):"");const{so}=await goi("cap-nhat",{viec,file}),x=$("#ban [data-cn=xem],#ban [data-cn=tai]");
-    if(viec==="xem"){if(so){x.dataset.cn="tai";x.textContent=L("Install ","Cài bản ")+so}noi(so?L(`Version ${so} is available.`,`Có phiên bản ${so}.`):L("You are up to date.","Đang dùng phiên bản mới nhất."))}
-    else noi(viec==="lui"?L(`Version ${D.ban.truoc} selected. `,`Đã chọn phiên bản ${D.ban.truoc}. `)+mo:L(`Version ${so} installed. `,`Đã cài phiên bản ${so}. `)+mo)
-  }catch(e){noi(e.message)}finally{$$("#ban button").forEach(x=>x.disabled=false)}});
+/* ---- man hinh khoi dong: logo hien len roi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
+{const m=$("#mo-dau"),het=()=>{m.classList.add("het");setTimeout(()=>m.remove(),250)};if(location.hash)m.remove();else{setTimeout(het,900);addEventListener("pointerdown",het,{once:true});addEventListener("keydown",het,{once:true})}}
+/* ---- cap nhat: chi chay khi bam. Mot nut chinh doi theo tung buoc: kiem tra, cap nhat ---- */
+let banMoi="";  /* so ban moi vua tim thay */
+const noiBan=t=>$("#tin-ban").textContent=t,xongBan=(en,vi)=>{$("#ban-moi").hidden=true;noiBan(L(en+" Quit (⌘Q) and reopen the app.",vi+" Thoát (⌘Q) rồi mở lại app."))};
+const veBan=()=>{$("#so-ban").textContent=D.ban.so;banMoi="";noiBan("");$("#ban-moi").hidden=$("#ban-khac").open=false;$("#ban-moi").textContent=L("Check for Updates","Kiểm tra cập nhật");$("#ban-lui").hidden=!D.ban.truoc};
+const lamBan=async f=>{$$("#ban button").forEach(x=>x.disabled=true);try{await f()}catch(e){noiBan(e.message)}finally{$$("#ban button").forEach(x=>x.disabled=false)}};
+$("#ban-moi").onclick=()=>lamBan(async()=>{
+  if(banMoi){noiBan(L("Downloading…","Đang tải…"));await goi("cap-nhat",{viec:"tai"});return xongBan("Update installed.","Đã cài bản cập nhật.")}
+  noiBan(L("Checking…","Đang kiểm tra…"));banMoi=(await goi("cap-nhat",{viec:"xem"})).so;
+  if(banMoi)$("#ban-moi").textContent=L("Update","Cập nhật");noiBan(banMoi?L(`Version ${banMoi} is available.`,`Có phiên bản ${banMoi}.`):L("You are up to date.","Đang dùng phiên bản mới nhất."))});
+$("#ban-file").onclick=()=>lamBan(async()=>{const{file}=await goi("chon-file",{goi:true});if(file){await goi("cap-nhat",{viec:"file",file});xongBan("Update installed.","Đã cài bản cập nhật.")}});
+hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước"),L("Click again to confirm","Bấm lần nữa để xác nhận"),()=>lamBan(async()=>{await goi("cap-nhat",{viec:"lui"});xongBan("Previous version restored.","Đã khôi phục bản trước.")}));
 $("#luu-key").onclick=thu(async()=>{await luuCd("gemini_key",$("#gemini_key").value);$("#gemini_key").value="";$("#tin-key").textContent=D.co_key?L("Key saved.","Đã lưu key."):L("Key removed.","Đã xóa key.")});
 thu(async()=>{dienCd(await goi("dau"));dienKho();await xemKho();goiY();sang(1);const mo=decodeURIComponent(location.hash.slice(1));if(mo)history.replaceState(null,"",location.pathname+location.search);if(mo.length>1)moDuAn(mo);else if(D.mo_ngay)moDuAn(D.mo_ngay)})();
 </script>

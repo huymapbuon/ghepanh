@@ -50,7 +50,7 @@ Giao diện mặc định là tiếng Anh. Đổi sang tiếng Việt trong **Pr
 ```
 
 - Tên thư mục và file luôn không dấu, ngày theo dạng năm-tháng-ngày để tự xếp đúng thứ tự.
-- App tự lưu sau mỗi thao tác. **Save Version** (⌘S) đặt tên cho một phiên bản để quay lại sau.
+- App tự lưu sau mỗi thao tác. **Save** (⌘S) đặt tên cho một phiên bản để quay lại sau.
 - Dự án của bản trước (`.ghepanh`) mở ra sẽ được đổi sang `.ghp` và tên không dấu.
 - Muốn lên Google Drive: cài Google Drive cho máy tính rồi chọn một thư mục trong Drive ở mục Location.
 - Mỗi lần xuất có `report.txt`: ảnh nào ở đâu, ảnh nào bị loại và vì sao, chỗ nào cần kiểm tra (tìm chữ `CHECK`).
@@ -76,10 +76,10 @@ App xếp hạng riêng từng bộ sưu tập, nên bộ ít ảnh không bị 
 | Mức | Trong số ảnh không lỗi |
 |---|---|
 | ★★★★★ | 5% đẹp nhất |
-| ★★★★ trở lên | 15% |
-| ★★★ trở lên | 35% |
-| ★★ trở lên | 65% |
-| ★ trở lên | tất cả |
+| ★★★★ | 10% |
+| ★★★ | 20% |
+| ★★ | 30% |
+| ★ | 35%, phần còn lại |
 | 0 sao | chỉ ảnh trùng trong một loạt bấm và ảnh mờ, nhòe rõ |
 
 Ảnh mờ là ảnh có độ nét chưa bằng một phần tư mức giữa của cả buổi. Ảnh nhòe nhẹ không bị 0 sao, chỉ bị xếp ít sao hơn. Phần nào của buổi tiệc cũng có ảnh ở mức cao. Bộ sưu tập ít ảnh thì có tối thiểu 1 tấm 5 sao, 2 tấm từ 4 sao và 3 tấm từ 3 sao.
@@ -118,7 +118,7 @@ Khổ tự nhập là khổ **một trang**, không phải khổ khi mở ra. T�
 
 ## Cập nhật
 
-Mở **Preferences**, bấm **Check for Updates**. App chỉ hỏi GitHub khi bạn bấm. Không có mạng thì dùng **Install from File…** với file `ghepanh.zip`.
+Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **Update**. App chỉ hỏi GitHub khi bạn bấm. Trong **More Options** có **Install from File…** (file `ghepanh.zip`, dùng khi không có mạng) và **Restore Previous Version**.
 
 App kiểm từng file trong gói trước khi cài. Cài xong thì thoát (⌘Q) rồi mở lại. Phiên bản không mở được thì app tự về bản trước. Phiên bản nào đổi cả thư viện đi kèm thì app báo cài lại bằng `.dmg`.
 

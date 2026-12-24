@@ -321,16 +321,6 @@ def tim(thu_muc):
     return f
 
 
-def anh_tieu_bieu():
-    """Duong dan tam anh dang dung cua du an gan nhat, rai deu tu dau den cuoi tiec. Chi doc, khong chep."""
-    ds = danh_sach()
-    if not ds or not Path(ds[0]["thu_muc"]).is_dir():
-        return []
-    d = doc(ds[0]["file"])
-    dung = [Path(d["thu_muc"]) / d["anh"][i] for i in (d["hien_tai"] or {}).get("chon", [])]
-    return [dung[i * len(dung) // 8] for i in range(8)] if len(dung) >= 8 else dung
-
-
 # ---------- ghi ket qua vao du an ----------
 def thay_ban_xuat(du_an, ten, tam):
     """Dua ban vua xuat (dang o thu muc tam) vao Xuat file. Ban truoc do chuyen sang Ban cu, khong xoa."""
