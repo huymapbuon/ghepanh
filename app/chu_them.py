@@ -81,9 +81,11 @@ def _duong(uon, w, cao):
         ds = [(w / 2 * math.sin(a), h / 2 - h / 2 * math.cos(a)) for a in (i * math.tau / 720 for i in range(720))]
     elif uon == "tim":
         ds = [(16 * math.sin(a) ** 3, -(13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))) for a in (i * math.tau / 720 for i in range(720))]
+        ds = [tuple(sum(ds[(i + j) % 720][c] for j in range(-48, 49, 4)) / 25 for c in (0, 1)) for i in range(720)]  # tron bot khe tren va mui duoi, de chu khong de len nhau
         tren, duoi = min(y for _, y in ds), max(y for _, y in ds)
-        h = w * cao * (duoi - tren) / 32
-        ds = [(x * w / 32, (y - tren) / (duoi - tren) * h) for x, y in ds]
+        rong = 2 * max(x for x, _ in ds)
+        h = w * cao * (duoi - tren) / rong
+        ds = [(x * w / rong, (y - tren) / (duoi - tren) * h) for x, y in ds]
     else:
         h = w * cao * (1.3 if uon == "vom" else 1)
         r, g = (min(w / 2, h), 0) if uon == "vom" else (min(w, h) * .14,) * 2  # goc tren, goc duoi
@@ -270,9 +272,13 @@ def ve(to, k, t, nhap=False):
         ti = math.sqrt(4 * to.width * to.height / (W * H))
         return _ve_to(to, k, t, ti)
     if t["toi"]:
-        g = math.radians(t["g"])
-        rw, rh = abs(w * math.cos(g)) + abs(h * math.sin(g)), abs(w * math.sin(g)) + abs(h * math.cos(g))
-        chu._lam_toi(to, [x0 + (w - rw) / 2, y0 + (h - rh) / 2, x0 + (w + rw) / 2, y0 + (h + rh) / 2], .05 * don_vi(k))
+        thang = [(x, x + f.getlength(c)) for c, x, _, g in ds if g is None and c]  # chi phu duoi cho co chu, khong phu ca khoi
+        tu, den = (min(x for x, _ in thang), max(x for _, x in thang)) if thang else (0, w)
+        g, tx, ty = math.radians(t["g"]), (tu + den) / 2 - w / 2, -.025 * co if thang else 0
+        rong, cao = den - tu, h - .05 * co if thang else h
+        rw, rh = abs(rong * math.cos(g)) + abs(cao * math.sin(g)), abs(rong * math.sin(g)) + abs(cao * math.cos(g))
+        tx, ty = x0 + w / 2 + tx * math.cos(g) + ty * math.sin(g), y0 + h / 2 - tx * math.sin(g) + ty * math.cos(g)
+        chu._lam_toi(to, [tx - rw / 2, ty - rh / 2, tx + rw / 2, ty + rh / 2], .05 * don_vi(k))
     for mau, mat in _cac_lop(t, f, ds, x0 - a, y0 - b, co, W, H):
         x, y = a, b
         if t["g"]:
