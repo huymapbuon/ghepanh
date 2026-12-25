@@ -1,10 +1,14 @@
-"""Goi y cau cho trang chu, lay tu kho cau_chu.json. App chi dua ra de chon, khong bao gio tu dien."""
+"""Goi y cau cho trang chu, lay tu kho cau_chu.json. Tu dat san cau hop boi canh, nguoi dung thay luc nao cung duoc."""
 import json
 import random
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+
 LUC = {"lam-le": ("le", "nhan", "gia-tien", "ruoc-dau"), "cuoi-tiec": ("tiec", "nhay", "sau-tiec", "khach"), "decor": ("chi-tiet",), "backdrop": ("chi-tiet",)}  # tab cua trang: thoi diem hop voi tab do
+THOI_DIEM = ("chung", "chuan-bi", "gia-tien", "ruoc-dau", "le", "nhan", "tiec", "nhay", "ngoai-canh", "chi-tiet", "khach")  # dung thu tu cot dau cua models/luc.npy
+CHAC, CHAC_TAB, LA = .55, .45, .24  # do tren 12 anh cuoi that va it anh mau: duoi muc nay thi coi nhu khong ro. CHAC_TAB khi tab cua trang cung noi vay. LA: khong giong cau nao
 NGUON = ("Ca dao", "Tục ngữ")
 
 
@@ -41,13 +45,48 @@ def _dat(c, s, m):
     return d
 
 
-def goi_y(c, giong, bac, tab, n=60):
-    """n cau hop trang chu c, xao tron, cau hop thoi diem cua tab len truoc: [{cau, chu {truong: chu}, nguon, that}]."""
+def thoi_diem(anh, tab):
+    """Cac anh nay chup luc nao trong THOI_DIEM. Khong ro thi "chung"."""
+    if not anh:
+        return "chung"
+    mau = np.load(Path(__file__).with_name("models") / "luc.npy")  # cot dau la so thoi diem, con lai la cau tieng Anh mo ta, tinh san thanh vector nhu tab.npy
+    D = np.stack([a["v"] for a in anh]) @ mau[:, 1:].T
+    S = 50 * np.array([np.sort(D[:, mau[:, 0] == t], 1)[:, -2:].mean() for t in range(len(THOI_DIEM))])
+    p = np.exp(S - S.max())
+    t = THOI_DIEM[int(p.argmax())]
+    return t if D.max(1).mean() >= LA and 1 / p.sum() >= (CHAC_TAB if t in LUC.get(tab, ()) else CHAC) else "chung"
+
+
+def goi_y(c, giong, bac, tab, luc="chung", n=60):
+    """n cau hop trang chu c, xao tron, cau hop thoi diem luc (khong ro thi theo tab) len truoc: [{cau, chu {truong: chu}, nguon, that}]."""
+    uu = LUC.get(tab, ()) if luc == "chung" else (luc,)
     ra = []
     for m in kho():
         if m["giong"] == giong:
             s = m.get("bac", m["c"]) if bac else m["c"]
             d = _dat(c, s, m)
             if d:
-                ra.append((random.random() - (.5 if m["luc"] in LUC.get(tab, ()) else 0), {"cau": s, "chu": d, "nguon": m.get("nguon", ""), "that": bool(m.get("that"))}))
+                ra.append((random.random() - (.5 if m["luc"] in uu else 0), {"cau": s, "chu": d, "nguon": m.get("nguon", ""), "that": bool(m.get("that"))}))
     return [x for _, x in sorted(ra, key=lambda x: x[0])[:n]]
+
+
+def tu_dat(c, giong, bac, luc, da_dung):
+    """Trang chu c voi mot cau dat san. c["tu"] = {truong: chu} nho cau do: con nguyen thi doi loai trang van dat lai duoc, nguoi dung da sua thi thoi.
+    Chi lay cau co "tu" trong kho, la cau dung voi dam cuoi nao cung duoc; truong da co chu, hoac nguoi dung da xoa trong, thi khong dien."""
+    d, tu = dict(c["d"]), c.get("tu", {})
+    cu = set()
+    if tu and all(d.get(m) == s for m, s in tu.items()):
+        cu = {" ".join(s for s in tu.values() if s not in NGUON)}
+        d = {m: s for m, s in d.items() if m not in tu}
+    ra = []
+    for m in kho():
+        s = m.get("bac", m["c"]) if bac else m["c"]
+        if m.get("tu") and (s in cu or m["giong"] == giong and m["luc"] in (luc, "chung")):
+            x = _dat({**c, "d": d}, s, m)
+            if x and not any(t in d for t in x):
+                ra.append((s not in cu, s in da_dung, m["luc"] != luc, random.random(), s, x))  # cau dang co, roi cau chua dung hop thoi diem, roi cau chung
+    moi = {**{t: v for t, v in c.items() if t != "tu"}, "d": d}
+    if ra:
+        x = min(ra)[-1]
+        moi.update(d={**d, **x}, tu=x)
+    return moi
