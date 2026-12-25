@@ -177,3 +177,74 @@ def test_nen_rieng_cua_trang_di_theo_trang(anh, tmp_path):
     assert not any(cac(q))
     with pytest.raises(viec.Loi):
         q.sua_trang({"viec": "nen", "i": 1, "nen": "sen"})
+
+
+# ---------- cap nhat app: file cua ban truoc ----------
+def ve_ban_1_0(f, hong=False):
+    """Bien file save thanh file ban 1.0 ghi. hong: ban 1.0 da mo lai album, bien thanh trang don roi luu de len."""
+    d = json.loads(f.read_text(encoding="utf-8"))
+    d["phien_ban"] = 5
+    for s in d["hien_tai"]["san_pham"].values():
+        if hong:
+            s["bo_cuc"] = [["BD01-001", b[1][:1], b[2]] for b in s["bo_cuc"]]
+    f.write_text(json.dumps(d), encoding="utf-8")
+    sua_file(f, ghi_loai_nhu_ban_1_0)
+    return f.read_bytes()
+
+
+def mo_luu(anh, f):
+    """Nhu giao dien: mo xong la luu ngay."""
+    p = mo(anh, f)
+    kq = p.viec["kq"]
+    luu(p)
+    return p, kq
+
+
+def test_du_an_ban_truoc_duoc_sao_luu_mot_lan(anh, tmp_path):
+    cu = dung(anh, tmp_path, ALBUM)
+    f = luu(cu)
+    goc = ve_ban_1_0(f)
+    p, kq = mo_luu(anh, f)
+    ban_sao = list((f.parent / "Previous").rglob("*.tfp"))
+    assert [b.read_bytes() for b in ban_sao] == [goc] and ban_sao[0].parent == f.parent / kq["sao_luu"] and not kq["album_lanh"]
+    assert xem(p) == xem(cu)
+    p, kq = mo_luu(anh, f)
+    assert not kq["sao_luu"] and list((f.parent / "Previous").rglob("*.tfp")) == ban_sao
+    moc = [m for m in p.so["lich_su"] if m["viec"] in ("Before the app update", "Trước khi cập nhật app")]
+    assert len(moc) == 1
+    sua_khung(p)
+    p.quay_lai(moc[0])
+    assert xem(p) == xem(cu)
+    q = phien(anh, tmp_path)
+    q.mo_du_an({"file": str(ban_sao[0])})
+    doi(q)  # mo thang ban sao: du an rieng, du an moi khong bi tao trong Previous
+    assert xem(q) == xem(cu) and q.f == ban_sao[0] and q.cd["thu_muc_ra"] == str(tmp_path)
+
+
+def test_album_ban_1_0_lam_hong_lay_lai_duoc(anh, tmp_path):
+    cu = dung(anh, tmp_path, ALBUM)
+    f = luu(cu)
+    ve_ban_1_0(f, hong=True)
+    p, kq = mo_luu(anh, f)
+    assert kq["album_lanh"] and xem(p) != xem(cu)
+    for i in range(30):  # lam tiep lau, cac ban auto save day nhau ra
+        p.so["hien_tai"]["buoc_thu"] = i
+        cua_so.tv.them_moc(p.so, "Auto")
+    p.quay_lai(kq["album_lanh"])
+    assert xem(p) == xem(cu)
+
+
+def test_khong_sao_luu_duoc_thi_khong_ghi(anh, tmp_path):
+    f = luu(dung(anh, tmp_path, ALBUM))
+    goc = ve_ban_1_0(f)
+    (f.parent / "Previous").write_text("")
+    with pytest.raises(viec.Loi):
+        cua_so.tv.ghi(f, cua_so.tv.doc(f))
+    assert f.read_bytes() == goc
+
+
+def test_doi_ten_khong_mo_van_sao_luu(anh, tmp_path):
+    f = luu(dung(anh, tmp_path, ALBUM))
+    goc = ve_ban_1_0(f)
+    cua_so.Phien().sua_danh_sach({"file": str(f), "viec": "doi-ten", "ten": "Khac"})
+    assert [b.read_bytes() for b in tmp_path.rglob("Previous/*/*.tfp")] == [goc]
