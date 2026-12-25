@@ -19,9 +19,8 @@ def doi(p, i, loai=None, **chu_):
 @pytest.fixture()
 def bai(anh, tmp_path):
     p = dung(anh, tmp_path, BAI)
-    p.sua_trang({"viec": "xoa-trang", "i": 1})  # de co anh chua dung
-    p.sua_trang({"viec": "xoa-trang", "i": 1})
-    p.sua_trang({"viec": "xoa-trang", "i": 1})
+    while len(p.sp.trang) > 1:  # de co anh chua dung
+        p.sua_trang({"viec": "xoa-trang", "i": 1})
     return p
 
 
