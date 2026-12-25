@@ -106,14 +106,19 @@ def tong_mau(rgb):
     return float(sang / 2.55), float(am - 128), bool(max(sa, sb) < 2)
 
 
-def tam_nong(pb):
-    """Tam vung nong nhat (x, y tu 0 den 1) cua ban do chu y. Khong dung khung bao cua Vision: khung do rong toi 2/3 anh, tam cua no lech han."""
+def doc_pb(pb, kieu):
+    """CVPixelBuffer mot kenh thanh mang."""
     Quartz.CVPixelBufferLockBaseAddress(pb, 1)
     try:
         w, h, dong = Quartz.CVPixelBufferGetWidth(pb), Quartz.CVPixelBufferGetHeight(pb), Quartz.CVPixelBufferGetBytesPerRow(pb)
-        m = np.frombuffer(bytes(Quartz.CVPixelBufferGetBaseAddress(pb).as_buffer(dong * h)), np.float32).reshape(h, -1)[:, :w]
+        return np.frombuffer(bytes(Quartz.CVPixelBufferGetBaseAddress(pb).as_buffer(dong * h)), kieu).reshape(h, -1)[:, :w]
     finally:
         Quartz.CVPixelBufferUnlockBaseAddress(pb, 1)
+
+
+def tam_nong(pb):
+    """Tam vung nong nhat (x, y tu 0 den 1) cua ban do chu y. Khong dung khung bao cua Vision: khung do rong toi 2/3 anh, tam cua no lech han."""
+    m = doc_pb(pb, np.float32)
     if m.max() <= 0:
         return None
     m = np.where(m > .6 * m.max(), m, 0)
