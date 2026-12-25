@@ -1,18 +1,19 @@
 """Mau phong su: giay va chu tren trang anh."""
 import pytest
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 from test_mo_lai import ALBUM, BAI, CAROUSEL, anh, dung, luu, mo  # noqa: F401  (nap truoc: dat duong dan toi app)
 import chu
 import dan_trang as dt
 import phan_tich
+import viec
 
 LOAI = list(chu.cac_loai("phong-su"))
-O = {"p1": 4, "p2": 2, "p3": 6, "p4": 9, "p5": 3, "p6": 7}
+O = {"p1": 4, "p2": 2, "p3": 6, "p4": 9, "p5": 3, "p6": 7, "p7": 10, "p8": 6, "p9": 8, "p11": 4, "p12": 4, "p13": 8, "p14": 5, "p15": 3, "p16": 4, "p17": 4, "p18": 6}
 
 
-def doi(p, i, loai=None, **chu_):
-    p.sua_trang({"viec": "chu", "i": i, "kieu": "phong-su", **({"loai": loai} if loai else {}), "chu": chu_})
+def doi(p, i, loai=None, kieu="phong-su", **chu_):
+    p.sua_trang({"viec": "chu", "i": i, "kieu": kieu, **({"loai": loai} if loai else {}), "chu": chu_})
     return p.sp.trang[i]
 
 
@@ -25,14 +26,18 @@ def bai(anh, tmp_path):
 
 
 @pytest.mark.parametrize("nhan", (BAI, CAROUSEL, ALBUM), ids=("bai", "carousel", "album"))
-@pytest.mark.parametrize("loai", LOAI)
-def test_luu_mo_lai(anh, tmp_path, nhan, loai):
+@pytest.mark.parametrize("kieu, loai", [(k, l) for k in chu.TAI_CHO for l in chu.TAI_CHO[k]])
+def test_luu_mo_lai(anh, tmp_path, nhan, kieu, loai):
     p = dung(anh, tmp_path, nhan)
-    doi(p, 0, loai, **{"ps.tua": "Ngày vui", "ten.chinh": "Lan & Huy"})
+    if kieu == "trang-doi" and nhan is BAI:
+        with pytest.raises(viec.Loi):
+            doi(p, 0, loai, kieu)
+        return
+    doi(p, 0, loai, kieu, **{"ps.tua": "Ngày vui", "ten.chinh": "Lan & Huy"})
     truoc = p.bo_cuc({})["trang"]
     q = mo(anh, luu(p))
     assert q.bo_cuc({})["trang"] == truoc
-    assert [o.get("lot") for o in q.sp.trang[0][0]["o"]] == [o.get("lot") for o in p.sp.trang[0][0]["o"]]
+    assert [(o.get("lot"), o["den"]) for o in q.sp.trang[0][0]["o"]] == [(o.get("lot"), o["den"]) for o in p.sp.trang[0][0]["o"]]
 
 
 def test_so_o(bai):
@@ -55,7 +60,7 @@ def test_tu_chon_loai_hop_so_anh(bai):
 
 
 def test_mui_ten_doi_loai(bai):
-    doi(bai, 0, "p6")
+    doi(bai, 0, LOAI[-1])
     bai.doi_khung({"i": 0, "toi": True})
     assert bai.sp.trang[0][0]["chu"]["l"] == LOAI[0]
 
@@ -106,6 +111,36 @@ def test_dai_nghieng_canh_nhau_khong_tinh_la_che(bai):
     for i, o in enumerate(k["o"]):
         for q in k["o"][i + 1:]:
             assert dt._giao(o["hop"], dt._theo(o, q)) <= 4 * max(k["W"], k["H"])  # chi lech lam tron
+
+
+def test_trang_doi_trai_ca_hai_trang(anh, tmp_path):
+    p = dung(anh, tmp_path, ALBUM)
+    k = doi(p, 0, "a1b", "trang-doi", **{"ps.tua": "Hẹn"})[0]
+    assert k["n"] == 2 and k["o"][0]["hop"][2] < k["W"] / 2 < k["o"][1]["hop"][0]
+    im, cu = (dt.ve(k, p.sp.trang[0][1], "#ffffff") for k in (k, dict(k, chu=dict(k["chu"], d={}))))
+    x0, _, x1, _ = ImageChops.difference(im, cu).getbbox()
+    assert abs((x0 + x1) / 2 / im.width - .75) < .02  # chu o giua trang phai
+
+
+def test_carousel_mot_slide_sang_trang_doi(anh, tmp_path):
+    p = dung(anh, tmp_path, CAROUSEL)
+    i = next(i for i, (k, _, _) in enumerate(p.sp.trang) if k["trang"] != 2)
+    assert doi(p, i, "s4", "trang-doi")[0]["trang"] == 2
+
+
+def test_o_den_trang_san_va_nguoi_dung_doi_lai(bai):
+    k, nhom, _ = doi(bai, 0, "p16")
+    mau = lambda: ImageStat.Stat(dt.ve(k, nhom, "#ffffff", {}, bai.sp.den).crop(k["o"][0]["hop"]).convert("HSV")).mean[1]
+    assert mau() < 20 and bai.bo_cuc({})["trang"][0]["o"][0]["den"] == "mem"
+    bai.den({"tu": [0, 0], "kieu": "", "ca_trang": False})
+    assert mau() > 20 and bai.bo_cuc({})["trang"][0]["o"][0]["den"] == ""
+
+
+def test_chu_doc(bai):
+    k, nhom, _ = doi(bai, 0, "x7", "cum-anh", **{"ps.tua": "Tiệc tối"})
+    im, cu = (dt.ve(k, nhom, "#ffffff") for k in (k, dict(k, chu=dict(k["chu"], d={}))))
+    x0, y0, x1, y1 = ImageChops.difference(im, cu).getbbox()
+    assert y1 - y0 > 2 * (x1 - x0) and x1 < .28 * im.width and abs((y0 + y1) / 2 / im.height - .5) < .03
 
 
 def test_xuat_khong_co_chu_mau(bai):

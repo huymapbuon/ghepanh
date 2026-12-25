@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+import chu
+
 LUC = {"lam-le": ("le", "nhan", "gia-tien", "ruoc-dau"), "cuoi-tiec": ("tiec", "nhay", "sau-tiec", "khach"), "decor": ("chi-tiet",), "backdrop": ("chi-tiet",)}  # tab cua trang: thoi diem hop voi tab do
 THOI_DIEM = ("chung", "chuan-bi", "gia-tien", "ruoc-dau", "le", "nhan", "tiec", "nhay", "ngoai-canh", "chi-tiet", "khach")  # dung thu tu cot dau cua models/luc.npy
 CHAC, CHAC_TAB, LA = .55, .45, .24  # do tren 12 anh cuoi that va it anh mau: duoi muc nay thi coi nhu khong ro. CHAC_TAB khi tab cua trang cung noi vay. LA: khong giong cau nao
@@ -35,8 +37,9 @@ def _dat(c, s, m):
         if l in ("tua", "cao"):  # mot dong chu rat lon
             return {"lop.chinh": s} if len(s) <= 9 else None
         return dict(zip(("lop.chinh", "lop.phu"), _chia(s))) if " " in s and len(s) <= 18 else None
-    if k == "phong-su":
-        return {"ps.tua": s} if loai == "chuong" else None
+    if k in chu.TAI_CHO:
+        o = next((t for t, _, _ in chu.cac_truong(k, l) if t in ("ps.tua", "chuong.chinh", "chu.chinh")), None)
+        return {o: s} if o and loai == ("chu" if o == "chu.chinh" else "chuong") else None
     if loai != l:
         return None
     d, phu = {f"{l}.chinh": s}, c["d"].get(f"{l}.phu", "").strip()

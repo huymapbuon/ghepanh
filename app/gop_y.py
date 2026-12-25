@@ -64,7 +64,7 @@ def so_lieu(kq, them, bo, san_pham):
             "anh": [{"chum": chum[a["ten"]], "sao": a["tang"], "diem": tron(a["diem"]), "net": tron(a["net"]), "tham_my": tron(a["dep"]), "chat_luong_mat": tron(a["cl_mat"]),
                      "diem_ai": a["ai"]["diem"] if a["ai"] else None, "so_mat": len(a["mat"]), "nham_mat": tron(a["nham"]), "sang": tron(a["sang"]), "am": tron(a["am"]), "den_trang": bool(a["den_trang"]),
                      "nguoi_dung": "them" if a["ten"] in them else "bo" if a["ten"] in bo else ""} for a in kq["anh"]],
-            "san_pham": [{"loai": s.loai, "so_trang": len(s.trang), "trang_tu_sua": sum(k["id"] == dt.TU for k, _, _ in s.trang), "anh_tu_cat": len(s.cat), "anh_den_trang": len(s.den)} for s in san_pham]}
+            "san_pham": [{"loai": s.loai, "so_trang": len(s.trang), "trang_tu_sua": sum(k["id"] == dt.TU for k, _, _ in s.trang), "anh_tu_cat": len(s.cat), "anh_den_trang": sum(map(bool, s.den.values()))} for s in san_pham]}
 
 
 def gom(goc, d, so):
