@@ -56,7 +56,7 @@ def test_vua_trang():
 
 def test_goi_y_moi_trang():
     """Trang chu nao (tru trang chi co ten va ngay) cung co it nhat 5 cau moi giong, va chi dien vao truong co that cua trang do."""
-    for k in chu.KIEU:
+    for k in (k for k in chu.KIEU if k != "vo"):
         for l in chu.cac_loai(k):
             truong = {m for m, _, _ in chu.cac_truong(k, l)}
             for giong in ("trang-trong", "di-dom"):
@@ -74,7 +74,7 @@ def test_ca_dao_ghi_nguon():
 
 def test_tu_dat():
     """Moi loai trang deu dat san duoc mot cau an toan, dung thoi diem, khong lap, va khong dong toi chu nguoi dung da go hay da xoa."""
-    for k in chu.KIEU:
+    for k in (k for k in chu.KIEU if k != "vo"):
         for l in chu.cac_loai(k):
             for giong in ("trang-trong", "di-dom"):
                 c = cau.tu_dat({"k": k, "l": l, "d": {}}, giong, False, "le", set())

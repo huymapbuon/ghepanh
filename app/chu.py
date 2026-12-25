@@ -35,11 +35,15 @@ LOAI_PS = {"p1": ("Paper Band", "Dải giấy"), "p2": ("Paper Card", "Thiệp g
 LOAI_CUM = {"d3a": ("Diagonal Cloud", "Mây chéo"), "d3b": ("Round Cluster", "Cụm tròn"), "d3c": ("Stairs", "Bậc thang"), "x6": ("Checkerboard", "Bàn cờ"), "x7": ("Brick Wall", "Tường gạch"), "x8": ("Photo Border", "Khung ảnh quanh tên")}
 LOAI_DOI = {"a1b": ("Large and Small", "Một lớn, một nhỏ"), "a3": ("Staggered Pair", "Đôi lệch"), "a9a": ("Cluster and Words", "Cụm ảnh và lời"), "a9b": ("Cluster and Chapter", "Cụm ảnh và chương"), "s1b": ("Hanging Photos", "Treo đỉnh"),
             "s4": ("Far Apart", "Hai đầu xa"), "d6a": ("Diagonal Cloud", "Mây chéo"), "d6b": ("Arch", "Vòm"), "d6c": ("Wave", "Dải lượn")}
+# phong cach "vo": chu va cho dat anh tren mat truoc bia album, ve o vo.py
+LOAI_VO = {"b1": ("Stamped Leather", "Da dập chìm"), "b2": ("Leather with Window", "Da khoét cửa sổ ảnh"), "b3": ("Foiled Linen", "Vải lanh ép kim"), "b4": ("Velvet, Oval Frame", "Nhung, khung bầu dục"),
+           "b5": ("Clear Acrylic", "Mica trong"), "b6": ("Two Materials", "Hai chất liệu"), "b7": ("Full Photo Wrap", "Ảnh bọc trọn bìa"), "b8": ("Engraved Wood", "Gỗ khắc laser")}
+AN = ("lop", "vo")  # khong nam trong bang phong cach trang chu
 TAI_CHO = {"phong-su": LOAI_PS, "cum-anh": LOAI_CUM, "trang-doi": LOAI_DOI}  # doi ngay trang dang mo, khong them trang moi
 
 
 def cac_loai(kieu):
-    return {**TAI_CHO, "lop": LOAI_LOP}.get(kieu, LOAI)
+    return {**TAI_CHO, "lop": LOAI_LOP, "vo": LOAI_VO}.get(kieu, LOAI)
 
 
 def _ma(kieu, loai, truong):
@@ -201,6 +205,16 @@ KIEU = {
         "loi": [C("chinh", 13, 13, 74, 52, COR, 7.4, "#3b342b", "c", "m", lh=1.4), C("phu", 10, 72, 80, 14, SCR, 11, "#3b342b", "c", "m", lh=1.1)],
         "chuong": [C("chinh", 6, 28, 88, 32, SCR, 27, "#3b342b", "c", "m", lh=1.05), K(45, 65, 10, "#b9a98c", .25), C("phu", 10, 69, 80, 9, COR, 3.8, "#7d7263", "c", lh=1.5, hoa=True, gian=.2)],
         "chu": [A(12, 9, 76, 62), C("chinh", 8, 74, 84, 12, SCR, 10, "#3b342b", "c", "m", lh=1.1), C("phu", 10, 89, 80, 4, COR, 3.4, "#7d7263", "c", hoa=True, gian=.2)]}, {}),
+    "vo": (("Album Cover", "Bìa album"), TRANG_, {
+        "b1": [C("ten.chinh", 12, 72, 82, 10, COR, 9.5, can="c", doc="m", lh=1.1), C("ten.phu", 12, 84, 82, 4, BV, 3.4, can="c", doc="m")],
+        "b2": [A(29, 22, 48, 44), C("ten.chinh", 12, 73, 82, 9, COR, 7.6, can="c", doc="m", lh=1.1)],
+        "b3": [C("ten.chinh", 15, 9, 78, 42, PD, 20, lh=1), C("ten.phu", 16, 85, 70, 5, BV, 3.8)],
+        "b4": [A(28, 20, 50, 48), C("ten.chinh", 10, 75, 86, 12, SCR, 11, can="c", doc="m", lh=1.05)],
+        "b5": [A(*TOAN), C("ten.chinh", 10, 6, 80, 11, COR, 9, TRANG_, lh=1.1, anh=True)],
+        "b6": [R(42, 12, 47, 20, nen="#f7f2e7", net=.4, mau="#b9a889"), C("ten.chinh", 45, 14, 41, 16, COR, 6.4, "#2a2522", "c", "m", lh=1.1)],
+        "b7": [A(*TOAN), C("ten.chinh", 12, 5, 80, 42, PD, 21, TRANG_, lh=1, anh=True)],
+        "b8": [C("vo.dau", 20, 14, 64, 30, SCR, 34, can="c", doc="m"), C("ten.chinh", 12, 50, 80, 10, COR, 8.6, can="c", doc="m", lh=1.1), C("ten.phu", 12, 61.5, 80, 4, "JetBrainsMono300", 3.4, can="c", doc="m")]},
+        {"vo.dau": (("Initial", "Chữ cái đầu"), "")}),
     # N: khung chua nen anh va cho dat nguoi. Chu mac dinh nam sau nguoi, truoc=True thi nam truoc
     "lop": (("Layered", "Chồng lớp"), "#f1ede6", {
         "tua": [N("day", .205), C("chinh", 3, 4, 94, 19, BOD, 30, KEM_AM, "c", "b", lh=1.05, hoa=True)],
@@ -225,6 +239,7 @@ BO_FONT = {
     "thuc-don": ((UPR, COR, CORI,), "Cormorant300 CormorantSC300 CormorantUnicase300 SpectralSC300 BonaNovaSC400 AlegreyaSC400 YsabeauSC300 LuxuriousRoman400 Philosopher400".split()),
     "bao-in": ((OLD,), "Vollkorn400 STIXTwoText400".split()),
     "tam-ve": ((XAN,), "JetBrainsMono300 Sono300 ChakraPetch300 SpaceMono400 IBMPlexMono400".split()),
+    "vo": ((COR, PD, SCR), "CormorantGaramond400 PlayfairDisplay400 ImperialScript400 GreatVibes400 LibreBodoni400 Prata400 PoltawskiNowy400 BonaNova400 CormorantInfant300 Montserrat300 AlexBrush400 MonteCarlo400 LuxuriousScript400 Ephesis400".split()),
     "lop": ((GV, MC), []),  # hai font viet tay da chon, khong cho doi
     "thiep-cuoi": ((SCR,), "AlexBrush400 Allura400 Italianno400 MonteCarlo400 Corinthia400 Gwendolyn400 BonheurRoyale400 LuxuriousScript400 Petemoss400 TheNautigal400 SendFlowers400 Shalimar400 MsMadi400 Allison400 Carattere400 Hurricane400 MeowScript400 StyleScript400 Updock400 Licorice400 SquarePeg400 Birthstone400 MoonDance400 BadScript400 GrapeNuts400 EduQLDHand400 AmaticSC400 Merienda400 BeauRivage400 Whisper400 OoohBaby400 GreatVibes400 MeaCulpa400 Ephesis400 Waterfall400 Comforter400 Playball400".split()),
     "phong-su": ((GV, MC, PFI, PD), "GreatVibes400 MeaCulpa400 PlayfairDisplay400i ImperialScript400 AlexBrush400 Allura400 Ephesis400 Waterfall400 Comforter400 MonteCarlo400 LuxuriousScript400 PlayfairDisplay400 CormorantGaramond400i".split()),
