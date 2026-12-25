@@ -44,12 +44,12 @@ NEN_KC = {"k6": "#ffffff", "k9": "giay #26323f", "k10": "giay #8a9b8a", "n21": "
 # phong cach "vo": chu va cho dat anh tren mat truoc bia album, ve o vo.py
 LOAI_VO = {"b1": ("Stamped Leather", "Da dập chìm"), "b2": ("Leather with Window", "Da khoét cửa sổ ảnh"), "b3": ("Foiled Linen", "Vải lanh ép kim"), "b4": ("Velvet, Oval Frame", "Nhung, khung bầu dục"),
            "b5": ("Clear Acrylic", "Mica trong"), "b6": ("Two Materials", "Hai chất liệu"), "b7": ("Full Photo Wrap", "Ảnh bọc trọn bìa"), "b8": ("Engraved Wood", "Gỗ khắc laser")}
-AN = ("lop", "vo")  # khong nam trong bang phong cach trang chu
+AN = ("lop", "vo", "luoi")  # khong nam trong bang phong cach trang chu
 TAI_CHO = {"phong-su": LOAI_PS, "cum-anh": LOAI_CUM, "trang-doi": LOAI_DOI, "khung-chu": LOAI_KC}  # doi ngay trang dang mo, khong them trang moi
 
 
 def cac_loai(kieu):
-    return {**TAI_CHO, "lop": LOAI_LOP, "vo": LOAI_VO}.get(kieu, LOAI)
+    return {**TAI_CHO, "lop": LOAI_LOP, "vo": LOAI_VO, "luoi": {"sang": ("Light", "Chữ sáng"), "toi": ("Dark", "Chữ tối")}}.get(kieu, LOAI)
 
 
 def _ma(kieu, loai, truong):
@@ -249,6 +249,8 @@ KIEU = {
         "b7": [A(*TOAN), C("ten.chinh", 12, 5, 80, 42, PD, 21, TRANG_, lh=1, anh=True)],
         "b8": [C("vo.dau", 20, 14, 64, 30, SCR, 34, can="c", doc="m"), C("ten.chinh", 12, 50, 80, 10, COR, 8.6, can="c", doc="m", lh=1.1), C("ten.phu", 12, 61.5, 80, 4, "JetBrainsMono300", 3.4, can="c", doc="m")]},
         {"vo.dau": (("Initial", "Chữ cái đầu"), "")}),
+    # o chu cua grid Instagram, ve o luoi.py
+    "luoi": (("Instagram Grid", "Grid Instagram"), TRANG_, {l: [C("ten.chinh", 12, 22, 76, 56, CORI, 13.5, m, "c", "m", lh=1.28)] for l, m in (("sang", "#f3ecdf"), ("toi", DEN_))}, {}),
     # N: khung chua nen anh va cho dat nguoi. Chu mac dinh nam sau nguoi, truoc=True thi nam truoc
     "lop": (("Layered", "Chồng lớp"), "#f1ede6", {
         "tua": [N("day", .205), C("chinh", 3, 4, 94, 19, BOD, 30, KEM_AM, "c", "b", lh=1.05, hoa=True)],
@@ -273,6 +275,7 @@ BO_FONT = {
     "thuc-don": ((UPR, COR, CORI,), "Cormorant300 CormorantSC300 CormorantUnicase300 SpectralSC300 BonaNovaSC400 AlegreyaSC400 YsabeauSC300 LuxuriousRoman400 Philosopher400".split()),
     "bao-in": ((OLD,), "Vollkorn400 STIXTwoText400".split()),
     "tam-ve": ((XAN,), "JetBrainsMono300 Sono300 ChakraPetch300 SpaceMono400 IBMPlexMono400".split()),
+    "luoi": ((CORI,), "PlayfairDisplay400i CormorantGaramond400 LibreBodoni400 Montserrat300 GreatVibes400 ImperialScript400 MonteCarlo400".split()),
     "vo": ((COR, PD, SCR), "CormorantGaramond400 PlayfairDisplay400 ImperialScript400 GreatVibes400 LibreBodoni400 Prata400 PoltawskiNowy400 BonaNova400 CormorantInfant300 Montserrat300 AlexBrush400 MonteCarlo400 LuxuriousScript400 Ephesis400".split()),
     "lop": ((GV, MC), []),  # hai font viet tay da chon, khong cho doi
     "thiep-cuoi": ((SCR,), "AlexBrush400 Allura400 Italianno400 MonteCarlo400 Corinthia400 Gwendolyn400 BonheurRoyale400 LuxuriousScript400 Petemoss400 TheNautigal400 SendFlowers400 Shalimar400 MsMadi400 Allison400 Carattere400 Hurricane400 MeowScript400 StyleScript400 Updock400 Licorice400 SquarePeg400 Birthstone400 MoonDance400 BadScript400 GrapeNuts400 EduQLDHand400 AmaticSC400 Merienda400 BeauRivage400 Whisper400 OoohBaby400 GreatVibes400 MeaCulpa400 Ephesis400 Waterfall400 Comforter400 Playball400".split()),

@@ -241,13 +241,17 @@ dialog[open]::backdrop{opacity:1}
 #gy textarea{display:block;width:100%;margin-top:14px;padding:9px 11px;border:0;border-radius:10px;background:var(--o);box-shadow:inset 0 0 0 1px var(--mo);color:var(--chu);font:inherit;line-height:1.45;resize:none}
 #gy .hang{margin-top:10px}#gy-anh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#gy-anh div{position:relative;margin-top:10px}#gy-anh img{display:block;width:100%;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--mo)}#gy-anh button{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#000000b8;color:#fff;line-height:1}#gy pre{max-height:180px;overflow:auto;margin:8px 0 0;padding:10px;border-radius:10px;background:var(--o);font-size:11px;-webkit-user-select:text;user-select:text}
 #gy .chinh{margin-top:16px}#gy-gui{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#gy [hidden]{display:none}#dong-gy{display:block;margin:10px auto 0;color:var(--phu);font-size:12px}#dong-gy:hover{color:var(--chu)}
-#vo{border:0;border-radius:24px;padding:0;width:min(1060px,94vw);height:min(760px,90vh);overflow:hidden;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}#vo[open]{display:grid;grid-template-columns:1fr 372px}#vo::backdrop{background:#0005}
-#vo-xem{display:grid;place-items:center;min-width:0;min-height:0;padding:34px;background:var(--o)}#vo-xem img{max-width:100%;max-height:100%;min-height:0;border-radius:2px 5px 5px 2px;box-shadow:0 18px 40px #0006}
-#vo-cot{overflow-y:auto;padding:22px;min-height:0}#vo h2{font-size:17px;margin-bottom:14px}#vo .ten{display:block;margin:16px 0 7px}#vo .so{margin-top:9px}#vo .so input[type=text]{width:150px}#vo [hidden]{display:none}
+#vo,#grid{border:0;border-radius:24px;padding:0;width:min(1060px,94vw);height:min(760px,90vh);overflow:hidden;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}#vo[open],#grid[open]{display:grid;grid-template-columns:1fr 372px}#vo::backdrop,#grid::backdrop{background:#0005}
+#vo-xem,#grid-xem{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-width:0;min-height:0;padding:34px;background:var(--o)}#vo-xem img{max-width:100%;max-height:100%;min-height:0;border-radius:2px 5px 5px 2px;box-shadow:0 18px 40px #0006}
+#vo-cot,#grid-cot{overflow-y:auto;padding:22px;min-height:0}#vo h2,#grid h2{font-size:17px;margin-bottom:14px}#vo .ten,#grid .ten{display:block;margin:16px 0 7px}#vo .so{margin-top:9px}#vo .so input[type=text]{width:150px}#vo [hidden],#grid [hidden]{display:none}
 #vo-ds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}#vo-ds button{font-size:11px;line-height:1.25;color:var(--phu);display:flex;flex-direction:column;align-items:center;gap:5px}#vo-ds img{height:84px;max-width:100%;object-fit:contain;border-radius:2px}#vo-ds [aria-pressed=true]{color:var(--chu);font-weight:600}#vo-ds [aria-pressed=true] img{box-shadow:0 0 0 3px var(--chon)}
 #vo-mau{display:flex;gap:8px;align-items:center}#vo-mau button{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}#vo-mau button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
-#vo-anh{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:172px;overflow-y:auto;padding:3px;margin:-3px}#vo-anh button{height:58px;border-radius:7px;overflow:hidden;background:var(--o);font-size:12px}#vo-anh img{width:100%;height:100%;object-fit:cover;display:block}#vo-anh button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
-#vo-duoi{justify-content:space-between;margin-top:14px}
+#vo-anh,#grid-anh{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:172px;overflow-y:auto;padding:3px;margin:-3px}#vo-anh button,#grid-anh button{height:58px;border-radius:7px;overflow:hidden;background:var(--o);font-size:12px}#vo-anh img,#grid-anh img{width:100%;height:100%;object-fit:cover;display:block}#vo-anh button[aria-pressed=true],#grid-anh button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
+#vo-duoi,#grid-duoi{justify-content:space-between;margin-top:14px}
+#grid-khung{position:relative;height:100%;aspect-ratio:3264/4344;max-width:100%}#grid-hinh{width:100%;height:100%;display:block;box-shadow:0 18px 40px #0004}#grid-o{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:.3%}
+#grid-o button{border-radius:0}#grid-o button:hover{box-shadow:inset 0 0 0 2px #fffc}#grid-o button.hong{box-shadow:inset 0 0 0 3px #d9261c}#grid-o button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--chon)}#grid-o button:disabled{pointer-events:none}
+#grid-ds{display:grid;grid-template-columns:1fr 1fr;gap:12px}#grid-ds button{font-size:12px;color:var(--phu);display:flex;flex-direction:column;align-items:center;gap:6px}#grid-ds img{height:150px;border-radius:3px}#grid-ds [aria-pressed=true]{color:var(--chu);font-weight:600}#grid-ds [aria-pressed=true] img{box-shadow:0 0 0 3px var(--chon)}
+#grid-h-chu .hang{margin-top:7px}#grid-h-chu input[type=color]{flex:none}#grid-h-le{margin-top:16px}#grid-anh{margin-top:9px}#grid-lai{margin-top:10px}
 #uh{text-align:center}#uh img{display:block;width:220px;height:220px;margin:14px auto 10px;border-radius:14px}#uh p{margin:0 0 12px;font-weight:600}#uh .hang{margin-bottom:16px}
 #ls,#da{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #ls[open]{display:flex;flex-direction:column}
@@ -489,6 +493,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
         </div></details>
 <button class="nut" id="tu-dau"></button></div>
       <div class="muc" id="hang-vo"><span class="ten" data-l="Bìa album">Album Cover</span><div class="hang" style="justify-content:space-between;align-items:center"><span id="vo-ten"></span><button class="nut" id="mo-vo" data-l="Chọn bìa…">Choose Cover…</button></div></div>
+      <div class="muc" id="hang-grid"><span class="ten" data-l="Grid Instagram">Instagram Grid</span><div class="hang" style="justify-content:space-between;align-items:center"><span id="grid-ten"></span><button class="nut" id="mo-grid" data-l="Dàn chín bài…">Arrange Nine Posts…</button></div></div>
       <div id="sua-in"><span class="ten" data-l="Thiết lập in">Print Setup</span>
         <div class="so"><label for="bleed_mm">Bleed (mm)</label><input type="number" id="bleed_mm" data-cd></div>
         <div class="so"><label for="le_mm" data-l="Lề (mm)">Margin (mm)</label><input type="number" id="le_mm" data-cd></div>
@@ -649,6 +654,13 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <span class="ten" data-l="Kiểu chữ">Lettering</span><div class="font-ds" id="vo-font"></div>
   <p class="loi" id="vo-can" hidden></p><p class="nhac" data-l="Hình bên là hình mô phỏng. Khi xuất album, file cho xưởng nằm trong thư mục cover.">The picture is a simulation. When you export the album, the files for your lab are in the cover folder.</p>
   <div class="hang" id="vo-duoi"><button class="nut" id="bo-vo" data-l="Không làm bìa">No Cover</button><button class="nut" id="dong-vo" data-l="Xong">Done</button></div></div></dialog>
+<dialog id="grid"><div id="grid-xem"><div id="grid-khung"><img alt="" id="grid-hinh"><div id="grid-o"></div></div></div><div id="grid-cot"><h2 data-l="Grid Instagram">Instagram Grid</h2><div id="grid-ds"></div>
+  <div id="grid-h-chu"><span class="ten" data-l="Chữ và màu từng hàng">Row Titles and Colors</span><div class="hang"><input type="text" maxlength="80" spellcheck="false"><input type="color"></div><div class="hang"><input type="text" maxlength="80" spellcheck="false"><input type="color"></div><div class="hang"><input type="text" maxlength="80" spellcheck="false"><input type="color"></div>
+    <span class="ten" data-l="Kiểu chữ">Lettering</span><div class="font-ds" id="grid-font"></div></div>
+  <div id="grid-h-le" class="so"><label for="grid-le" data-l="Màu lề">Margin Color</label><input type="color" id="grid-le"></div>
+  <span class="ten" data-l="Ảnh">Photos</span><p class="nhac" data-l="Bấm một ô trên grid rồi bấm ảnh muốn đặt vào. Ảnh đang nằm ở ô khác thì hai ô đổi chỗ.">Click a post in the grid, then the photo to put there. A photo already in the grid swaps places.</p><div id="grid-anh"></div><button class="nut" id="grid-lai" data-l="Chọn ảnh lại">Pick Photos Again</button>
+  <p class="loi" id="grid-can" hidden></p><p class="nhac" data-l="Khi xuất, thư mục grid có chín ảnh 1080x1440 đánh số theo thứ tự đăng: grid_1 đăng trước.">The export has a grid folder with nine 1080x1440 images, numbered in posting order: post grid_1 first.</p>
+  <div class="hang" id="grid-duoi"><button class="nut" id="bo-grid" data-l="Không làm grid">No Grid</button><button class="nut" id="dong-grid" data-l="Xong">Done</button></div></div></dialog>
 <dialog id="hd"><nav></nav><div id="hd-nd"></div><div id="hd-duoi"><button class="nut" id="dong-hd" data-l="Đóng">Close</button></div></dialog>
 <dialog id="dt" tabindex="-1"><div class="may"><header><i></i><b></b></header><div class="bang"><div class="slide"></div><span class="so-slide"></span></div><div class="cham"></div></div><p id="dt-loi"></p>
   <div class="kinh" id="dt-duoi"><button class="nut" id="dt-truoc" aria-label="Previous">‹</button><button class="nut" id="dt-sau" aria-label="Next">›</button><span></span><button class="nut" id="dong-dt" data-l="Đóng">Close</button></div></dialog>
@@ -797,7 +809,7 @@ $("#ten-tiec").onchange=$("#ngay-tiec").onchange=doiTen;$("#ten-tiec").oninput=(
 /* ---- nhieu san pham trong mot du an ---- */
 let spCu="";
 function veSp(){
-  if(!B)return;const moi=B.ten+JSON.stringify(B.san_pham);if(moi===spCu&&$("#sp-4").children.length)return;spCu=moi;$("#hang-vo").hidden=B.loai!=="album";$("#hang-mau").hidden=!B.san_pham.some(s=>s.ten.startsWith("Album "));
+  if(!B)return;const moi=B.ten+JSON.stringify(B.san_pham);if(moi===spCu&&$("#sp-4").children.length)return;spCu=moi;$("#hang-vo").hidden=B.loai!=="album";$("#hang-grid").hidden=!B.ten.startsWith("Instagram");$("#hang-mau").hidden=!B.san_pham.some(s=>s.ten.startsWith("Album "));
   $("#sp-3").replaceChildren(...B.san_pham.map(s=>el("div",{className:s.ten===B.ten?"dang":""},el("button",{onclick:()=>chuyenSp("chon-sp",s.ten)},s.ten+" ",el("span",{textContent:s.so})),
     B.san_pham.length>1?el("button",{className:"bo",textContent:"✕",title:L("Remove ","Bỏ ")+s.ten,"aria-label":L("Remove ","Bỏ ")+s.ten,onclick:()=>chuyenSp("bo-sp",s.ten)}):"")));
   const bo=new Set($$("#sp-4 input:not(:checked)").map(o=>o.value));
@@ -823,7 +835,7 @@ const viec=()=>{
   if(buoc===3)return cu?[L("Update Layout","Cập nhật bố cục"),danTrang,!chon.size||!khoTot]:[L("Next: Export","Tiếp: Xuất"),()=>sang(4)];
   return[L("Export","Xuất"),xuat,!$$("#sp-4 input:checked").length]};
 function capNhat(){
-  if(B)$("#vo-ten").textContent=B.vo||L("None","Chưa có");datLuu();henGhiBuoc();$("#lui-toi").hidden=!A;veSp();veCay();$("#loc-moi").hidden=!!A||!D.save||dang;$("#nhac-nguon").textContent=!A&&D.save?L("Existing project: ","Đã có dự án: ")+D.save.split("/").at(-2):L("Includes subfolders.","Gồm cả thư mục con.");
+  if(B){$("#vo-ten").textContent=B.vo||L("None","Chưa có");$("#grid-ten").textContent=B.luoi||L("None","Chưa có")}datLuu();henGhiBuoc();$("#lui-toi").hidden=!A;veSp();veCay();$("#loc-moi").hidden=!!A||!D.save||dang;$("#nhac-nguon").textContent=!A&&D.save?L("Existing project: ","Đã có dự án: ")+D.save.split("/").at(-2):L("Includes subfolders.","Gồm cả thư mục con.");
   gat($("#buoc .gat"),buoc);$$("#buoc button").forEach(b=>b.disabled=dang||!toi(+b.dataset.v));
   $$("#cuon section").forEach(s=>s.hidden=+s.dataset.b!==buoc);$("#dock").hidden=buoc!==2||dau.size>0;
   const[t,,tat]=viec();$("#tiep").textContent=t;$("#tiep").disabled=!!tat;$("#tiep").hidden=dang;$("#chay").hidden=!dang;
@@ -1415,6 +1427,7 @@ const HD=[
     [L("Copy a style","Chép kiểu khung"),L("Copy Style takes the shape, border and black & white of the selected frame. Select another frame, on any page, and click Paste Style, or Paste Style to Page for the whole page.","Chép kiểu lấy hình khung, viền và đen trắng của khung đang chọn. Chọn khung khác, ở trang nào cũng được, rồi bấm Dán kiểu, hoặc Dán kiểu cho cả trang.")],
     [L("Style","Phong cách"),L("Gives every page the same borders, shapes and black & white. Small photos that overlap others get their own frame. Text pages keep their own look. Choose it last: changing a template afterwards returns that page to plain frames, and This Page puts the style back.","Cho mọi trang cùng một kiểu viền, hình khung và đen trắng. Ảnh nhỏ nằm đè lên ảnh khác có khung riêng. Trang chữ giữ kiểu riêng. Nên chọn sau cùng: đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung, bấm lại với Trang này là có lại.")],
     [L("Album cover","Bìa album"),L("In an album output, click Choose Cover on the left. Pick one of eight covers, then edit the names, date, material color, finish and photo. The exported album gets a cover folder with files for your print lab. Ask the lab for the board size, spine width and wrap margin.","Trong sản phẩm Album, bấm Chọn bìa ở cột trái. Chọn một trong tám mẫu rồi sửa tên, ngày, màu chất liệu, cách làm chữ và ảnh. Khi xuất, album có thêm thư mục cover chứa file cho xưởng. Hỏi xưởng khổ ván bìa, bề dày gáy và mép gấp.")],
+    [L("Instagram grid","Grid Instagram"),L("In an Instagram output, click Arrange Nine Posts on the left: one photo across a row, a color and black & white checkerboard, one theme per row, or the same white margin. Click a post, then a photo, to replace it. The export has nine numbered images. Post them in that order.","Trong sản phẩm Instagram, bấm Dàn chín bài ở cột trái: một ảnh trải ba ô, bàn cờ màu và đen trắng, mỗi hàng một chủ đề, hoặc cùng một lề trắng. Bấm một ô rồi bấm một ảnh để thay. Khi xuất có chín ảnh đánh số, đăng theo đúng thứ tự đó.")],
     [L("Phone preview","Xem thử trên điện thoại"),L("Click the phone icon under a page to swipe through the post as it will appear, slide by slide. Use ← → or drag.","Bấm hình điện thoại dưới trang để vuốt xem bài từng slide như khi đăng. Dùng ← → hoặc kéo.")],
     [L("Pages","Trang"),L("Add, delete or move pages with the buttons at the bottom of the Page tab. Pages move within their collection.","Thêm, xóa hoặc chuyển trang bằng các nút ở đáy thẻ Trang. Trang chỉ chuyển trong bộ sưu tập của nó.")],
     [L("Red outline","Viền đỏ"),L("This photo needs a look. Photos on the page are numbered, and the reason is written below by number.","Ảnh này cần kiểm tra. Các ảnh trong trang được đánh số, lý do ghi bên dưới theo số.")]]],
@@ -1471,6 +1484,29 @@ $("#mo-vo").onclick=thu(async()=>{vo=await goi("bia-album");choVo={};$("#vo").sh
 for(const[o,k]of[["#vo-chu","ten"],["#vo-ngay","ngay"],["#vo-gay","gay"],["#vo-gap","gap"]])$(o).oninput=e=>{choVo[k]=e.target.value;clearTimeout(henVo);henVo=setTimeout(thu(()=>doiVo({})),350)};
 $("#dong-vo").onclick=()=>$("#vo").close();$("#vo").onclose=thu(async()=>{if(henVo)await doiVo({})});
 $("#bo-vo").onclick=thu(async()=>{clearTimeout(henVo);henVo=0;await goi("bia-album",{v:null});vo.co=false;ghiVo();$("#vo").close()});
+/* ---- grid Instagram ---- */
+let grid=null,gridO=-1,henGrid=0,choGrid=null,gridTai="";  /* gridO: o dang chon. choGrid: ba dong chu vua go, chua gui */
+const doiGrid=async them=>{clearTimeout(henGrid);henGrid=0;const d={...grid.v,...choGrid&&{chu:choGrid},...them};choGrid=null;grid=await goi("grid",{v:d});veGrid();ghiGrid()};
+const ghiGrid=()=>{B.luoi=grid.co?grid.loai.find(x=>x[0]===grid.v.k)[1]:"";$("#grid-ten").textContent=B.luoi||L("None","Chưa có");datLuu();henGhiBuoc()};
+const gridHinh=(w,v)=>hinh("grid",w,encodeURIComponent(JSON.stringify(v)));
+function veGrid(){
+  const v=grid.v,u=gridHinh(400,v),co=i=>v.k==="g1"&&i>2&&i<6?3:i;
+  if(gridTai!==u){gridTai=u;const n=new Image;n.onload=()=>{if(gridTai===u)$("#grid-hinh").src=u};n.src=u}
+  if(v.o[co(gridO)]==null)gridO=-1;
+  $("#grid-o").replaceChildren(...v.o.map((_,i)=>el("button",{disabled:v.o[co(i)]==null,className:grid.can.some(c=>c[0]===co(i))?"hong":"","aria-pressed":co(i)===gridO,"aria-label":L("Post ","Bài ")+(9-i),onclick:()=>{gridO=co(i);veGrid()}})));
+  const ds=$("#grid-ds");if(ds.dataset.bo!==B.ten+grid.anh.join()){ds.dataset.bo=B.ten+grid.anh.join();ds.replaceChildren(...grid.loai.map(([k,t])=>el("button",{"data-v":k,onclick:thu(()=>doiGrid({k,o:[],mau:[]}))},el("img",{alt:"",src:gridHinh(90,{k})}),t)))}
+  ds.childNodes.forEach(b=>b.setAttribute("aria-pressed",grid.co&&b.dataset.v===v.k));
+  $("#grid-h-chu").hidden=v.k!=="g3";$("#grid-h-le").hidden=v.k!=="g4";
+  if(v.k==="g3"){$$("#grid-h-chu input[type=text]").forEach((e,i)=>{if(!henGrid&&document.activeElement!==e)e.value=v.chu[i]});$$("#grid-h-chu input[type=color]").forEach((e,i)=>e.value=v.mau[i]);bangFont($("#grid-font"),"grid",grid.font,v.chu[0]||"Đức & Nguyệt",v.f||grid.font[0],thu(f=>doiGrid({f})))}
+  if(v.k==="g4")$("#grid-le").value=v.mau[0];
+  const a=$("#grid-anh");if(a.dataset.bo!==ds.dataset.bo){a.dataset.bo=ds.dataset.bo;a.replaceChildren(...grid.anh.map(i=>el("button",{"data-v":i,"aria-label":A.anh[i].ten,onclick:thu(async()=>{if(gridO<0)return;const o=[...grid.v.o],j=o.indexOf(i);if(j>=0)o[j]=o[gridO];o[gridO]=i;await doiGrid({o})})},el("img",{loading:"lazy",alt:"",src:hinh("thu",i)}))))}
+  a.childNodes.forEach(b=>{b.disabled=gridO<0;b.setAttribute("aria-pressed",gridO>=0&&+b.dataset.v===v.o[gridO])});
+  const can=gridO<0?[...new Set(grid.can.map(c=>c[1]))]:grid.can.filter(c=>c[0]===gridO).map(c=>c[1]);$("#grid-can").hidden=!can.length;$("#grid-can").textContent=L("Check the photos outlined in red: ","Xem lại ảnh viền đỏ: ")+can.join(", ")}
+$("#mo-grid").onclick=thu(async()=>{grid=await goi("grid");gridO=-1;choGrid=null;$("#grid").showModal();veGrid();$("#grid-cot").scrollTop=0});
+$$("#grid-h-chu input[type=text]").forEach(e=>e.oninput=()=>{choGrid=$$("#grid-h-chu input[type=text]").map(x=>x.value);clearTimeout(henGrid);henGrid=setTimeout(thu(()=>doiGrid({})),350)});
+$$("#grid-h-chu input[type=color]").forEach(e=>e.onchange=thu(()=>doiGrid({mau:$$("#grid-h-chu input[type=color]").map(x=>x.value)})));$("#grid-le").onchange=thu(e=>doiGrid({mau:[e.target.value]}));
+$("#grid-lai").onclick=thu(()=>doiGrid({o:[]}));$("#dong-grid").onclick=()=>$("#grid").close();$("#grid").onclose=thu(async()=>{if(henGrid)await doiGrid({})});
+$("#bo-grid").onclick=thu(async()=>{clearTimeout(henGrid);henGrid=0;await goi("grid",{v:null});grid.co=false;ghiGrid();$("#grid").close()});
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
 
 /* ---- man hinh khoi dong: logo cua dip le hom nay (ngay_le.py) xoe ra mot lan, app san sang thi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
