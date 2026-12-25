@@ -127,9 +127,9 @@ def _ngoai(h, dang):
 
 def _le_phim(h, dang):
     """Le cua khung phim: hai mep co lo phim rong hon, hai dau chi co vach giua hai khung."""
-    dai, ngang = (h[2] - h[0], h[3] - h[1]) if dang == "phim" else (h[3] - h[1], h[2] - h[0])
+    dai, ngang = (h[3] - h[1], h[2] - h[0]) if dang == "phimd" else (h[2] - h[0], h[3] - h[1])
     dau, lo = min(round(.022 * ngang), dai // 6), round(.185 * ngang)
-    return [dau, lo, dau, lo] if dang == "phim" else [lo, dau, lo, dau]
+    return [lo, dau, lo, dau] if dang == "phimd" else [dau, lo, dau, lo]
 
 
 def ta_o(k):
@@ -146,7 +146,7 @@ def khung_rieng(goc, qs, trang_chu=None):
     for q in qs:
         h = [round(q["h"][0] * W), round(q["h"][1] * H), round(q["h"][2] * W), round(q["h"][3] * H)]
         d = q.get("d", "")
-        v = _le_phim(h, d) if d in hinh.PHIM else [round(hinh.LE[d] * min(h[2] - h[0], h[3] - h[1]))] * 4 if d and not q.get("r") else [round(x * W + _ngoai(h, d)) for x in q["v"]]
+        v = _le_phim(h, d) if d in hinh.PHIM else [round(x * min(h[2] - h[0], h[3] - h[1])) for x in hinh.CUNG[d]] if d in hinh.CUNG else [round(hinh.LE[d] * min(h[2] - h[0], h[3] - h[1]))] * 4 if d and not q.get("r") else [round(x * W + _ngoai(h, d)) for x in q["v"]]
         a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
@@ -184,13 +184,14 @@ def khung_nen(k, ds):
 def chia_o(k, s, ngang):
     """Chia o s lam hai, o moi nam ngay sau. ngang: hai o canh nhau; khong thi tren duoi."""
     qs = ta_o(k)
-    noi = k["o"][s].get("dang") == ("phim" if ngang else "phimd")  # hai khung phim noi nhau thi lien mot dai
+    dang = k["o"][s].get("dang", "")
+    noi = dang in hinh.PHIM and (dang != "phimd") == ngang  # hai khung phim noi nhau thi lien mot dai
     h, khe = qs[s]["h"], 0 if noi else k["khe"] / (k["W"] if ngang else k["H"])
     i = 0 if ngang else 1
     giua = (h[i] + h[i + 2]) / 2
     a, b = list(h), list(h)
     a[i + 2], b[i] = giua - khe / 2, giua + khe / 2
-    qs[s:s + 1] = [dict(qs[s], h=a), dict(qs[s], h=b)]
+    qs[s:s + 1] = [dict(qs[s], h=a), dict(qs[s], h=b, **({"d": "phim"} if dang == "phimdo" else {}))]
     return khung_rieng(k, qs)
 
 
@@ -210,7 +211,7 @@ def vien_o(k, o):
     if o.get("dang") in hinh.PHIM:
         return [0, False, "#ffffff"]
     ngoai = _ngoai(o["hop"], o.get("dang", ""))
-    v, day = max(0, o["vien"] - ngoai), o["hop"][3] - o["anh"][3] - ngoai
+    v, day = max(0, o["vien"] - ngoai), 0 if o.get("dang") in hinh.CUNG else o["hop"][3] - o["anh"][3] - ngoai
     return [v / k["W"] * k["trang"], day > 1.5 * v + 1, o.get("mau") or not o.get("rieng") and hinh.MAU.get(o.get("dang")) or "#ffffff"]
 
 
@@ -221,11 +222,12 @@ def kieu_o(k, o):
 
 
 def _hinh_moi(k, s, q, dang, bong):
-    """O q doi sang hinh dang moi, vien mac dinh. O tron thu ve hinh vuong. Chi mong mau trang chi thay duoc tren anh khac, nam tren nen giay thi dung mau vang."""
+    """O q doi sang hinh dang moi, vien mac dinh. Hinh co ti le rieng (tron, instax...) thi thu cho vua ti le do. Chi mong mau trang chi thay duoc tren anh khac, nam tren nen giay thi dung mau vang."""
     h = q["h"]
-    if dang == "tron":
+    if dang in hinh.TI_LE:
         x0, y0, x1, y1 = k["o"][s]["hop"]
-        a, b = min(x1 - x0, y1 - y0) / 2 / k["W"], min(x1 - x0, y1 - y0) / 2 / k["H"]
+        rong = min(x1 - x0, (y1 - y0) * hinh.TI_LE[dang])
+        a, b = rong / 2 / k["W"], rong / hinh.TI_LE[dang] / 2 / k["H"]
         x, y = (h[0] + h[2]) / 2, (h[1] + h[3]) / 2
         h = [round(v, 5) for v in (x - a, y - b, x + a, y + b)]
     return {"h": h, "x": q["x"], "v": [0] * 4, "b": bong, "d": dang, **({"m": hinh.VANG} if dang == "chi" and loai_o(k)[s] == "chinh" else {}), **{c: q[c] for c in "ne" if c in q}}
