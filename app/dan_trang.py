@@ -129,10 +129,10 @@ def _le_phim(h, dang):
 
 def ta_o(k):
     """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong, m = mau vien neu khac trang,
-    d = hinh dang (hinh.LE), r = 1 khi vien cua hinh dang do nguoi dung tu dat, n = anh nen nam duoi giay (chu.A, lot)."""
+    d = hinh dang (hinh.LE), r = 1 khi vien cua hinh dang do nguoi dung tu dat, n = anh nen nam duoi giay (chu.A, lot), e = kieu den trang san co cua o."""
     W, H = k["W"], k["H"]
     return [{"h": [round(o["hop"][0] / W, 5), round(o["hop"][1] / H, 5), round(o["hop"][2] / W, 5), round(o["hop"][3] / H, 5)],
-             "v": [round((abs(o["anh"][i] - o["hop"][i]) - (_ngoai(o["hop"], o["dang"]) if o.get("rieng") else 0)) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"m": o["mau"]} if o.get("mau") else {}), **({"d": o["dang"]} if o.get("dang") else {}), **({"r": 1} if o.get("rieng") else {}), **({"n": o["lot"]} if o.get("lot") else {})} for o in k["o"]]
+             "v": [round((abs(o["anh"][i] - o["hop"][i]) - (_ngoai(o["hop"], o["dang"]) if o.get("rieng") else 0)) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"m": o["mau"]} if o.get("mau") else {}), **({"d": o["dang"]} if o.get("dang") else {}), **({"r": 1} if o.get("rieng") else {}), **({"n": o["lot"]} if o.get("lot") else {}), **({"e": o["den"]} if o.get("den") else {})} for o in k["o"]]
 
 
 def khung_rieng(goc, qs, trang_chu=None):
@@ -145,7 +145,7 @@ def khung_rieng(goc, qs, trang_chu=None):
         a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
-        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "lot": q.get("n", 0), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
+        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "lot": q.get("n", 0), "den": q.get("e", ""), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
     _tranh(cac_o, goc["mep"], W, W * H / goc["trang"])
     k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
     if trang_chu or goc.get("chu"):
@@ -223,7 +223,7 @@ def _hinh_moi(k, s, q, dang, bong):
         a, b = min(x1 - x0, y1 - y0) / 2 / k["W"], min(x1 - x0, y1 - y0) / 2 / k["H"]
         x, y = (h[0] + h[2]) / 2, (h[1] + h[3]) / 2
         h = [round(v, 5) for v in (x - a, y - b, x + a, y + b)]
-    return {"h": h, "x": q["x"], "v": [0] * 4, "b": bong, "d": dang, **({"m": hinh.VANG} if dang == "chi" and loai_o(k)[s] == "chinh" else {})}
+    return {"h": h, "x": q["x"], "v": [0] * 4, "b": bong, "d": dang, **({"m": hinh.VANG} if dang == "chi" and loai_o(k)[s] == "chinh" else {}), **{c: q[c] for c in "ne" if c in q}}
 
 
 def dat_kieu(k, kieu):
@@ -570,6 +570,11 @@ def canh_bao(k, nhom, loai, cat={}):
     return kq
 
 
+def den_o(a, o, den):
+    """Kieu den trang cua anh a trong o: nguoi dung chon ("" la mau), khong thi theo o."""
+    return den.get(a["ten"], o.get("den", ""))
+
+
 def _nap_o(viec, chong=False):
     """chong: tra them nguoi da tach (RGBA) cho trang chong lop."""
     a, o, tay, den, hat = viec
@@ -590,6 +595,8 @@ def _nap_o(viec, chong=False):
             nguoi = mau
     if o.get("lot") == 2:
         im = im.filter(ImageFilter.GaussianBlur(im.width / 130)).point(lambda v: v // 2)
+    elif o.get("lot") == 3:
+        im = im.point(lambda v: v * 3 // 5)
     return (im, nguoi) if chong else im
 
 
@@ -598,7 +605,7 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
     to = hoa.nen_trang(nen, khung["W"], khung["H"], khung["trang"])
     if khung.get("chu"):
         chu.ve_nen(to, khung)
-    viec = [(a, o, cat.get(a["ten"]), den.get(a["ten"]), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
+    viec = [(a, o, cat.get(a["ten"]), den_o(a, o, den), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
     chong = bool(nhom and chu.lop(khung))
     if chong:  # anh dau tien nam trong cac lop chu, anh khac ve nhu thuong
         im, nguoi = _nap_o(viec[0], True)

@@ -55,13 +55,13 @@ def test_vua_trang():
 
 
 def test_goi_y_moi_trang():
-    """Trang chu nao (tru trang ten) cung co it nhat 5 cau moi giong, va chi dien vao truong co that cua trang do."""
+    """Trang chu nao (tru trang chi co ten va ngay) cung co it nhat 5 cau moi giong, va chi dien vao truong co that cua trang do."""
     for k in chu.KIEU:
         for l in chu.cac_loai(k):
             truong = {m for m, _, _ in chu.cac_truong(k, l)}
             for giong in ("trang-trong", "di-dom"):
                 ds = cau.goi_y({"k": k, "l": l, "d": {}}, giong, True, "cuoi-tiec")
-                assert (len(ds) >= 5) == (l != "ten"), (k, l, giong, len(ds))
+                assert (len(ds) >= 5) == any(not m.startswith("ten.") for m in truong), (k, l, giong, len(ds))
                 assert all(set(x["chu"]) <= truong for x in ds), (k, l)
 
 
@@ -79,7 +79,7 @@ def test_tu_dat():
             for giong in ("trang-trong", "di-dom"):
                 c = cau.tu_dat({"k": k, "l": l, "d": {}}, giong, False, "le", set())
                 if giong == "trang-trong" or k != "lop":
-                    assert bool(c["d"]) == (l != "ten"), (k, l, giong)
+                    assert bool(c["d"]) == any(not m.startswith("ten.") for m, _, _ in chu.cac_truong(k, l)), (k, l, giong)
                 assert c["d"] == c.get("tu", {})
     dat = lambda c, luc="le", dung=(): cau.tu_dat(c, "trang-trong", False, luc, set(dung))
     m = {m["c"]: m for m in CAU}
