@@ -241,6 +241,13 @@ dialog[open]::backdrop{opacity:1}
 #gy textarea{display:block;width:100%;margin-top:14px;padding:9px 11px;border:0;border-radius:10px;background:var(--o);box-shadow:inset 0 0 0 1px var(--mo);color:var(--chu);font:inherit;line-height:1.45;resize:none}
 #gy .hang{margin-top:10px}#gy-anh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#gy-anh div{position:relative;margin-top:10px}#gy-anh img{display:block;width:100%;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--mo)}#gy-anh button{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#000000b8;color:#fff;line-height:1}#gy pre{max-height:180px;overflow:auto;margin:8px 0 0;padding:10px;border-radius:10px;background:var(--o);font-size:11px;-webkit-user-select:text;user-select:text}
 #gy .chinh{margin-top:16px}#gy-gui{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#gy [hidden]{display:none}#dong-gy{display:block;margin:10px auto 0;color:var(--phu);font-size:12px}#dong-gy:hover{color:var(--chu)}
+#vo{border:0;border-radius:24px;padding:0;width:min(1060px,94vw);height:min(760px,90vh);overflow:hidden;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}#vo[open]{display:grid;grid-template-columns:1fr 372px}#vo::backdrop{background:#0005}
+#vo-xem{display:grid;place-items:center;min-width:0;min-height:0;padding:34px;background:var(--o)}#vo-xem img{max-width:100%;max-height:100%;min-height:0;border-radius:2px 5px 5px 2px;box-shadow:0 18px 40px #0006}
+#vo-cot{overflow-y:auto;padding:22px;min-height:0}#vo h2{font-size:17px;margin-bottom:14px}#vo .ten{display:block;margin:16px 0 7px}#vo .so{margin-top:9px}#vo .so input[type=text]{width:150px}#vo [hidden]{display:none}
+#vo-ds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}#vo-ds button{font-size:11px;line-height:1.25;color:var(--phu);display:flex;flex-direction:column;align-items:center;gap:5px}#vo-ds img{height:84px;max-width:100%;object-fit:contain;border-radius:2px}#vo-ds [aria-pressed=true]{color:var(--chu);font-weight:600}#vo-ds [aria-pressed=true] img{box-shadow:0 0 0 3px var(--chon)}
+#vo-mau{display:flex;gap:8px;align-items:center}#vo-mau button{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}#vo-mau button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
+#vo-anh{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:172px;overflow-y:auto;padding:3px;margin:-3px}#vo-anh button{height:58px;border-radius:7px;overflow:hidden;background:var(--o);font-size:12px}#vo-anh img{width:100%;height:100%;object-fit:cover;display:block}#vo-anh button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
+#vo-duoi{justify-content:space-between;margin-top:14px}
 #uh{text-align:center}#uh img{display:block;width:220px;height:220px;margin:14px auto 10px;border-radius:14px}#uh p{margin:0 0 12px;font-weight:600}#uh .hang{margin-bottom:16px}
 #ls,#da{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #ls[open]{display:flex;flex-direction:column}
@@ -360,9 +367,9 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .bc .duoi .dt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:-2px}
 #chu-chinh{margin-bottom:16px}
 #kieu-chu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
-#sua #font-ten{margin-top:16px}#font-chu{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:188px;overflow-y:auto;padding:3px;margin:-3px}
-#font-chu button{height:42px;padding:0 6px;border-radius:8px;background:#fff;color:#1c1b19;font-size:18px;line-height:42px;white-space:nowrap;overflow:hidden}
-#font-chu button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
+#sua #font-ten{margin-top:16px}.font-ds{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:188px;overflow-y:auto;padding:3px;margin:-3px}
+.font-ds button{height:42px;padding:0 6px;border-radius:8px;background:#fff;color:#1c1b19;font-size:18px;line-height:42px;white-space:nowrap;overflow:hidden}
+.font-ds button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
 #kieu-chu button{padding:0;font-size:11px;line-height:1.3;text-align:center}
 #kieu-chu img{width:100%;aspect-ratio:4/5;display:block;border-radius:6px;margin-bottom:4px;box-shadow:0 1px 4px #0003}
 #kieu-chu button[aria-pressed=true]{font-weight:600}#kieu-chu button[aria-pressed=true] img{box-shadow:0 0 0 3px var(--chon)}
@@ -481,6 +488,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
               <label class="tick" style="margin-top:8px"><input type="checkbox" id="hn-theo" checked> <span data-l="Đổi các màu khác theo tam giác màu">Match other colors by the color triangle</span></label></div></div>
         </div></details>
 <button class="nut" id="tu-dau"></button></div>
+      <div class="muc" id="hang-vo"><span class="ten" data-l="Bìa album">Album Cover</span><div class="hang" style="justify-content:space-between;align-items:center"><span id="vo-ten"></span><button class="nut" id="mo-vo" data-l="Chọn bìa…">Choose Cover…</button></div></div>
       <div id="sua-in"><span class="ten" data-l="Thiết lập in">Print Setup</span>
         <div class="so"><label for="bleed_mm">Bleed (mm)</label><input type="number" id="bleed_mm" data-cd></div>
         <div class="so"><label for="le_mm" data-l="Lề (mm)">Margin (mm)</label><input type="number" id="le_mm" data-cd></div>
@@ -586,7 +594,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
       <div id="cau" hidden><div class="nho-gat"><div class="gat" id="cau-giong"><button data-v="trang-trong" data-l="Trang trọng">Formal</button><button data-v="di-dom" data-l="Dí dỏm">Playful</button></div></div>
         <div class="nho-gat"><div class="gat" id="cau-mien"><button data-v="nam" data-l="Miền Nam">Southern</button><button data-v="bac" data-l="Miền Bắc">Northern</button></div></div>
         <div id="cau-ds"></div><button class="nut" id="cau-khac" data-l="Câu khác">More</button></div>
-      <h3 id="font-ten" data-l="Kiểu chữ">Lettering</h3><div id="font-chu"></div></div>
+      <h3 id="font-ten" data-l="Kiểu chữ">Lettering</h3><div class="font-ds" id="font-chu"></div></div>
     <h3 id="kieu-ten" data-l="Phong cách">Style</h3><div id="kieu-chu"></div>
   </section>
 </aside>
@@ -631,6 +639,16 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <div class="muc" style="margin-top:14px"><button class="nut" id="da-bo" data-l="Bỏ khỏi danh sách">Remove from List</button><p class="nhac" data-l="File giữ nguyên, mở lại được bằng Mở dự án.">Files stay in place. Use Open Project to open it again.</p></div>
   <div class="muc"><button class="nut" id="da-rac"></button><p class="nhac" data-l="Chuyển cả thư mục dự án, gồm Selects và Export. Ảnh gốc không bị đụng tới.">Moves the whole project folder, including Selects and Export. Source photos are not touched.</p></div>
   <p class="loi" id="da-tin"></p><button class="chinh" id="dong-da" data-l="Xong">Done</button></dialog>
+<dialog id="vo"><div id="vo-xem"><img alt="" id="vo-hinh"></div><div id="vo-cot"><h2 data-l="Bìa album">Album Cover</h2><div id="vo-ds"></div>
+  <label class="ten" for="vo-chu" data-l="Tên trên bìa">Names on the Cover</label><input type="text" id="vo-chu" maxlength="120" spellcheck="false">
+  <div class="so" id="vo-h-ngay"><label for="vo-ngay" data-l="Ngày">Date</label><input type="text" id="vo-ngay" maxlength="40" spellcheck="false"></div>
+  <div id="vo-h-mau"><span class="ten" data-l="Màu chất liệu">Material Color</span><div id="vo-mau"></div></div>
+  <div id="vo-h-kim"><span class="ten" data-l="Cách làm chữ">Lettering Finish</span><div class="nho-gat"><div class="gat" id="vo-kim"></div></div></div>
+  <div id="vo-h-anh"><span class="ten" data-l="Ảnh trên bìa">Cover Photo</span><div id="vo-anh"></div></div>
+  <div id="vo-h-gay"><div class="so"><label for="vo-gay" data-l="Bề dày gáy (mm)">Spine Width (mm)</label><input type="number" id="vo-gay" min="3" max="80"></div><div class="so"><label for="vo-gap" data-l="Mép gấp (mm)">Wrap Margin (mm)</label><input type="number" id="vo-gap" min="0" max="40"></div><p class="nhac" data-l="Hỏi xưởng hai số này trước khi in.">Ask your print lab for both numbers before printing.</p></div>
+  <span class="ten" data-l="Kiểu chữ">Lettering</span><div class="font-ds" id="vo-font"></div>
+  <p class="loi" id="vo-can" hidden></p><p class="nhac" data-l="Hình bên là hình mô phỏng. Khi xuất album, file cho xưởng nằm trong thư mục cover.">The picture is a simulation. When you export the album, the files for your lab are in the cover folder.</p>
+  <div class="hang" id="vo-duoi"><button class="nut" id="bo-vo" data-l="Không làm bìa">No Cover</button><button class="nut" id="dong-vo" data-l="Xong">Done</button></div></div></dialog>
 <dialog id="hd"><nav></nav><div id="hd-nd"></div><div id="hd-duoi"><button class="nut" id="dong-hd" data-l="Đóng">Close</button></div></dialog>
 <dialog id="dt" tabindex="-1"><div class="may"><header><i></i><b></b></header><div class="bang"><div class="slide"></div><span class="so-slide"></span></div><div class="cham"></div></div><p id="dt-loi"></p>
   <div class="kinh" id="dt-duoi"><button class="nut" id="dt-truoc" aria-label="Previous">‹</button><button class="nut" id="dt-sau" aria-label="Next">›</button><span></span><button class="nut" id="dong-dt" data-l="Đóng">Close</button></div></dialog>
@@ -779,7 +797,7 @@ $("#ten-tiec").onchange=$("#ngay-tiec").onchange=doiTen;$("#ten-tiec").oninput=(
 /* ---- nhieu san pham trong mot du an ---- */
 let spCu="";
 function veSp(){
-  if(!B)return;const moi=B.ten+JSON.stringify(B.san_pham);if(moi===spCu&&$("#sp-4").children.length)return;spCu=moi;$("#hang-mau").hidden=!B.san_pham.some(s=>s.ten.startsWith("Album "));
+  if(!B)return;const moi=B.ten+JSON.stringify(B.san_pham);if(moi===spCu&&$("#sp-4").children.length)return;spCu=moi;$("#hang-vo").hidden=B.loai!=="album";$("#hang-mau").hidden=!B.san_pham.some(s=>s.ten.startsWith("Album "));
   $("#sp-3").replaceChildren(...B.san_pham.map(s=>el("div",{className:s.ten===B.ten?"dang":""},el("button",{onclick:()=>chuyenSp("chon-sp",s.ten)},s.ten+" ",el("span",{textContent:s.so})),
     B.san_pham.length>1?el("button",{className:"bo",textContent:"✕",title:L("Remove ","Bỏ ")+s.ten,"aria-label":L("Remove ","Bỏ ")+s.ten,onclick:()=>chuyenSp("bo-sp",s.ten)}):"")));
   const bo=new Set($$("#sp-4 input:not(:checked)").map(o=>o.value));
@@ -805,7 +823,7 @@ const viec=()=>{
   if(buoc===3)return cu?[L("Update Layout","Cập nhật bố cục"),danTrang,!chon.size||!khoTot]:[L("Next: Export","Tiếp: Xuất"),()=>sang(4)];
   return[L("Export","Xuất"),xuat,!$$("#sp-4 input:checked").length]};
 function capNhat(){
-  datLuu();henGhiBuoc();$("#lui-toi").hidden=!A;veSp();veCay();$("#loc-moi").hidden=!!A||!D.save||dang;$("#nhac-nguon").textContent=!A&&D.save?L("Existing project: ","Đã có dự án: ")+D.save.split("/").at(-2):L("Includes subfolders.","Gồm cả thư mục con.");
+  if(B)$("#vo-ten").textContent=B.vo||L("None","Chưa có");datLuu();henGhiBuoc();$("#lui-toi").hidden=!A;veSp();veCay();$("#loc-moi").hidden=!!A||!D.save||dang;$("#nhac-nguon").textContent=!A&&D.save?L("Existing project: ","Đã có dự án: ")+D.save.split("/").at(-2):L("Includes subfolders.","Gồm cả thư mục con.");
   gat($("#buoc .gat"),buoc);$$("#buoc button").forEach(b=>b.disabled=dang||!toi(+b.dataset.v));
   $$("#cuon section").forEach(s=>s.hidden=+s.dataset.b!==buoc);$("#dock").hidden=buoc!==2||dau.size>0;
   const[t,,tat]=viec();$("#tiep").textContent=t;$("#tiep").disabled=!!tat;$("#tiep").hidden=dang;$("#chay").hidden=!dang;
@@ -992,10 +1010,12 @@ const daNap=new Set;
 function veFont(c){
   $("#font-ten").hidden=$("#font-chu").hidden=c.font.length<2;
   const o=$("#font-chu"),ten=(c.truong.find(x=>x.ma==="ten.chinh")?.chu||B.trang.flatMap(t=>t.chu?.truong||[]).find(x=>x.ma==="ten.chinh"&&x.chu)?.chu||"Đức & Nguyệt").replace(/\s+/g," ");
-  if(c.font.length<2)return;const bo=c.kieu+c.font[0];if(o.dataset.bo!==bo){o.dataset.bo=bo;
-    for(const f of c.font)if(!daNap.has(f)){daNap.add(f);document.fonts.add(new FontFace("tf-"+f,`url("/kieu-chu/${f}.ttf?k=${KHOA}")`,{display:"block"}))}
-    o.replaceChildren(...c.font.map(f=>{const n=f.replace(/\d+$/,"").replace(/([a-z])(?=[A-Z])/g,"$1 ");return el("button",{"data-v":f,title:n,"aria-label":n,style:`font-family:"tf-${f}"`,onclick:async()=>{await guiChu();sua({viec:"chu",font:f})}})}));o.scrollTop=0}
-  o.childNodes.forEach(b=>{b.textContent=ten;b.setAttribute("aria-pressed",b.dataset.v===c.f)});
+  if(c.font.length>1)bangFont(o,c.kieu,c.font,ten,c.f,async f=>{await guiChu();sua({viec:"chu",font:f})})}
+function bangFont(o,kieu,ds,ten,dang,chon){
+  const bo=kieu+ds[0];if(o.dataset.bo!==bo){o.dataset.bo=bo;
+    for(const f of ds)if(!daNap.has(f)){daNap.add(f);document.fonts.add(new FontFace("tf-"+f,`url("/kieu-chu/${f}.ttf?k=${KHOA}")`,{display:"block"}))}
+    o.replaceChildren(...ds.map(f=>{const n=f.replace(/\d+$/,"").replace(/([a-z])(?=[A-Z])/g,"$1 ");return el("button",{"data-v":f,title:n,"aria-label":n,style:`font-family:"tf-${f}"`,onclick:()=>chon(f)})}));o.scrollTop=0}
+  o.childNodes.forEach(b=>{b.textContent=ten;b.setAttribute("aria-pressed",b.dataset.v===dang)});
   const vua=()=>o.childNodes.forEach(b=>{b.style.fontSize="";const k=b.clientWidth/b.scrollWidth;if(k<1)b.style.fontSize=Math.max(9,17.5*k)+"px"});  // ten dai thi thu chu cho vua nut
   vua();document.fonts.ready.then(vua)}
 function guiChu(){clearTimeout(henChu);if(!choChu)return guiChu.cho;const d=choChu;choChu=null;
@@ -1394,6 +1414,7 @@ const HD=[
     [L("See the color photo","Xem lại ảnh màu"),L("While a photo is black & white, hold Hold to See Color to compare. Release to return.","Khi ảnh đang đen trắng, nhấn giữ nút Nhấn giữ để xem ảnh màu để so sánh. Thả ra là về như cũ.")],
     [L("Copy a style","Chép kiểu khung"),L("Copy Style takes the shape, border and black & white of the selected frame. Select another frame, on any page, and click Paste Style, or Paste Style to Page for the whole page.","Chép kiểu lấy hình khung, viền và đen trắng của khung đang chọn. Chọn khung khác, ở trang nào cũng được, rồi bấm Dán kiểu, hoặc Dán kiểu cho cả trang.")],
     [L("Style","Phong cách"),L("Gives every page the same borders, shapes and black & white. Small photos that overlap others get their own frame. Text pages keep their own look. Choose it last: changing a template afterwards returns that page to plain frames, and This Page puts the style back.","Cho mọi trang cùng một kiểu viền, hình khung và đen trắng. Ảnh nhỏ nằm đè lên ảnh khác có khung riêng. Trang chữ giữ kiểu riêng. Nên chọn sau cùng: đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung, bấm lại với Trang này là có lại.")],
+    [L("Album cover","Bìa album"),L("In an album output, click Choose Cover on the left. Pick one of eight covers, then edit the names, date, material color, finish and photo. The exported album gets a cover folder with files for your print lab. Ask the lab for the board size, spine width and wrap margin.","Trong sản phẩm Album, bấm Chọn bìa ở cột trái. Chọn một trong tám mẫu rồi sửa tên, ngày, màu chất liệu, cách làm chữ và ảnh. Khi xuất, album có thêm thư mục cover chứa file cho xưởng. Hỏi xưởng khổ ván bìa, bề dày gáy và mép gấp.")],
     [L("Phone preview","Xem thử trên điện thoại"),L("Click the phone icon under a page to swipe through the post as it will appear, slide by slide. Use ← → or drag.","Bấm hình điện thoại dưới trang để vuốt xem bài từng slide như khi đăng. Dùng ← → hoặc kéo.")],
     [L("Pages","Trang"),L("Add, delete or move pages with the buttons at the bottom of the Page tab. Pages move within their collection.","Thêm, xóa hoặc chuyển trang bằng các nút ở đáy thẻ Trang. Trang chỉ chuyển trong bộ sưu tập của nó.")],
     [L("Red outline","Viền đỏ"),L("This photo needs a look. Photos on the page are numbered, and the reason is written below by number.","Ảnh này cần kiểm tra. Các ảnh trong trang được đánh số, lý do ghi bên dưới theo số.")]]],
@@ -1428,6 +1449,28 @@ const HD=[
     ["B",L("Black & white on or off (Layout)","Bật tắt đen trắng (Dàn trang)")],["Delete",L("Remove photo from the page (Layout)","Bỏ ảnh khỏi trang (Dàn trang)")],["⌥⌘C / ⌥⌘V",L("Copy or paste a frame style (Layout)","Chép hoặc dán kiểu khung (Dàn trang)")],["⌥ + "+L("drag edge or corner","kéo cạnh hoặc góc"),L("Resize one frame only (Layout)","Chỉ đổi khung này (Dàn trang)")],["⌘ + "+L("drag","kéo"),L("Move the frame (Layout)","Di chuyển khung (Dàn trang)")],["Esc",L("Deselect","Bỏ chọn")]]]];
 function veHd(k){const[t,m,ds]=HD[k];$("#hd nav").replaceChildren(...HD.map(([x],i)=>el("button",{textContent:x,"aria-pressed":i===k,onclick:()=>veHd(i)})));
   $("#hd-nd").replaceChildren(el("h2",{textContent:t}),el("p",{textContent:m}),el("dl",{},...ds.map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b})))));$("#hd-nd").scrollTop=0;$("#hd nav [aria-pressed=true]").focus()}
+/* ---- bia album ---- */
+let vo=null,henVo=0,choVo={},voTai="";  /* choVo: o vua go, chua gui */
+const voHinh=(canh,v)=>hinh("vo",canh,encodeURIComponent(JSON.stringify(v)));
+const doiVo=async them=>{clearTimeout(henVo);henVo=0;const d={...vo.v,...choVo,...them};choVo={};vo=await goi("bia-album",{v:d});veVo();ghiVo()};
+const ghiVo=()=>{B.vo=vo.co?vo.loai.find(x=>x.k===vo.v.k).ten:"";$("#vo-ten").textContent=B.vo||L("None","Chưa có");datLuu();henGhiBuoc()};
+function veVo(){
+  const v=vo.v,m=vo.loai.find(x=>x.k===v.k),u=voHinh(1100,v),tl=vo.tl;
+  if(voTai!==u){voTai=u;const n=new Image;n.onload=()=>{if(voTai===u)$("#vo-hinh").src=u};n.src=u}
+  const ds=$("#vo-ds"),nho=JSON.stringify([v.ten,v.ngay,v.anh,B.ten]);if(ds.dataset.nho!==nho){ds.dataset.nho=nho;ds.replaceChildren(...vo.loai.map(x=>el("button",{"data-v":x.k,onclick:thu(()=>doiVo({k:x.k,mau:"",kim:"",f:""}))},el("img",{alt:"",src:voHinh(240,{...v,k:x.k,mau:"",kim:"",f:""})}),x.ten)))}
+  ds.childNodes.forEach(b=>b.setAttribute("aria-pressed",vo.co&&b.dataset.v===v.k));
+  for(const[o,x]of[["#vo-chu",v.ten],["#vo-ngay",v.ngay],["#vo-gay",v.gay],["#vo-gap",v.gap]])if(!henVo&&document.activeElement!==$(o))$(o).value=x;
+  $("#vo-h-ngay").hidden=!m.ngay;$("#vo-h-mau").hidden=!m.mau.length;$("#vo-h-kim").hidden=!m.kim;$("#vo-h-anh").hidden=!m.anh;$("#vo-h-gay").hidden=v.k!=="b7";
+  const mau=v.mau||m.mau[0];$("#vo-mau").replaceChildren(...m.mau.map((c,i)=>el("button",{style:`background:${c}`,"aria-label":L("Color ","Màu ")+(i+1),"aria-pressed":c===mau,onclick:thu(()=>doiVo({mau:c}))})),...m.mau.length?[el("input",{type:"color",value:mau,"aria-label":L("Other color","Màu khác"),onchange:thu(e=>doiVo({mau:e.target.value}))})]:[]);
+  $("#vo-kim").replaceChildren(...vo.kim.map(([k,t])=>el("button",{"data-v":k,textContent:t,onclick:thu(()=>doiVo({kim:k}))})));gat($("#vo-kim"),v.kim||m.kim);
+  const a=$("#vo-anh"),bo=B.ten+vo.anh.join();if(a.dataset.bo!==bo){a.dataset.bo=bo;a.replaceChildren(el("button",{"data-v":"",textContent:L("Auto","Tự chọn"),onclick:thu(()=>doiVo({anh:null}))}),...vo.anh.map(i=>el("button",{"data-v":i,"aria-label":A.anh[i]?.ten||"",onclick:thu(()=>doiVo({anh:i}))},el("img",{loading:"lazy",alt:"",src:hinh("thu",i)}))))}
+  a.childNodes.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===String(v.anh??"")));
+  bangFont($("#vo-font"),v.k,vo.font,v.ten.trim()||"Đức & Nguyệt",v.f||vo.font[0],thu(f=>doiVo({f})));
+  $("#vo-can").hidden=!vo.can.length;$("#vo-can").textContent=L("Check the photo: ","Xem lại ảnh: ")+vo.can.join(", ")}
+$("#mo-vo").onclick=thu(async()=>{vo=await goi("bia-album");choVo={};$("#vo").showModal();veVo();$("#vo-cot").scrollTop=0});
+for(const[o,k]of[["#vo-chu","ten"],["#vo-ngay","ngay"],["#vo-gay","gay"],["#vo-gap","gap"]])$(o).oninput=e=>{choVo[k]=e.target.value;clearTimeout(henVo);henVo=setTimeout(thu(()=>doiVo({})),350)};
+$("#dong-vo").onclick=()=>$("#vo").close();$("#vo").onclose=thu(async()=>{if(henVo)await doiVo({})});
+$("#bo-vo").onclick=thu(async()=>{clearTimeout(henVo);henVo=0;await goi("bia-album",{v:null});vo.co=false;ghiVo();$("#vo").close()});
 $("#giup").onclick=()=>{$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)};$("#dong-hd").onclick=()=>$("#hd").close();
 
 /* ---- man hinh khoi dong: logo cua dip le hom nay (ngay_le.py) xoe ra mot lan, app san sang thi tat. Bam hoac go phim la bo qua; vua doi ngon ngu thi khong hien ---- */
