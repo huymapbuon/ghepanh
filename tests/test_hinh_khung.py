@@ -8,6 +8,8 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
 import dan_trang as dt
 import hinh
+import hoa
+import hoai_co
 
 
 def trang(*hop):
@@ -42,3 +44,33 @@ def test_chi_mong_mau_trang_chi_khi_de_len_anh():
 def test_mat_lot_ngoai_vom():
     assert hinh.lot("vom", (0, 0, 100, 150), (0, 0, 20, 25)) and not hinh.lot("vom", (0, 0, 100, 150), (35, 30, 65, 70))
     assert not hinh.lot("vom", (0, 0, 100, 150), (2, 110, 30, 145))
+
+
+@pytest.mark.parametrize("dang", hinh.TI_LE)
+def test_hinh_co_ti_le_rieng(dang):
+    o = dt.doi_dang(trang((.1, .1, .9, .9)), 0, dang)["o"][0]["hop"]
+    assert abs((o[2] - o[0]) / (o[3] - o[1]) - hinh.TI_LE[dang]) < .01
+
+
+@pytest.mark.parametrize("dang", hinh.CUNG)
+def test_khung_dung_ti_le_that_chi_doi_mau(dang):
+    k = dt.doi_dang(trang((.1, .1, .9, .9)), 0, dang)
+    m = dt.dat_vien(k, [0], .06, True, "#123456")
+    assert m["o"][0]["anh"] == k["o"][0]["anh"] and dt.vien_o(m, m["o"][0])[1:] == [False, "#123456"]
+    assert dt.vien_o(dt.dat_vien(k, [0], .06, False, "#ffffff"), dt.dat_vien(k, [0], .06, False, "#ffffff")["o"][0])[2] == "#ffffff"
+    assert dt.khung_rieng(m, dt.ta_o(m))["o"] == m["o"]
+
+
+def test_khung_phim_khoanh_do_chia_ra_chi_khoanh_mot_tam():
+    assert [o["dang"] for o in dt.chia_o(dt.doi_dang(trang((.1, .1, .9, .5)), 0, "phimdo"), 0, True)["o"]] == ["phimdo", "phim"]
+
+
+@pytest.mark.parametrize("ma", hoai_co.MAU)
+@pytest.mark.parametrize("so", (1, 2))
+def test_trang_hoai_co(ma, so):
+    goc = {"trang": so, "W": 1080 * so, "H": 1350, "mep": [], "khe": 10, "vung": (20, 0, 0, True)}
+    qs, den = hoai_co.cac_o(goc, ma)
+    k = dt.khung_rieng(goc, qs)
+    assert k["n"] == len(den) == so * len(hoai_co.MAU[ma][2]) and hoa.hop_le(hoai_co.MAU[ma][1])
+    for i in range(1, so):  # khong khung nao nam vat qua gay, tru dai phim noi lien
+        assert all(o["hop"][2] <= 1080 * i or o["hop"][0] >= 1080 * i for o in k["o"])
