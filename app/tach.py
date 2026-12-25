@@ -120,7 +120,7 @@ def _giai(I, m):
     ben = lambda c: mo(I0 * c[..., None]) / (mo(c)[..., None] + 1e-3)
     khac = np.abs(ben((cv2.erode(m0, np.ones((5, 5))) > .98).astype(np.float32)) - ben((cv2.dilate(m0, np.ones((9, 9))) < .03).astype(np.float32))).mean(2)
     tin = np.clip((khac - .18) / .2, 0, 1)
-    return tin * toan + (1 - tin) * m0, A, B, tin * ((toan > 0) & (toan < 1))
+    return tin * toan + (1 - tin) * m0, A, B, tin
 
 
 def _mau_that(I, a):

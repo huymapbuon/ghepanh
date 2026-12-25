@@ -28,7 +28,7 @@ def dat(k, a, t):
         x = min(x, 0)
     if day or phai:
         x = max(x, W - w * s)
-    y = H - cao * s
+    y = max(h["dau"] * H - y0 * cao * s, H - cao * s)  # phai phong lon hon thi cat bot chan, khong cat dau
     o = (max(0, x), max(0, y), min(W, x + w * s), H)  # phan anh nam trong trang
     cw, ch = (o[2] - o[0]) / (w * s), (o[3] - o[1]) / (cao * s)
     cat = [((o[0] + o[2]) / 2 - x) / (w * s), ((o[1] + o[3]) / 2 - y) / (cao * s), min(1 / cw, 1 / ch)]
@@ -93,6 +93,15 @@ def _chu(k, n, truoc, nhap, net=0):
 
 
 # ---------- ve ----------
+SANG = 150
+
+
+def _sang(nen, khoi):
+    """Do sang trung binh cua nen ngay duoi chu."""
+    can = sum((np.asarray(l.resize((64, 64)), np.float32) for _, l in khoi), np.zeros((64, 64), np.float32)) + .01
+    return float(np.average(np.asarray(nen.convert("L").resize((64, 64))), weights=can))
+
+
 def _hinh(ma, hop, W, H):
     x0, y0, x1, y1 = (round(v / 100 * c) for v, c in zip(hop, (W, H, W, H)))
     m = Image.new("L", (W, H))
@@ -114,14 +123,16 @@ def ve(to, k, im, nguoi, nhap):
     ma = h["hinh"] if nguoi else "day"  # khong tach duoc: giu nguyen anh, chu nam tren anh
     trang = Image.new("RGB", (W, H), chu.KIEU["lop"][1])
     sau = _chu(k, n, False, nhap)
-    mat = None
+    mat, sang = None, 0
     if ma:
         bao = nguoi.getchannel("A").point(lambda v: 255 * (v > 127)).getbbox() if nguoi else None
         nen = noi_nen(im, hop, W, H, bao or (0, 0, im.width, im.height)) if tuple(hop) != (0, 0, W, H) else im.copy()
         nen = nen.crop((-min(0, hop[0]), -min(0, hop[1]), -min(0, hop[0]) + W, -min(0, hop[1]) + H)) if nen.size != (W, H) else nen
-        for q, l in sau:
-            if q["mau"] == chu.KEM_AM and l.getbbox():
-                chu._lam_toi(nen, l.getbbox(), .05 * W)
+        sang = _sang(nen, sau) if h["hinh"] else 0
+        if sang < SANG:
+            for q, l in sau:
+                if q["mau"] == chu.KEM_AM and l.getbbox():
+                    chu._lam_toi(nen, l.getbbox(), .05 * W)
         if ma == "day":
             trang = nen
         else:
@@ -135,10 +146,11 @@ def ve(to, k, im, nguoi, nhap):
         if q.get("tan"):  # chan chu tan dan vao nen, khong doi mau
             y = np.arange(H) / H
             l = ImageChops.multiply(l, Image.fromarray((255 * np.clip((q["tan"][1] - y) / (q["tan"][1] - q["tan"][0]), 0, 1)).astype(np.uint8)[:, None].repeat(W, 1)))
-            thay = ImageChops.subtract(l, lop_nguoi)
-            if np.average(np.asarray(trang.convert("L").resize((64, 64))), weights=np.asarray(thay.resize((64, 64))) + .01) < 95:  # nen toi thi chu do chim mat
+            if sang < 95:  # nen toi thi chu do chim mat
                 mau = chu.KEM_AM
-        if mat and h["hinh"] == "hop" and mau == chu.DO_GACH:  # ngoai khung do, trong khung kem, doi mau dung mep khung
+        elif mau == chu.KEM_AM and sang >= SANG:  # nen sang thi chu do gach de hon la phu toi nen
+            mau = chu.DO_GACH
+        if mat and h["hinh"] == "hop" and mau == chu.DO_GACH and sang < SANG:  # ngoai khung do, trong khung kem, doi mau dung mep khung
             trang.paste(chu.KEM_AM, (0, 0), ImageChops.multiply(l, mat))
             l = ImageChops.multiply(l, ImageChops.invert(mat))
         trang.paste(mau, (0, 0), l)
