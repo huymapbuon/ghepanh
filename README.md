@@ -80,7 +80,7 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
     Export/
         Facebook-Post-1080x1350/
         Album-25x35-cm/
-    Previous/                     các lần xuất trước
+    Previous/                     các lần xuất trước, và file dự án trước khi cập nhật app
 ```
 
 - Tên thư mục và file luôn không dấu, ngày theo dạng năm-tháng-ngày để tự xếp đúng thứ tự.
@@ -157,6 +157,8 @@ Khổ tự nhập là khổ **một trang**, không phải khổ khi mở ra. T�
 ## Cập nhật
 
 Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **Update**. App chỉ hỏi GitHub khi bạn bấm. Trong **More Options** có **Install from File…** (file `twofold.zip`, dùng khi không có mạng) và **Restore Previous Version**.
+
+Lần đầu bản mới mở một dự án của bản cũ, app chép file cũ vào `Previous/<giờ>_before-update/` rồi mới ghi. Muốn dùng lại app bản cũ thì mở file trong đó, vì bản cũ không mở được dự án đã chuyển sang bản mới.
 
 App kiểm từng file trong gói trước khi cài. Cài xong thì thoát (⌘Q) rồi mở lại. Phiên bản không mở được thì app tự về bản trước. Phiên bản nào đổi cả thư viện đi kèm thì app báo cài lại bằng `.dmg`.
 

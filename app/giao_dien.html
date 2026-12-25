@@ -832,13 +832,18 @@ async function napLai(k,giuTab=""){  /* k: trang thai file du an tra ve */
 /* mo du an. Khong thay anh goc (doi o dia, doi ten thu muc) thi hoi cho moi */
 const moDuAn=thu(async(file,thu_muc="")=>{if(!file)return;await goiLuu();const k=await doi("mo-du-an",{file,thu_muc},null,x=>x.thieu_anh);
   if(k.thieu_anh){tin(k.thieu_anh);$("#tin").insertBefore(el("button",{className:"nut",id:"chi-lai",textContent:L("Locate…","Chỉ vị trí…"),onclick:thu(async()=>{const m=(await goi("chon-file",{thu_muc:true})).file;if(m)moDuAn(file,m)})}),$("#dong-tin"));return}
-  hoAnh.clear();await napLai(k);luu()});
+  hoAnh.clear();await napLai(k);await luu();if(k.sao_luu)baoSaoLuu(k)});
+/* du an cua ban app truoc, vua mo lan dau: noi ban sao nam o dau, va moi lay lai album neu ban 1.0 da lam hong */
+function baoSaoLuu(k){const m=k.album_lanh;
+  tin([...k.bao,m?L(`Version 1.0 broke this album's spreads. The app still has the intact version from ${gioNgay(m.luc)}.`,`Bản 1.0 đã làm hỏng trang đôi của album này. App còn giữ bản nguyên vẹn lúc ${gioNgay(m.luc)}.`):L("Project moved to the new version. The old file is kept in Previous.","Dự án đã chuyển sang bản mới. File cũ được giữ trong Previous.")].join("\n"),false,!m);
+  if(m)$("#tin").insertBefore(el("button",{className:"nut",id:"chi-lai",textContent:L("Restore Album","Khôi phục album"),onclick:thu(()=>veMoc(m))}),$("#dong-tin"))}
+const veMoc=async m=>{await goiLuu(L("Before restore","Trước khi khôi phục"));await napLai(await goi("quay-lai",{luc:m.luc,viec:m.viec}))};
 const gioNgay=(s,nam)=>new Date(s).toLocaleString(L("en-GB","vi-VN"),{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",...(nam?{year:"numeric"}:{})});
 async function xemLichSu(){
   await goiLuu();const k=await goi("lich-su");
   $("#ls h2").textContent=k.ten;$("#ls-file").textContent=k.file;$("#ten-moc").value=L("Version ","Phiên bản ")+(k.so_ban+1);
   const nhom=(ten,ds,trong)=>[el("h3",{textContent:ten}),...(ds.length?ds.map(dong):[el("p",{className:"nhac",textContent:trong})])],dong=m=>el("div",{},el("strong",{textContent:m.viec}),el("span",{textContent:`${gioNgay(m.luc)}, ${m.tom_tat}`}),
-    el("button",{className:"nut",textContent:L("Restore","Khôi phục"),onclick:thu(async()=>{$("#ls").close();await goiLuu(L("Before restore","Trước khi khôi phục"));await napLai(await goi("quay-lai",{luc:m.luc,viec:m.viec}))})}));
+    el("button",{className:"nut",textContent:L("Restore","Khôi phục"),onclick:thu(async()=>{$("#ls").close();await veMoc(m)})}));
   $("#ls-ds").replaceChildren(...nhom(L("Saved Versions","Phiên bản đã lưu"),k.ds.filter(m=>!m.tu_dong),L("None yet. Saved versions are kept until you delete the project.","Chưa có. Phiên bản đã lưu được giữ lâu dài.")),...nhom(L("Auto Save","Tự động lưu"),k.ds.filter(m=>m.tu_dong),L("None yet.","Chưa có.")));
   if(!$("#ls").open)$("#ls").showModal();$("#ten-moc").select()}
 $("#so-luu").onclick=$("#nut-luu").onclick=thu(xemLichSu);
@@ -1597,6 +1602,7 @@ const HD=[
     [L("Disk space","Dung lượng"),L("The app never stores copies of your photos. Previews live in memory and are gone when you quit. Photos are written only when you export.","App không lưu bản sao ảnh của bạn. Ảnh xem trước nằm trong bộ nhớ và mất khi thoát. Ảnh chỉ được ghi ra khi bạn xuất.")]]],
   [L("Updates","Cập nhật"),L("Open Preferences to check for a new version.","Mở Tùy chọn để kiểm tra phiên bản mới."),[
     [L("Check for Updates","Kiểm tra cập nhật"),L("The app looks for updates only when you click. If there is one, click Update, then quit and reopen the app.","App chỉ tìm bản mới khi bạn bấm. Có bản mới thì bấm Cập nhật, rồi thoát và mở lại app.")],
+    [L("Project backup","Sao lưu dự án"),L("The first time a newer version opens an older project, it keeps the old file in Previous and a version named Before the app update in Save. An older app can open the file in Previous, not the updated project.","Lần đầu bản mới mở một dự án cũ, app giữ file cũ trong Previous và một phiên bản tên Trước khi cập nhật app trong mục Lưu. App bản cũ mở được file trong Previous, không mở được dự án đã chuyển sang bản mới.")],
     [L("Install from File","Cài từ file"),L("In More Options. Installs an update .zip without internet.","Trong Tùy chọn khác. Cài gói .zip khi không có mạng.")],
     [L("Restore Previous Version","Khôi phục bản trước"),L("In More Options. Returns to the version you used before. A version that fails to open is skipped automatically.","Trong Tùy chọn khác. Quay về bản bạn dùng trước đó. Bản không mở được sẽ tự bị bỏ qua.")]]],
   [L("Installation","Cài đặt máy khác"),L("Install Twofold on another Mac with the .dmg file.","Cài Twofold lên máy Mac khác bằng file .dmg."),[
@@ -1710,7 +1716,7 @@ const lamBan=async f=>{$$("#ban button").forEach(x=>x.disabled=true);try{await f
 $("#ban-moi").onclick=()=>lamBan(async()=>{
   if(banMoi){noiBan(L("Downloading…","Đang tải…"));await goi("cap-nhat",{viec:"tai"});return xongBan("Update installed.","Đã cài bản cập nhật.")}
   noiBan(L("Checking…","Đang kiểm tra…"));banMoi=(await goi("cap-nhat",{viec:"xem"})).so;
-  if(banMoi)$("#ban-moi").textContent=L("Update","Cập nhật");noiBan(banMoi?L(`Version ${banMoi} is available.`,`Có phiên bản ${banMoi}.`):L("You are up to date.","Đang dùng phiên bản mới nhất."))});
+  if(banMoi)$("#ban-moi").textContent=L("Update","Cập nhật");noiBan(banMoi?L(`Version ${banMoi} is available. Your projects are kept: before the new version first changes a project, it saves a copy in that project's Previous folder.`,`Có phiên bản ${banMoi}. Dự án đang làm được giữ nguyên: trước khi sửa vào dự án nào lần đầu, bản mới tự sao lưu dự án đó vào thư mục Previous của nó.`):L("You are up to date.","Đang dùng phiên bản mới nhất."))});
 $("#ban-file").onclick=()=>lamBan(async()=>{const{file}=await goi("chon-file",{goi:true});if(file){await goi("cap-nhat",{viec:"file",file});xongBan("Update installed.","Đã cài bản cập nhật.")}});
 hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước"),L("Click again to confirm","Bấm lần nữa để xác nhận"),()=>lamBan(async()=>{await goi("cap-nhat",{viec:"lui"});xongBan("Previous version restored.","Đã khôi phục bản trước.")}));
 $("#luu-key").onclick=()=>lamAi(async()=>{const k=$("#ai_key").value;await luuCd("ai_key",k);if(k.trim())await noiAi();else tinAi(L("Key removed.","Đã xóa key."))});
