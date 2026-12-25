@@ -25,6 +25,11 @@ try:  # chi co tren macOS
     import Vision
     import Quartz
     from Foundation import NSData, NSDictionary
+    # PyObjC tim ham o lan goi dau, nhieu luong goi cung luc thi loi (KeyError, AttributeError). Tim san o day, luc con mot luong
+    for _m, _ds in ((Quartz, "LockBaseAddress UnlockBaseAddress GetWidth GetHeight GetBytesPerRow GetBaseAddress"),
+                    (Vision, "ImageRequestHandler CalculateImageAestheticsScoresRequest DetectFaceCaptureQualityRequest GenerateAttentionBasedSaliencyImageRequest DetectHumanRectanglesRequest GenerateForegroundInstanceMaskRequest GeneratePersonSegmentationRequest")):
+        for _t in _ds.split():
+            getattr(_m, ("VN" if _m is Vision else "CVPixelBuffer") + _t, None)
 except ImportError:
     Vision = None
 
@@ -34,7 +39,7 @@ APP = Path(__file__).resolve().parent
 DUOI = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic", ".heif"}
 SRGB = ImageCms.createProfile("sRGB")
 SRGB_ICC = ImageCms.ImageCmsProfile(SRGB).tobytes()
-PHIEN_BAN = 6  # tang so nay khi doi cach do, de bo cache cu
+PHIEN_BAN = 7  # tang so nay khi doi cach do, de bo cache cu
 _rieng = threading.local()
 
 
@@ -128,7 +133,8 @@ def tam_nong(pb):
 
 
 def apple_vision(im):
-    """(diem tham my ca tam, chat luong khuon mat, tam vung gay chu y, khung nua than tren cua tung nguoi). None khi khong co macOS phu hop."""
+    """(diem tham my ca tam, chat luong khuon mat, tam vung gay chu y, khung nua than tren cua tung nguoi). None khi khong co macOS phu hop.
+    Khung nguoi la None khi Vision bi loi giua chung."""
     if Vision is None:
         return None, None, None, []
     buf = BytesIO()
@@ -151,7 +157,7 @@ def apple_vision(im):
             than = [[h.origin.x, 1 - h.origin.y - h.size.height, h.origin.x + h.size.width, 1 - h.origin.y] for h in (o.boundingBox() for o in chay("VNDetectHumanRectanglesRequest"))]  # goc cua Vision o duoi trai
         except Exception:  # diem phu, thieu thi van loc duoc bang cac diem khac
             traceback.print_exc()
-            return None, None, None, []
+            return None, None, None, None
         mat = [float(q) for _, q in sorted(((c, q) for c, q in mat if q is not None), key=lambda v: -v[0])[:5]]
     return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None), chu_y, [[float(min(1, max(0, v))) for v in h] for h in than]
 
@@ -220,9 +226,9 @@ def phan_tich_mot(p):
     im.thumbnail((1536, 1536))
     dep, cl, chu_y, than = apple_vision(im)
     sang, am, den_trang = tong_mau(nho)
-    return {"w": w, "h": h, "gio": gio, "mat": mat, "dau": dau_khuat(than, mat), "net": float(np.percentile(o, 90)),
+    return {"w": w, "h": h, "gio": gio, "mat": mat, "dau": dau_khuat(than or [], mat), "net": float(np.percentile(o, 90)),
             "bam": "".join("1" if v else "0" for v in (bam[:, 1:] > bam[:, :-1]).ravel()), "dep": dep, "cl_mat": cl, "v": v,
-            "chu_y": chu_y, "sang": sang, "am": am, "den_trang": den_trang}
+            "chu_y": chu_y, "sang": sang, "am": am, "den_trang": den_trang, "hong": than is None}
 
 
 def tim_file(goc):
@@ -285,7 +291,8 @@ def phan_tich(thu_muc, f_cache, bao=lambda i, n: None):
             if loi:
                 bo.append((ten[p], loi))
             else:
-                cache[ma] = kq
+                if not kq.pop("hong", False):  # Vision loi thi khong nho ket qua, lan sau cham lai
+                    cache[ma] = kq
                 anh.append(dict(kq, v=canh.giai_vec(kq["v"]), path=p, ten=ten[p], tl=kq["w"] / kq["h"], tam=kq["chu_y"], ai=None))
             bao(i, len(files))
     finally:  # bam dung thi bo viec dang cho, van giu phan da phan tich
