@@ -1,5 +1,5 @@
 """Trang chu: cac phong cach, moi phong cach vai loai trang (cac_loai). Nguoi dung go chu va chon trong it font hop phong cach; co, mau va cho dat nam het o day.
-Chu cua mot trang nam trong khung: k["chu"] = {k: phong cach, l: loai trang, d: {"loai.truong": chu}, f: font, neu khac mac dinh}. O anh cua trang van la khung tu sua binh thuong.
+Chu cua mot trang nam trong khung: k["chu"] = {k: phong cach, l: loai trang, d: {"loai.truong": chu}, f: font, neu khac mac dinh, bo, an: cac truong da xoa, dang an, z: {truong: thu tu lop}}. Chu nguoi dung tu them xem chu_them.py. O anh cua trang van la khung tu sua binh thuong.
 Toa do trong bang duoi: phan tram be ngang va be cao cua trang giay (khong tinh bleed va vung nut bam cua app). Co chu: phan tram be ngang trang 4:5."""
 import json
 import math
@@ -366,7 +366,12 @@ def dau(ten):
 
 def con_mau(chu):
     """Cac truong chua go, dang hien chu mau."""
-    return [L(*nhan) for m, nhan, _ in cac_truong(chu["k"], chu["l"]) if not chu["d"].get(m, "").strip()]
+    return [L(*nhan) for m, nhan, _ in cac_truong(chu["k"], chu["l"]) if m not in khong_ve(chu) and not chu["d"].get(m, "").strip()]
+
+
+def khong_ve(chu):
+    """Cac truong nguoi dung da xoa hoac tach thanh lop rieng (bo), va dang an (an)."""
+    return {*chu.get("bo", ()), *chu.get("an", ())}
 
 
 # ---------- cho dat ----------
@@ -456,8 +461,8 @@ def _xuong_dong(font, chu, rong, gian):
 
 
 @lru_cache(512)
-def _dan(font, chu, rong, cao, co, lh, gian, cot):
-    """Co chu lon nhat khong qua co ma chu vua khoi rong x cao. Tra ve (co, cac dong, muc tren cua dong dau, muc duoi cua dong cuoi) tinh tu chan dong dau."""
+def _dan(font, chu, rong, cao, co, lh, gian, cot, giu_co=False):
+    """giu_co: khong thu nho, chi xuong dong. Co chu lon nhat khong qua co ma chu vua khoi rong x cao. Tra ve (co, cac dong, muc tren cua dong dau, muc duoi cua dong cuoi) tinh tu chan dong dau."""
     while True:
         f = _font(font, co)
         g = gian * co
@@ -473,7 +478,7 @@ def _dan(font, chu, rong, cao, co, lh, gian, cot):
         cuoi = max((f.getbbox(d or " ", anchor="ls")[3] for d in dong[hang - 1::hang]), default=0)
         tren = min(f.getbbox(d or " ", anchor="ls")[1] for d in dong[::hang])
         duoi = (hang - 1) * lh * co + cuoi
-        if co <= CO_NHO / 100 * MAU or duoi - tren <= cao and max(_rong(f, d, g) for d in dong) <= rong:
+        if giu_co or co <= CO_NHO / 100 * MAU or duoi - tren <= cao and max(_rong(f, d, g) for d in dong) <= rong:
             return co, dong, tren, duoi
         co = max(CO_NHO / 100 * MAU, co * .96)
 
@@ -494,6 +499,7 @@ def _khoi(k, h):
 def _dong_chu(k, nhap):
     """Cac dong chu cua trang: [(khoi, [(manh chu, x)], x trai, y chan dong, co px, la chu mau, be rong)], px. Cho cua tung tu do o co lon, vi co nho thi font lam tron be rong tung chu."""
     chu, kq = k["chu"], []
+    bo = khong_ve(chu)
     mau = {m: s for m, _, s in cac_truong(chu["k"], chu["l"])}
     for h in cac_hinh(chu):
         if h["loai"] != "chu" or h["o"] is not None and h["o"] >= len(k["o"]):  # o da bi bo thi chu cua no cung khong con
@@ -501,6 +507,8 @@ def _dong_chu(k, nhap):
         o = k["o"][h["o"]]["hop"] if h["o"] is not None else None
         t = (o[2] - o[0] if o else _don_vi(k)) / MAU
         ma = _ma(chu["k"], chu["l"], h["truong"])
+        if ma in bo:
+            continue
         s = chu["d"].get(ma, "").strip()
         la_mau = not s
         if la_mau and not nhap:
@@ -674,9 +682,9 @@ def _tren_nen(to, k, h):
     return h["mau"] if abs(sang(ImageColor.getrgb(h["mau"])) - sang(nen)) > 70 else KEM_AM if sang(nen) < 128 else DEN_, nen if k.get("nen", "").count("#") > 1 else None
 
 
-def ve_chu(to, k, nhap=False):
-    """nhap: ban xem truoc, truong chua go hien chu mau lam mo. Khi xuat thi bo trong."""
-    cac, u = [c for c in _dong_chu(k, nhap) if not c[0]["cat"]], _don_vi(k)
+def ve_chu(to, k, nhap=False, chi=None):
+    """nhap: ban xem truoc, truong chua go hien chu mau lam mo. Khi xuat thi bo trong. chi: chi ve cac truong nay, so thu tu ve sau bang _ve_so."""
+    cac, u = [c for c in _dong_chu(k, nhap) if not c[0]["cat"] and (chi is None or _ma(k["chu"]["k"], k["chu"]["l"], c[0]["truong"]) in chi)], _don_vi(k)
     theo = {}
     for h, _, x, y, co, _, r in cac:
         if h["anh"]:
@@ -724,5 +732,6 @@ def ve_chu(to, k, nhap=False):
         lop[la_mau] = anh
     if True in lop:
         to.paste(Image.blend(to, lop[True], .5))
-    _ve_so(to, k)
+    if chi is None:
+        _ve_so(to, k)
     return to
