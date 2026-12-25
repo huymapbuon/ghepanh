@@ -627,12 +627,14 @@ class Phien:
             c["f"] = f
         if "kieu" not in d and c["l"] == cu["l"]:  # chi go chu; bam lai dung phong cach dang dung thi dat lai tu dau
             return dt.khung_rieng(k, dt.ta_o(k), c), nhom
-        if "ten.phu" not in c["d"] and any(m == "ten.phu" for m, _, _ in chu.cac_truong(c["k"], c["l"])):  # trang ten dau tien lay ngay cua du an, trang sau theo trang truoc
+        if any(m.startswith("ten.") and m != "ten.chinh" and m not in c["d"] for m, _, _ in chu.cac_truong(c["k"], c["l"])):  # trang ten dau tien lay ngay cua du an, trang sau theo trang truoc
             truoc = next((q["chu"]["d"] for q, _, _ in self.sp.trang if q.get("chu") and q["chu"]["d"].get("ten.chinh")), None)
             ngay = "" if not self.so["ngay"] else ".".join(self.so["ngay"].split("-")[::-1])
-            c["d"] = {"ten.phu": ngay, "ten.so": ngay[:2], **{m: s for m, s in (truoc or {}).items() if m.startswith("ten.")}, **c["d"]}
-        nen = chu.NEN_HT[c["l"]] if c["k"] == "hoa-tiet" else "" if cu["k"] == "hoa-tiet" else k.get("nen", "")
-        return self.chon_anh_cho(dict(dt.khung_chu(k, c), nen=nen), nhom, tab)
+            c["d"] = {"ten.phu": ngay, "ten.so": ngay[:2], "ten.thang": ngay[3:5], **({"ten.dau": chu.dau(c["d"].get("ten.chinh") or (truoc or {}).get("ten.chinh", ""))} if c["l"] == "k10" else {}), **{m: s for m, s in (truoc or {}).items() if m.startswith("ten.")}, **c["d"]}
+        rieng = {"khung-chu": chu.NEN_KC, "hoa-tiet": chu.NEN_HT}  # moi mau co nen rieng di kem, sau do doi nhu nen thuong
+        if c["k"] in rieng or cu["k"] in rieng:
+            k = dict(k, nen=rieng.get(c["k"], {}).get(c["l"], ""))
+        return self.chon_anh_cho(dt.khung_chu(k, c), nhom, tab)
 
     def chon_anh_cho(self, moi, nhom, tab):
         """Xep anh vao khung moi thay cho trang dang co nhom: dung lai anh cua trang, thieu thi lay anh chua dung, het anh thi bo cac o cuoi."""
