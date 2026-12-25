@@ -65,20 +65,21 @@ def nap_khung(loai, kho, cd):
         mep = [(bl + i * pw - nep, 0, bl + i * pw + nep, H) for i in range(1, n)]
         if phai_app:  # cot nut bam cua app
             mep += [((i + 1) * pw - phai_app, 0, (i + 1) * pw, H) for i in range(n)]
-        _tranh(cac_o, mep, W)
+        _tranh(cac_o, mep, W, W * H / n)
         ds.append({"id": k["id"], "ten": k["ten"], "goc": k["ten"].split(" (lật")[0], "n": k["so_anh"], "trang": n,
                    "W": W, "H": H, "o": cac_o, "mep": mep, "khe": khe, "vung": (bl, tren, duoi, loai == "album"), "bong": any(o["bong"] for o in cac_o)})
     return ds
 
 
-def _tranh(cac_o, mep, W):
+def _tranh(cac_o, mep, W, trang=math.inf):
     """Mat khong duoc roi vao gay, mep slide hoac duoi anh khac. vao: huong nhin vao trong trang, 0 la o nam giua.
-    nen: o lam nen, co anh khac nam tron ben tren."""
+    nen: o lam nen, co anh khac nam tron ben tren. co: dien tich o so voi mot trang (trang la dien tich mot trang)."""
     for i, o in enumerate(cac_o):
         o["tranh"] = mep + [q["hop"] for q in cac_o[i + 1:]]
         lech = (o["hop"][0] + o["hop"][2]) / 2 / W - .5
         o["vao"] = 0 if abs(lech) < .08 else -1 if lech > 0 else 1
         h = o["hop"]
+        o["co"] = o["dt"] / trang
         o["nen"] = any(h[0] <= q["hop"][0] and h[1] <= q["hop"][1] and q["hop"][2] <= h[2] and q["hop"][3] <= h[3] for q in cac_o[i + 1:])
 
 
@@ -117,7 +118,7 @@ def khung_rieng(goc, qs, trang_chu=None):
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
         cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
-    _tranh(cac_o, goc["mep"], W)
+    _tranh(cac_o, goc["mep"], W, W * H / goc["trang"])
     k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
     if trang_chu or goc.get("chu"):
         k["chu"] = trang_chu or goc["chu"]
@@ -351,6 +352,19 @@ def nhin_ra(a, o):
     return int(abs(huong) >= QUAY and huong * o["vao"] < 0)
 
 
+LON, RAT_LON = .5, 1.2  # dien tich o so voi mot trang
+BOI_CANH = .2  # mat to nhat khong qua 20% chieu cao anh thi con thay boi canh xung quanh
+
+
+def lech_co(a, o):
+    """Khung rat lon hop voi anh co nguoi va thay boi canh. Anh decor hop voi khung nho, hoac lam nen."""
+    if o["nen"]:
+        return 0
+    if not a["mat"]:
+        return .4 * (o["co"] >= LON)
+    return .3 * (o["co"] >= RAT_LON and max(m["hop"][3] - m["hop"][1] for m in a["mat"]) > BOI_CANH)
+
+
 def gan(nhom, khung):
     """Ghep anh voi o cung dang (ngang, vuong, doc); cung dang thi anh diem cao vao o lon, uu tien anh co nguoi."""
     bac = lambda tl: round(math.log(tl) * 4)
@@ -371,6 +385,15 @@ def gan(nhom, khung):
         if q.get("nen") and a[i]["mat"] and decor:
             j = min(decor, key=lambda j: abs(math.log(a[j]["tl"] / q["tl"])))
             a[i], a[j] = a[j], a[i]
+    lech = lambda x, q: abs(math.log(x["tl"] / q["tl"]))
+    for i in sorted(range(len(o)), key=lambda i: -o[i]["dt"]):  # khung lon truoc: doi voi anh hop hon, mien la hai o khong bi cat them nhieu
+        doi = [j for j in range(len(o)) if not o[i]["nen"] and not o[j]["nen"] and o[j]["dt"] < o[i]["dt"]
+               and lech_co(a[j], o[i]) + lech_co(a[i], o[j]) < lech_co(a[i], o[i]) + lech_co(a[j], o[j])
+               and max(lech(a[j], o[i]) - lech(a[i], o[i]), lech(a[i], o[j]) - lech(a[j], o[j])) < .3]
+        if doi:
+            j = min(doi, key=lambda j: (lech_co(a[j], o[i]), lech(a[j], o[i])))
+            if cat_anh(a[j], o[i])[2] + cat_anh(a[i], o[j])[2] <= cat_anh(a[i], o[i])[2] + cat_anh(a[j], o[j])[2]:  # khong doi neu vi vay ma cat vao mat
+                a[i], a[j] = a[j], a[i]
     return list(zip(a, o))
 
 
@@ -409,6 +432,7 @@ def xep(anh, ds, loai):
                 continue
             truoc, duong = tot[i - n]
             truoc += lech_canh(anh[i - n:i]) + lech_tong(anh[i - n:i])  # tranh ghep anh khac khong gian, khac luc, khac tong mau
+            co_nguoi = any(a["mat"] for a in anh[i - n:i])
             dem, gan_day = Counter(k["goc"] for k, _ in duong), [k["goc"] for k, _ in duong[-4:]]
             for k in khungs:
                 muc = SO_ANH_TB[loai] * (k["trang"] if loai == "carousel" else 1)
@@ -418,8 +442,8 @@ def xep(anh, ds, loai):
                         break
                     ma = (a["ten"], id(o))
                     if ma not in nho:
-                        nho[ma] = cat_anh(a, o)[0] + .35 * nhin_ra(a, o) + (.5 if o["nen"] and a["mat"] else 0)
-                    c += nho[ma]
+                        nho[ma] = cat_anh(a, o)[0] + .35 * nhin_ra(a, o) + (.5 if o["nen"] and a["mat"] else 0) + lech_co(a, o)
+                    c += nho[ma] + (.4 if o["nen"] and not co_nguoi else 0)  # nen decor chi hop khi co nguoi ben tren
                 if tot[i] is None or c < tot[i][0]:
                     tot[i] = (c, duong + [(k, (i - n, i))])
     return [(k, dat(anh[s:e], k)) for k, (s, e) in tot[-1][1]]

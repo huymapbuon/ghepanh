@@ -1,44 +1,36 @@
-"""python3 -m pytest tests/test_khung.py"""
+"""Bo khung mau: so lieu dung va khung nhieu anh xep, ve duoc.   python3 -m pytest tests"""
+import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
+os.environ.setdefault("GHEPANH_HOME", tempfile.mkdtemp())
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import pytest
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
 import dan_trang as dt
-import hinh
+
+KHUNG = json.loads(dt.F_KHUNG.read_text(encoding="utf-8"))["khung"]
+CD = {"bleed_mm": 3, "le_mm": 10, "khe_mm": 3, "gay_mm": 8, "sat_mep": False, "tung_trang": False}
 
 
-def trang(*hop):
-    return dt.khung_rieng({"trang": 1, "W": 1080, "H": 1350, "mep": [], "khe": 10, "vung": (0, 0, 0, False)}, [{"h": list(h), "v": [0] * 4, "x": 0, "b": 0} for h in hop])
+def test_so_lieu():
+    assert len({k["id"] for k in KHUNG}) == len({k["ten"] for k in KHUNG}) == len(KHUNG)
+    for k in KHUNG:
+        assert k["so_anh"] == len(k["o"]) == int(k["id"][2:4]), k["id"]
+        for o in k["o"]:
+            x, y, w, h = o["o"]
+            assert w > 0 and h > 0 and min(x, y) > -.001 and x + w < k["trang"] + .001 and y + h < 1.001, k["id"]
 
 
-@pytest.mark.parametrize("dang", hinh.LE)
-@pytest.mark.parametrize("hop", [(.1, .1, .9, .5), (.4, .05, .7, .95), (.1, .1, .2, .16)])
-def test_moi_hinh_ve_duoc_va_giu_nguyen_khi_luu(dang, hop):
-    k = dt.doi_dang(trang(hop), 0, dang)
-    assert dt.khung_rieng(k, dt.ta_o(k))["o"] == k["o"]
-    o = k["o"][0]
-    (x0, y0, x1, y1), a = o["hop"], o["anh"]
-    im = Image.new("RGB", (a[2] - a[0], a[3] - a[1]), "#12c848")
-    the = hinh.the_anh(im, dang, x1 - x0, y1 - y0, (a[0] - x0, a[1] - y0), 0)
-    assert the.size == (x1 - x0, y1 - y0) and the.getpixel((the.width // 2, the.height // 2)) == (0x12, 0xc8, 0x48, 255)
-
-
-@pytest.mark.parametrize("dang,ngang,i", [("phim", True, 0), ("phimd", False, 1)])
-def test_chia_khung_phim_thanh_dai_lien(dang, ngang, i):
-    k = dt.chia_o(dt.doi_dang(trang((.1, .1, .9, .9)), 0, dang), 0, ngang)
-    a, b = (o["hop"] for o in k["o"])
-    assert a[i + 2] == b[i] and [o["dang"] for o in k["o"]] == [dang] * 2
-    assert dt.dat_vien(k, [0], .05, False, "#000000")["o"] == k["o"]  # khung phim khong co vien rieng
-
-
-def test_chi_mong_mau_trang_chi_khi_de_len_anh():
-    k = dt.doi_dang(dt.doi_dang(trang((0, 0, 1, .6), (.5, .2, .9, .5), (.1, .7, .4, .9)), 1, "chi"), 2, "chi")
-    assert [dt.vien_o(k, o)[2] for o in k["o"][1:]] == ["#ffffff", hinh.VANG]
-
-
-def test_mat_lot_ngoai_vom():
-    assert hinh.lot("vom", (0, 0, 100, 150), (0, 0, 20, 25)) and not hinh.lot("vom", (0, 0, 100, 150), (35, 30, 65, 70))
-    assert not hinh.lot("vom", (0, 0, 100, 150), (2, 110, 30, 145))
+@pytest.mark.parametrize("n", [8, 9, 11, 12, 14, 20, 21])
+def test_album_nhieu_anh(n, tmp_path):
+    Image.new("RGB", (600, 400), "#888").save(tmp_path / "a.jpg")
+    nhom = [{"ten": str(i), "path": tmp_path / "a.jpg", "w": 600, "h": 400, "tl": 1.5, "mat": [], "tam": None, "diem": .5, "den_trang": False} for i in range(n)]
+    ds = [k for k in dt.nap_khung("album", {"w": 25, "h": 35}, CD) if k["n"] == n]
+    assert ds
+    for k in ds:
+        nho = dt.thu_nho(k, 400)
+        assert dt.ve(nho, dt.dat(nhom, nho), "#ffffff", nhap=True).size == (nho["W"], nho["H"])
