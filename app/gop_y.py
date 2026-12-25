@@ -1,11 +1,14 @@
-"""Muc Gop y: nguoi dung quay man hinh bang cong cu cua macOS, go chu, kem file so lieu neu dong y.
+"""Muc Gop y: nguoi dung viet mo ta, chup cua so Twofold hoac gan anh, kem file so lieu neu dong y.
 App chi gom vao mot thu muc tren may, khong tu gui di dau."""
 import json
 import platform
-import subprocess
-import sys
+import threading
+from base64 import b64decode, b64encode
 from datetime import datetime
+from io import BytesIO
 from pathlib import Path
+
+from PIL import Image, ImageOps
 
 import viec
 from cap_nhat import SO
@@ -13,14 +16,42 @@ from viec import L
 
 NOI_NHAN = "leonike1802@gmail.com"  # noi nhan gop y, hien cong khai trong app
 THU_MUC = "Feedback"
-DUOI_VIDEO = (".mov", ".mp4", ".m4v")
+SO_ANH = 5  # anh trong mot gop y
 LOAI = {"kho": ("Something is hard to do", "Gặp khó khăn"), "them": ("I want a feature", "Muốn thêm tính năng")}
 
 
-def mo_quay():
-    """Thanh cong cu quay cua macOS (⇧⌘5). Quyen quay va micro la cua macOS, Twofold khong xin."""
-    if sys.platform != "darwin" or subprocess.run(["open", "-b", "com.apple.screenshot.launcher"], capture_output=True).returncode:
-        raise viec.Loi(L("Could not open the recorder. Press ⇧⌘5 to open it.", "Không mở được công cụ quay. Bấm ⇧⌘5 để mở."))
+def nen(f):
+    """Anh JPEG gon de gui email, ma base64. Ve lai nen khong con thong tin chup trong file."""
+    import phan_tich  # mo duoc ca HEIC
+    try:
+        with Image.open(f) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+    except (OSError, ValueError):
+        raise viec.Loi(L("Could not read this image. Choose a PNG or JPEG.", "Không đọc được ảnh này. Chọn ảnh PNG hoặc JPEG."))
+    im.thumbnail((2800, 2800))
+    b = BytesIO()
+    im.save(b, "JPEG", quality=85)
+    return b64encode(b.getvalue()).decode()
+
+
+def chup(cua_so):
+    """Chup noi dung cua so Twofold. Day la anh app tu ve, nen khong can quyen quay man hinh va khong dinh app khac."""
+    kq, xong = [], threading.Event()
+
+    def nhan(anh, _):
+        kq.append(bytes(anh.TIFFRepresentation()) if anh else b"")
+        xong.set()
+    try:
+        from PyObjCTools import AppHelper
+        from webview.platforms.cocoa import BrowserView
+        w = BrowserView.instances[cua_so.uid].webview
+        AppHelper.callAfter(lambda: w.takeSnapshotWithConfiguration_completionHandler_(None, nhan))
+        xong.wait(10)
+    except (ImportError, AttributeError, KeyError):  # dang mo trong trinh duyet
+        pass
+    if not kq or not kq[0]:
+        raise viec.Loi(L("Could not capture the window. Press ⇧⌘4 to take a screenshot, then click Attach Image.", "Không chụp được cửa sổ. Bấm ⇧⌘4 để chụp màn hình, rồi bấm Gắn ảnh."))
+    return nen(BytesIO(kq[0]))
 
 
 def so_lieu(kq, them, bo, san_pham):
@@ -37,27 +68,21 @@ def so_lieu(kq, them, bo, san_pham):
 
 
 def gom(goc, d, so):
-    """Tao thu muc gop y: gop-y.txt, video, so-lieu.json. Tra ve thu muc."""
-    from thu_vien import _chep
-    chu, video = d["chu"].strip(), Path(d["video"]) if d["video"] else None
-    if not (chu or video or so):
-        raise viec.Loi(L("Type something or attach a recording first.", "Hãy gõ vài chữ hoặc gắn video trước."))
-    if video and not d["man_hinh"]:
-        raise viec.Loi(L("Tick the screen recording box to attach a video.", "Đánh dấu ô đồng ý quay màn hình để gắn video."))
-    if video and (video.suffix.lower() not in DUOI_VIDEO or not video.is_file()):
-        raise viec.Loi(L("Choose a .mov or .mp4 video.", "Chọn video .mov hoặc .mp4."))
+    """Tao thu muc gop y: gop-y.txt, anh-1.jpg..., so-lieu.json. Tra ve thu muc."""
+    chu = d["chu"].strip()
+    if not chu:
+        raise viec.Loi(L("Describe the problem or the feature first.", "Hãy viết mô tả trước."))
     luc = datetime.now()
     p = Path(goc).expanduser() / THU_MUC / f"{luc:%Y-%m-%d_%H%M%S}"
-    co = lambda v: "có" if v else "không"
     try:
         p.mkdir(parents=True)
         (p / "gop-y.txt").write_text("\n".join([
             f"Góp ý Twofold {SO}, macOS {platform.mac_ver()[0]}, {luc:%d/%m/%Y %H:%M}", f"Loại: {LOAI[d['loai']][1]}",
-            f"Đồng ý dùng để nghiên cứu và cải thiện Twofold: màn hình {co(d['man_hinh'])}, giọng nói {co(d['giong'])}, số liệu {co(so)}", "", chu, ""]), encoding="utf-8")
+            f"Đồng ý kèm số liệu để nghiên cứu và cải thiện Twofold: {'có' if so else 'không'}", "", chu, ""]), encoding="utf-8")
+        for i, a in enumerate(d["anh"][:SO_ANH], 1):
+            (p / f"anh-{i}.jpg").write_bytes(b64decode(a))
         if so:
             (p / "so-lieu.json").write_text(json.dumps(so, ensure_ascii=False, indent=1), encoding="utf-8")
-        if video:
-            _chep(video, p / ("video" + video.suffix.lower()))
     except OSError as e:
         raise viec.Loi(L(f"Could not save the feedback: {e.strerror}", f"Không lưu được góp ý: {e.strerror}"))
     return p
