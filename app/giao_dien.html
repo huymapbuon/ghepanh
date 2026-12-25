@@ -340,6 +340,9 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #loai-chu.nhieu{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}#loai-chu.nhieu::before{display:none}#loai-chu.nhieu button[aria-pressed=true]{background:var(--thumb)}
 #truong-chu label{display:block;margin-top:10px;font-size:12px;color:var(--phu)}
 #truong-chu textarea{display:block;width:100%;margin-top:4px;padding:7px 10px;border:0;border-radius:10px;background:var(--o);color:var(--chu);font:inherit;font-size:13px;line-height:1.4;resize:none;field-sizing:content;min-height:34px;max-height:180px}
+#mo-cau,#cau-khac{width:100%;margin-top:10px}#cau .nho-gat{margin-top:8px}
+#cau-ds button{display:block;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--o);text-align:left;font-size:13px;line-height:1.4;white-space:pre-line}
+#cau-ds small{display:block;margin-top:2px;color:var(--phu);font-size:11px}
 #sua .cao-thap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:10px}
 #sua input[type=range]{width:100%;accent-color:var(--chon)}
 .bc.dang .xem{box-shadow:0 0 0 3px var(--xanh),0 6px 22px #0000003d}
@@ -502,6 +505,10 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <section id="sua-chu">
     <h2 data-l="Trang chữ">Text Page</h2><p class="nhac" id="chu-nhac" style="margin:-8px 0 12px"></p>
     <div id="chu-chinh"><div class="nho-gat"><div class="gat" id="loai-chu"></div></div><div id="truong-chu"></div>
+      <button class="nut" id="mo-cau" aria-expanded="false" data-l="Gợi ý câu">Suggest Text</button>
+      <div id="cau" hidden><div class="nho-gat"><div class="gat" id="cau-giong"><button data-v="trang-trong" data-l="Trang trọng">Formal</button><button data-v="di-dom" data-l="Dí dỏm">Playful</button></div></div>
+        <div class="nho-gat"><div class="gat" id="cau-mien"><button data-v="nam" data-l="Miền Nam">Southern</button><button data-v="bac" data-l="Miền Bắc">Northern</button></div></div>
+        <div id="cau-ds"></div><button class="nut" id="cau-khac" data-l="Câu khác">More</button></div>
       <h3 id="font-ten" data-l="Kiểu chữ">Lettering</h3><div id="font-chu"></div></div>
     <h3 id="kieu-ten" data-l="Phong cách">Style</h3><div id="kieu-chu"></div>
   </section>
@@ -876,7 +883,7 @@ function veChu(t){
   if(!$("#kieu-chu").children.length){
     $("#kieu-chu").replaceChildren(...D.chu.kieu.map(([m,ten])=>el("button",{"data-v":m,onclick:async()=>{await guiChu();const x=B.trang[oTrang].chu;sua(x||m==="phong-su"?{viec:"chu",kieu:m}:{viec:"trang-chu",kieu:m,loai:"ten"})}},el("img",{src:`/kieu-chu/${m}.webp?k=${KHOA}`,alt:""}),el("span",{textContent:ten}))))}
   $$("#kieu-chu button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===c?.kieu));$("#chu-chinh").hidden=!c;$("#sua").classList.toggle("co-chu",!!c);
-  $("#kieu-ten").hidden=!c;if(!c)return $("#truong-chu").replaceChildren();
+  veCau(c);$("#kieu-ten").hidden=!c;if(!c)return $("#truong-chu").replaceChildren();
   const ds=D.chu.loai[c.kieu],h=$("#loai-chu"),bo=ds.map(([m])=>m).join();
   if(h.dataset.bo!==bo){h.dataset.bo=bo;h.classList.toggle("nhieu",ds.length>4);h.replaceChildren(...ds.map(([m,ten])=>el("button",{"data-v":m,textContent:ten,onclick:async()=>{await guiChu();sua({viec:"chu",loai:m})}})))}
   gat(h,c.loai);veFont(c);
@@ -885,6 +892,20 @@ function veChu(t){
   $("#truong-chu").dataset.khoa=khoa;$("#sua").scrollTop=0;
   $("#truong-chu").replaceChildren(...c.truong.map(x=>el("label",{textContent:x.nhan},el("textarea",{"data-ma":x.ma,rows:1,maxLength:1200,placeholder:x.mau,value:x.chu,spellcheck:false,oninput:e=>{
     if(choChu&&choChu.i!==oTrang)guiChu();choChu={i:oTrang,chu:{...choChu?.chu,[x.ma]:e.target.value}};clearTimeout(henChu);henChu=setTimeout(guiChu,450)},onblur:()=>guiChu()}))))}
+/* goi y cau: moi lan hien 5 cau, bam mot cau la dien vao trang, hoan tac duoc. May chu gui san toi da 60 cau */
+const CAU={mo:false,giong:"trang-trong",mien:"nam",ds:[],tu:0,khoa:""};
+const khoaCau=c=>[oTrang,c.kieu,c.loai,CAU.giong,CAU.mien].join();
+function veCau(c){
+  const co=!!c&&c.loai!=="ten";$("#mo-cau").hidden=!co;$("#cau").hidden=!co||!CAU.mo;$("#mo-cau").setAttribute("aria-expanded",CAU.mo);gat($("#cau-giong"),CAU.giong);gat($("#cau-mien"),CAU.mien);
+  if(co&&CAU.mo&&CAU.khoa!==khoaCau(c))napCau(c)}
+const napCau=thu(async c=>{const khoa=CAU.khoa=khoaCau(c),r=await goi("goi-y-cau",{i:oTrang,giong:CAU.giong,bac:CAU.mien==="bac"});if(khoa!==CAU.khoa)return;CAU.ds=r.cau;CAU.tu=0;veDsCau()});
+function veDsCau(){
+  $("#cau-khac").hidden=CAU.ds.length<=5;
+  $("#cau-ds").replaceChildren(...CAU.ds.slice(CAU.tu,CAU.tu+5).map(x=>{const n=x.nguon||(x.that?L("Only if true for this wedding","Chỉ dùng nếu đúng với đám cưới này"):"");
+    return el("button",{onclick:async()=>{await guiChu();sua({viec:"chu",chu:x.chu})}},x.cau,...(n?[el("small",{textContent:n})]:[]))}))}
+$("#mo-cau").onclick=()=>{CAU.mo=!CAU.mo;veCau(B.trang[oTrang].chu)};
+$("#cau-khac").onclick=()=>{CAU.tu+=5;CAU.tu<CAU.ds.length?veDsCau():napCau(B.trang[oTrang].chu)};
+for(const [o,k] of [["#cau-giong","giong"],["#cau-mien","mien"]])for(const b of $$(o+" button"))b.onclick=()=>{CAU[k]=b.dataset.v;veCau(B.trang[oTrang].chu)};
 /* cac font hop phong cach, moi nut viet ten cap doi bang chinh font do */
 const daNap=new Set;
 function veFont(c){
