@@ -946,10 +946,12 @@ class Phien:
                 self.f, d2 = tv.tao(self.cd["thu_muc_ra"], thu_muc, g["ten"], g["ngay"])
                 so.update(ten=d2["ten"], ngay=d2["ngay"])
             else:
-                self.cd["thu_muc_ra"] = str(f.parent.parent)
+                if f.parent.parent.name != tv.CU:  # mo mot ban sao luu: du an moi van nam o cho cu
+                    self.cd["thu_muc_ra"] = str(f.parent.parent)
                 if so["ban_goc"] < 3 or f.suffix != tv.DUOI:
                     self.f = tv.doi_thu_muc_cu(f, so)
-            return self.ap_dung(so["hien_tai"])
+            sao_luu, lanh = tv.sao_luu(self.f, so), so.get("album_lanh")
+            return {**self.ap_dung(so["hien_tai"]), "sao_luu": sao_luu and str(sao_luu.parent.relative_to(self.f.parent)), "album_lanh": lanh}
         self.chay(lam)
 
     def chon_file(self, d):
