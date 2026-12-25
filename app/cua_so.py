@@ -278,7 +278,7 @@ class Phien:
         if not c:
             return None
         het = len({a["ten"] for _, n, _ in self.sp.trang for a in n}) >= len(self.kq["anh"])  # het anh nen phong cach con o trong
-        return {"kieu": c["k"], "loai": c["l"], "trong": len(chu.con_mau(c)), "thieu": max(0, len(chu.o_anh(k, c["k"], c["l"])) - k["n"]) if het else 0, "truong": [{"ma": m, "nhan": L(*nhan), "mau": mau, "chu": c["d"].get(m, "")} for m, nhan, mau in chu.cac_truong(c["k"], c["l"])]}
+        return {"kieu": c["k"], "loai": c["l"], "font": chu.cac_font(c["k"]), "f": c.get("f") or chu.cac_font(c["k"])[0], "trong": len(chu.con_mau(c)), "thieu": max(0, len(chu.o_anh(k, c["k"], c["l"])) - k["n"]) if het else 0, "truong": [{"ma": m, "nhan": L(*nhan), "mau": mau, "chu": c["d"].get(m, "")} for m, nhan, mau in chu.cac_truong(c["k"], c["l"])]}
 
     def vung_cat(self, a, o):
         """Phan nao cua anh dang hien trong o, de giao dien keo va phong truc tiep."""
@@ -468,7 +468,7 @@ class Phien:
         return dict(self.bo_cuc(d), o_trang=i)
 
     def trang_chu(self, k, nhom, tab, d):
-        """Dat phong cach d["kieu"], loai trang d["loai"], chu d["chu"] = {truong: chu} cho trang k. Cho nao khong gui thi giu nguyen.
+        """Dat phong cach d["kieu"], loai trang d["loai"], chu d["chu"] = {truong: chu}, font d["font"] cho trang k. Cho nao khong gui thi giu nguyen.
         Doi kieu hoac loai thi dat lai cac o anh: dung lai anh cua trang, thieu thi lay anh chua dung, thua thi tra ve."""
         import dan_trang as dt
         cu = k.get("chu") or {"k": "", "l": "", "d": {}}
@@ -476,6 +476,9 @@ class Phien:
         if c["k"] not in chu.KIEU or c["l"] not in chu.LOAI:
             raise viec.Loi(f"Unknown text page: {c['k']} {c['l']}")
         c["d"].update({m: str(s)[:1200] for m, s in d.get("chu", {}).items()})
+        f = d.get("font", cu.get("f"))
+        if f in chu.BO_FONT[c["k"]][1]:  # doi phong cach thi font cu khong con hop, ve mac dinh
+            c["f"] = f
         if "kieu" not in d and c["l"] == cu["l"]:  # chi go chu; bam lai dung phong cach dang dung thi dat lai tu dau
             return dt.khung_rieng(k, dt.ta_o(k), c), nhom
         if c["l"] == "ten" and "ten.phu" not in c["d"]:  # trang ten dau tien lay ngay cua du an, trang sau theo trang truoc
@@ -908,7 +911,8 @@ class May(BaseHTTPRequestHandler):
         try:
             _, loai, i = u.path.split("/")
             if loai in KHO_HINH:
-                return self.tra(200, "image/webp", {p.name: p for p in KHO_HINH[loai].glob("*.webp")}[i].read_bytes())
+                p = {p.name: p for duoi in ("webp", "ttf") for p in KHO_HINH[loai].glob(f"*.{duoi}")}[i]
+                return self.tra(200, "font/ttf" if p.suffix == ".ttf" else "image/webp", p.read_bytes())
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
         except (ValueError, KeyError, IndexError, TypeError, OSError):
             self.tra(404, "text/plain", b"")

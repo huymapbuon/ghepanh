@@ -1,5 +1,5 @@
-"""Trang chu: chin phong cach, moi phong cach bon loai trang. Nguoi dung chi go chu; font, co, mau va cho dat nam het o day.
-Chu cua mot trang nam trong khung: k["chu"] = {k: phong cach, l: loai trang, d: {"loai.truong": chu}}. O anh cua trang van la khung tu sua binh thuong.
+"""Trang chu: muoi phong cach, moi phong cach bon loai trang. Nguoi dung go chu va chon trong it font hop phong cach; co, mau va cho dat nam het o day.
+Chu cua mot trang nam trong khung: k["chu"] = {k: phong cach, l: loai trang, d: {"loai.truong": chu}, f: font, neu khac mac dinh}. O anh cua trang van la khung tu sua binh thuong.
 Toa do trong bang duoi: phan tram be ngang va be cao cua trang giay (khong tinh bleed va vung nut bam cua app). Co chu: phan tram be ngang trang 4:5."""
 from functools import lru_cache
 from pathlib import Path
@@ -13,7 +13,7 @@ MAU = 1000  # do chu tren trang rong nhu nay roi moi thu phong, de ban xem truoc
 CO_NHO = 1.2
 
 BV, BOD, JOS, LEA, HAN, ANT, PHU, LOB, VIA = "BeVietnamPro400", "LibreBodoni400", "JosefinSans300", "LeagueGothic400", "HankenGrotesk500", "Anton400", "Phudu500", "Lobster400", "ViaodaLibre400"
-UPR, COR, CORI, GRE, OLD, XAN = "CormorantUpright400", "CormorantGaramond400", "CormorantGaramond400i", "GrenzeGotisch400", "OldStandardTT400", "XanhMono400"
+UPR, COR, CORI, GRE, OLD, XAN, SCR = "CormorantUpright400", "CormorantGaramond400", "CormorantGaramond400i", "GrenzeGotisch400", "OldStandardTT400", "XanhMono400", "ImperialScript400"
 TRANG_, DEN_, DO, VANG = "#ffffff", "#1c1b19", "#a51f1c", "#f6c945"
 
 LOAI = {"ten": ("Names", "Tên"), "loi": ("Vow", "Lời hứa"), "chuong": ("Chapter", "Chương"), "chu": ("Caption", "Chú thích")}
@@ -102,7 +102,41 @@ KIEU = {
         "chuong": [R(9, 8, 82, 84, nen=KEM), C("chinh", 14, 13, 72, 19, XAN, 12, LUC_DAM, lh=1.2), C("phu", 14, 35, 72, 8, XAN, 3.6, LUC_DAM, lh=1.5), K(9, 46, 82, LUC, .6, True), A(14, 50, 72, 37)],
         "chu": [R(*TOAN, nen=KEM), A(8, 6, 84, 67), K(0, 78, 100, LUC, .6, True), C("chinh", 8, 81.5, 60, 13, XAN, 4.4, LUC_DAM, lh=1.35), C("phu", 70, 81.5, 22, 13, XAN, 3.4, LUC_DAM, "r", lh=1.5)]},
         {"ten.cho": (("Time and seat", "Giờ, chỗ ngồi"), "18:30\nBàn số 7")}),
+    "thiep-cuoi": (("Invitation", "Thiệp cưới"), "#fbf8f2", {
+        "ten": [A(0, 0, 100, 60), C("chinh", 5, 63, 90, 20, SCR, 21, "#3b342b", "c", "m", lh=1.05), C("phu", 10, 87, 80, 5, COR, 3.8, "#7d7263", "c", hoa=True, gian=.2)],
+        "loi": [C("chinh", 13, 13, 74, 52, COR, 7.4, "#3b342b", "c", "m", lh=1.4), C("phu", 10, 72, 80, 14, SCR, 11, "#3b342b", "c", "m", lh=1.1)],
+        "chuong": [C("chinh", 6, 28, 88, 32, SCR, 27, "#3b342b", "c", "m", lh=1.05), K(45, 65, 10, "#b9a98c", .25), C("phu", 10, 69, 80, 9, COR, 3.8, "#7d7263", "c", lh=1.5, hoa=True, gian=.2)],
+        "chu": [A(12, 9, 76, 62), C("chinh", 8, 74, 84, 12, SCR, 10, "#3b342b", "c", "m", lh=1.1), C("phu", 10, 89, 80, 4, COR, 3.4, "#7d7263", "c", hoa=True, gian=.2)]}, {}),
 }
+
+# Font thay duoc cho font chinh cua tung phong cach: {phong cach: (cac font bi thay, cac font hop phong cach do)}. Font phu giu nguyen.
+BO_FONT = {
+    "thoi-trang": ((BOD,), "PlayfairDisplay400 Prata400 PoltawskiNowy400 YesevaOne400 Imbue300 Playfair400 BonaNova400 Trirong300 NotoSerifDisplay400 GFSDidot400 PlayfairDisplaySC400".split()),
+    "dien-anh": ((JOS,), "Montserrat300 Raleway300 Quicksand300 KoHo300 EncodeSansExpanded300 RedRose300 Fahkwang300 Unbounded300".split()),
+    "thuy-si": ((HAN,), "InterTight500 SpaceGrotesk500 Epilogue500 Manrope500 PlusJakartaSans500 BricolageGrotesque500".split()),
+    "ca-nhac": ((ANT,), "Oswald600 BarlowCondensed700 SmoochSans800 AlumniSans800 AlfaSlabOne400 BigShoulders700 SairaExtraCondensed600 VinaSans400 LeagueGothic400".split()),
+    "bien-hieu": ((PHU,), "BungeeInline400 Calistoga400 UnicaOne400 Bahianita400".split()),
+    "bia-sach": ((VIA,), "Lora400 EBGaramond400 CormorantInfant300 Newsreader300 Fraunces300 Petrona300 CrimsonPro300 Spectral300 GideonRoman400".split()),
+    "thuc-don": ((UPR, COR, CORI,), "Cormorant300 CormorantSC300 CormorantUnicase300 SpectralSC300 BonaNovaSC400 AlegreyaSC400 YsabeauSC300 LuxuriousRoman400 Philosopher400".split()),
+    "bao-in": ((OLD,), "Vollkorn400 STIXTwoText400".split()),
+    "tam-ve": ((XAN,), "JetBrainsMono300 Sono300 ChakraPetch300 SpaceMono400 IBMPlexMono400".split()),
+    "thiep-cuoi": ((SCR,), "AlexBrush400 Allura400 Italianno400 MonteCarlo400 Corinthia400 Gwendolyn400 BonheurRoyale400 LuxuriousScript400 Petemoss400 TheNautigal400 SendFlowers400 Shalimar400 MsMadi400 Allison400 Carattere400 Hurricane400 MeowScript400 StyleScript400 Updock400 Licorice400 SquarePeg400 Birthstone400 MoonDance400 BadScript400 GrapeNuts400 EduQLDHand400 AmaticSC400 Merienda400 BeauRivage400 Whisper400 OoohBaby400 GreatVibes400 MeaCulpa400 Ephesis400 Waterfall400 Comforter400 Playball400".split()),
+}
+
+
+def cac_font(kieu):
+    """Cac font chon duoc cho mot phong cach, font mac dinh dung dau."""
+    goc, ds = BO_FONT[kieu]
+    return [goc[0], *ds]
+
+
+def cac_hinh(chu):
+    """Cac hinh cua trang chu, da thay font nguoi dung chon. Font la (file tu ban moi hon) thi dung font mac dinh."""
+    f, goc, hinh = chu.get("f"), BO_FONT[chu["k"]][0], KIEU[chu["k"]][2][chu["l"]]
+    if f not in BO_FONT[chu["k"]][1]:
+        return hinh
+    return [dict(h, font=f) if h.get("font") in goc else h for h in hinh]
+
 
 
 def cac_truong(kieu, loai):
@@ -206,7 +240,7 @@ def _dong_chu(k, nhap):
     chu, u, kq = k["chu"], _don_vi(k), []
     t = u / MAU
     mau = {m: s for m, _, s in cac_truong(chu["k"], chu["l"])}
-    for h in KIEU[chu["k"]][2][chu["l"]]:
+    for h in cac_hinh(chu):
         if h["loai"] != "chu":
             continue
         ma = f"{chu['l']}.{h['truong']}"
