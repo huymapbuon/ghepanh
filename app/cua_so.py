@@ -596,22 +596,22 @@ class Phien:
         co = {a["ten"] for _, n, _ in self.sp.trang for a in n}
         trong = self.con_trong(nhom, tab) if len(co) < len(self.kq["anh"]) else []
         con = list(nhom) + trong[:24]
-        if any(o["nen"] for o in moi["o"]) and all(a["mat"] for a in con):  # anh nen can anh khong co mat nguoi
-            con += [a for a in trong[24:] if not a["mat"]][:6]
+        if any(o["nen"] for o in moi["o"]) and all(dt.co_nguoi(a) for a in con):  # anh nen can anh khong co mat nguoi
+            con += [a for a in trong[24:] if not dt.co_nguoi(a)][:6]
         anh = []
         for o in moi["o"][:len(con)]:  # anh cua trang duoc uu tien; anh moi thi uu tien anh hop khung, khong bi chu de len mat
-            a = min(con, key=lambda a: dt.cat_anh(a, o, self.sp.cat.get(a["ten"]))[0] + (0 if any(a is b for b in nhom) else 1 + .03 * con.index(a)) + (9 if o["nen"] and a["mat"] else 0))
+            a = min(con, key=lambda a: dt.cat_anh(a, o, self.sp.cat.get(a["ten"]))[0] + (0 if any(a is b for b in nhom) else 1 + .03 * con.index(a)) + (9 if o["nen"] and dt.co_nguoi(a) else 0))
             con.remove(a)
             anh.append(a)
         pham = lambda a, i: dt.cat_anh(a, moi["o"][i], self.sp.cat.get(a["ten"]))[2]
-        for i in range(len(anh)):  # mat bi cat: doi cho voi o khac tren trang, khong duoc thi thay bang anh chua dung. Anh nen giu nguyen
-            if moi["o"][i]["nen"] or not pham(anh[i], i):
+        for i in range(len(anh)):  # mat bi cat: doi cho voi o khac tren trang, khong duoc thi thay bang anh chua dung
+            if not pham(anh[i], i):
                 continue
-            j = min((j for j in range(len(anh)) if not moi["o"][j]["nen"]), key=lambda j: pham(anh[j], i) + pham(anh[i], j) - pham(anh[i], i) - pham(anh[j], j) if j != i else 0)
+            j = min((j for j in range(len(anh)) if j == i or not moi["o"][i]["nen"] and not moi["o"][j]["nen"]), key=lambda j: pham(anh[j], i) + pham(anh[i], j) - pham(anh[i], i) - pham(anh[j], j) if j != i else 0)
             if pham(anh[j], i) + pham(anh[i], j) < pham(anh[i], i) + pham(anh[j], j):
                 anh[i], anh[j] = anh[j], anh[i]
-            elif not any(anh[i] is b for b in nhom):
-                m = next((m for m, a in enumerate(con) if not pham(a, i) and not any(a is b for b in nhom)), None)
+            else:
+                m = next((m for m, a in enumerate(con) if not pham(a, i)), None)
                 if m is not None:
                     anh[i], con[m] = con[m], anh[i]
         if len(anh) < moi["n"]:  # het anh: bo cac o cuoi

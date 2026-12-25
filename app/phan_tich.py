@@ -34,7 +34,7 @@ APP = Path(__file__).resolve().parent
 DUOI = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic", ".heif"}
 SRGB = ImageCms.createProfile("sRGB")
 SRGB_ICC = ImageCms.ImageCmsProfile(SRGB).tobytes()
-PHIEN_BAN = 4  # tang so nay khi doi cach do, de bo cache cu
+PHIEN_BAN = 5  # tang so nay khi doi cach do, de bo cache cu
 _rieng = threading.local()
 
 
@@ -127,9 +127,9 @@ def tam_nong(pb):
 
 
 def apple_vision(im):
-    """(diem tham my ca tam, chat luong khuon mat, tam vung gay chu y). None khi khong co macOS phu hop."""
+    """(diem tham my ca tam, chat luong khuon mat, tam vung gay chu y, khung nua than tren cua tung nguoi). None khi khong co macOS phu hop."""
     if Vision is None:
-        return None, None, None
+        return None, None, None, []
     buf = BytesIO()
     im.save(buf, "JPEG", quality=92)
     d = buf.getvalue()
@@ -147,11 +147,18 @@ def apple_vision(im):
             dep = [float(o.overallScore()) for o in chay("VNCalculateImageAestheticsScoresRequest")]
             mat = [(o.boundingBox().size.height, o.faceCaptureQuality()) for o in chay("VNDetectFaceCaptureQualityRequest")]
             chu_y = next((tam_nong(o.pixelBuffer()) for o in chay("VNGenerateAttentionBasedSaliencyImageRequest")), None)
+            than = [[h.origin.x, 1 - h.origin.y - h.size.height, h.origin.x + h.size.width, 1 - h.origin.y] for h in (o.boundingBox() for o in chay("VNDetectHumanRectanglesRequest"))]  # goc cua Vision o duoi trai
         except Exception:  # diem phu, thieu thi van loc duoc bang cac diem khac
             traceback.print_exc()
-            return None, None, None
+            return None, None, None, []
         mat = [float(q) for _, q in sorted(((c, q) for c, q in mat if q is not None), key=lambda v: -v[0])[:5]]
-    return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None), chu_y
+    return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None), chu_y, [[float(min(1, max(0, v))) for v in h] for h in than]
+
+
+def dau_khuat(than, mat):
+    """Dau cua nguoi quay lung hoac cui mat, tuc la khong co khuon mat nao trong nua than tren: 35% phia tren cua khung nguoi."""
+    co = lambda h: any(h[0] <= (m["hop"][0] + m["hop"][2]) / 2 <= h[2] and h[1] <= (m["hop"][1] + m["hop"][3]) / 2 <= h[3] for m in mat)
+    return [[h[0], h[1], h[2], h[1] + .35 * (h[3] - h[1])] for h in than if not co(h)]
 
 
 def tim_mat(rgb):
@@ -210,9 +217,9 @@ def phan_tich_mot(p):
     bam = cv2.resize(xn, (9, 8), interpolation=cv2.INTER_AREA)
     v = canh.vec(im)
     im.thumbnail((1536, 1536))
-    dep, cl, chu_y = apple_vision(im)
+    dep, cl, chu_y, than = apple_vision(im)
     sang, am, den_trang = tong_mau(nho)
-    return {"w": w, "h": h, "gio": gio, "mat": mat, "net": float(np.percentile(o, 90)),
+    return {"w": w, "h": h, "gio": gio, "mat": mat, "dau": dau_khuat(than, mat), "net": float(np.percentile(o, 90)),
             "bam": "".join("1" if v else "0" for v in (bam[:, 1:] > bam[:, :-1]).ravel()), "dep": dep, "cl_mat": cl, "v": v,
             "chu_y": chu_y, "sang": sang, "am": am, "den_trang": den_trang}
 
