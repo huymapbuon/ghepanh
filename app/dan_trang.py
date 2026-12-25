@@ -453,6 +453,9 @@ def rai_ngang(anh):
     return kq
 
 
+TU_XEP = 9  # khung nhieu anh hon chi dung khi nguoi dung tu chon, vi tu xep thi anh nho va an het anh cua trang khac
+
+
 def xep(anh, ds, loai):
     """Quy hoach dong: chia chuoi anh thanh tung bo cuc, giu thu tu chup, tong chi phi nho nhat."""
     if loai == "bai-dang":
@@ -463,7 +466,7 @@ def xep(anh, ds, loai):
     tot = [(0, [])] + [None] * len(anh)
     for i in range(1, len(anh) + 1):
         for n, khungs in theo_n.items():
-            if n > i or tot[i - n] is None:
+            if n > min(i, TU_XEP) or tot[i - n] is None:
                 continue
             truoc, duong = tot[i - n]
             truoc += lech_canh(anh[i - n:i]) + lech_tong(anh[i - n:i])  # tranh ghep anh khac khong gian, khac luc, khac tong mau
