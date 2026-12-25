@@ -268,20 +268,32 @@ html.an *,html.an *::before,html.an ::backdrop{transition:none!important}  /* cu
 body.co-sua{--phai:276px}
 body.co-sua #vung{padding-right:calc(var(--phai) + 30px)}
 body.co-sua #khay{right:calc(var(--phai) + 30px)}
-#sua{top:74px;right:16px;bottom:14px;width:var(--phai);border-radius:22px;display:flex;flex-direction:column;overflow-y:auto;padding:16px 16px 10px}
+#sua{top:74px;right:16px;bottom:14px;width:var(--phai);border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+#the{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;gap:2px;padding:8px;border-bottom:1px solid var(--mo)}
+#the button{display:grid;justify-items:center;gap:3px;padding:7px 0 6px;border-radius:12px;font-size:11px;font-weight:500;white-space:nowrap;color:var(--phu)}
+#the button:hover{background:var(--o)}
+#the button[aria-pressed=true]{background:var(--thumb);color:var(--chu);box-shadow:0 2px 8px #00000026,inset 0 1px 0 var(--sang)}
+#the svg{width:20px;height:20px}#the svg,.the-chan svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.the-nd{flex:1;min-height:0;overflow-y:auto;padding:16px}
+.the-chan{flex:none;display:grid;gap:6px;padding:10px 12px;border-top:1px solid var(--mo)}
+.the-chan .nut{padding:0;font-size:12px}.the-chan svg{width:16px;height:16px;vertical-align:-3px}
+.gap{margin:0 -16px;padding:0 16px;border-top:1px solid var(--mo)}
+.gap summary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-weight:600;cursor:pointer;list-style:none}
+.gap summary::-webkit-details-marker{display:none}
+.gap summary::after{content:"";width:7px;height:7px;margin-right:3px;border:solid var(--phu);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}
+.gap[open] summary::after{transform:rotate(45deg)}
+.gap>div{padding-bottom:16px}
 #sua h2{font-size:14px;margin-bottom:12px}
 #sua h3{font-size:13px;margin:0 0 8px}
-#sua section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--mo)}
-#sua section:last-child{border:0;margin:0}
 .dem{display:flex;align-items:center;gap:4px}
 .dem b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
 .dem .nut,.o4 .nut{padding:0;text-align:center}
 .dem .nut{width:32px;font-size:17px;line-height:1}
 .o4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.luoi-mau{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;max-height:232px;overflow-y:auto;padding:3px;margin:0 -3px}
+.luoi-mau{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;padding:3px;margin:0 -3px}
 .luoi-mau.rong{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .luoi-mau button{border-radius:5px;padding:0;line-height:0;background:var(--thumb);box-shadow:0 1px 4px #0003}
-#mau-toi:not(:empty){margin-bottom:8px}
+#mau-toi{max-height:232px;overflow-y:auto}#mau-toi:not(:empty){margin-bottom:8px}
 .mot{position:relative}.mot>button:first-child{width:100%}
 .luoi-mau .quen{position:absolute;z-index:1;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;font-size:12px;line-height:18px;background:var(--kinh-dac);opacity:0}
 .mot:hover .quen,.quen:focus-visible{opacity:1}
@@ -290,7 +302,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .luoi-mau rect{fill:currentColor;opacity:.42;stroke:var(--kinh-dac);stroke-width:.012}
 .luoi-mau button:hover rect{opacity:.65}
 .luoi-mau button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
-#o-chinh h3{margin:16px 0 8px}
+#o-chinh h3{margin:16px 0 8px}#o-chinh>.o4{margin-bottom:16px}
 #o-chinh .nho-gat{margin-bottom:10px}
 #vien-mau{display:flex;gap:8px;align-items:center}
 #vien-mau button{width:26px;height:26px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #8888}
@@ -303,7 +315,6 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #dang-o button[aria-pressed=true]{background:var(--thumb);color:var(--chu);box-shadow:0 0 0 2px var(--chon)}
 #dang-o svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;vertical-align:-5px}
 #den-trang,#xem-mau{width:100%;margin-top:8px}
-#dan-trang{grid-column:1/-1}
 #tach,#nen-den{width:100%;margin-top:8px}#tach[aria-pressed=true],#nen-den[aria-pressed=true]{background:var(--chon);color:#1c1b19}
 #lop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:10px}
 #lop button{padding:0;font-size:11px;line-height:1.3;text-align:center}
@@ -332,7 +343,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #dt .cham i{width:6px;height:6px;border-radius:50%;background:#ccc}#dt .cham i.co{background:#0095f6}
 #dt-loi{margin:22px 0 0;height:18px;color:#ffb4ae;font-size:13px;text-align:center}
 .bc .duoi .dt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:-2px}
-#sua.co-chu #sua-chu{order:-1}#chu-chinh{margin-bottom:16px}  /* trang chu: o go chu len dau bang */
+#chu-chinh{margin-bottom:16px}
 #kieu-chu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
 #sua #font-ten{margin-top:16px}#font-chu{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:188px;overflow-y:auto;padding:3px;margin:-3px}
 #font-chu button{height:42px;padding:0 6px;border-radius:8px;background:#fff;color:#1c1b19;font-size:18px;line-height:42px;white-space:nowrap;overflow:hidden}
@@ -451,7 +462,6 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
         <div class="so"><label for="khe_mm" data-l="Khoảng cách (mm)">Spacing (mm)</label><input type="number" id="khe_mm" data-cd></div>
         <div class="so"><label for="gay_mm" data-l="An toàn gáy (mm)">Fold Safe Area (mm)</label><input type="number" id="gay_mm" data-cd></div>
         <div class="so"><label for="tung_trang" data-l="File">Files</label><select id="tung_trang"><option value="" data-l="Trang đôi">Spreads</option><option value="1" data-l="Trang rời">Single Pages</option></select></div>
-        <div class="so"><label for="he-mau" data-l="Không gian màu">Color Space</label><select id="he-mau"><option value="">sRGB</option><option value="1">CMYK (ICC)</option></select></div>
         <p class="nhac" data-l="Xác nhận bleed, không gian màu và định dạng file với xưởng in.">Confirm bleed, color space and file format with your print lab.</p></div>
     </section>
     <section data-b="4">
@@ -459,7 +469,9 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
       <div class="muc" id="sp-4"></div>
       <div class="muc"><label class="tick"><input type="checkbox" id="kem-anh" checked> <span data-l="Kèm ảnh đã chọn, theo bộ sưu tập">Include selects by collection</span></label><p class="nhac" data-l="Chỉ là bản sao. Ảnh gốc không bị thay đổi.">Copies only. Your originals are never changed.</p></div>
       <div class="muc"><span class="ten" data-l="Thư mục dự án">Project Folder</span><p class="cay" id="cay"></p><button class="nut" id="mo-du-an" style="margin-top:10px" data-l="Hiện trong Finder">Show in Finder</button></div>
-      <div class="muc"><span class="ten" data-l="Thiết lập file">File Settings</span><dl id="thong-so"></dl></div>
+      <div class="muc"><span class="ten" data-l="Thiết lập file">File Settings</span>
+        <div class="so" id="hang-mau"><label for="he-mau" data-l="Không gian màu">Color Space</label><select id="he-mau"><option value="">sRGB</option><option value="1">CMYK (ICC)</option></select></div>
+        <dl id="thong-so"></dl></div>
     </section>
   </div>
   <div id="duoi">
@@ -475,28 +487,32 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
   <label><span data-l="Hình thu nhỏ">Thumbnails</span> <input type="range" id="co-anh" min="90" max="280" value="150"></label></div>
 
 <aside class="kinh" id="sua" hidden>
-  <section>
+  <div id="the" role="group">
+    <button data-v="trang"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 11h14M10 11v6"/></svg><span data-l="Trang">Page</span></button>
+    <button data-v="phong"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14c1.6 0 1.6-1.3 1-2.2-.7-1.2 0-2.3 1.4-2.3H14a3 3 0 0 0 3-3C17 5.7 13.9 3 10 3z"/><path stroke-width="2.2" d="M6.5 9.5h.01M9 6.5h.01M12.7 6.8h.01"/></svg><span data-l="Phong cách">Style</span></button>
+    <button data-v="anh"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><circle cx="7.2" cy="8" r="1.3"/><path d="M3.5 14l4-3.5 2.5 2 3-3.5 3.5 4"/></svg><span data-l="Ảnh">Photo</span></button>
+    <button data-v="chu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7.5 16h5"/></svg><span data-l="Chữ">Text</span></button></div>
+  <section class="the-nd" data-the="trang">
     <h2 id="sua-trang"></h2>
     <div class="so"><span data-l="Số ảnh">Photos</span><div class="dem"><button class="nut" id="bot-anh" title="Remove a photo" data-lt="Bớt một ảnh">−</button><b id="so-anh"></b><button class="nut" id="them-anh" title="Add a photo" data-lt="Thêm một ảnh">+</button></div></div>
     <h3 id="ten-mau-toi" data-l="Mẫu của tôi" hidden>My Layouts</h3><div class="luoi-mau" id="mau-toi"></div>
     <h3 data-l="Mẫu bố cục">Template</h3><div class="luoi-mau" id="mau"></div><p class="nhac" id="mau-loi"></p><button class="nut" id="luu-mau" data-l="Lưu vào Mẫu của tôi" hidden>Save to My Layouts</button>
   </section>
-  <section>
+  <div class="the-chan" data-the="trang" style="grid-template-columns:1fr 1fr 34px 34px 34px">
+    <button class="nut" id="them-trang" title="Add Page" data-lt="Thêm trang" data-l="Thêm">Add</button><button class="nut" id="trang-trang" title="Blank Page" data-lt="Trang trắng" data-l="Trắng">Blank</button>
+    <button class="nut" id="len" title="Move Up" data-lt="Chuyển lên"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5.5 8.5L10 4l4.5 4.5"/></svg></button><button class="nut" id="xuong" title="Move Down" data-lt="Chuyển xuống"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5.5 11.5L10 16l4.5-4.5"/></svg></button><button class="nut" id="xoa-trang" title="Delete Page" data-lt="Xóa trang"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M5.5 6l.7 10.5h7.6L14.5 6"/></svg></button></div>
+  <section class="the-nd" data-the="phong" hidden>
     <h2 data-l="Phong cách">Style</h2>
     <div class="nho-gat"><div class="gat" id="phong-cho"><button data-v="het" data-l="Mọi trang">All Pages</button><button data-v="trang" data-l="Trang này">This Page</button></div></div>
     <div id="phong"></div><p class="nhac" data-l="Thay viền, hình khung và đen trắng. ⌘Z để trả lại.">Replaces borders, shapes and black &amp; white. ⌘Z to go back.</p>
   </section>
-  <section id="sua-o">
+  <section class="the-nd" data-the="anh" id="sua-o" hidden>
     <h2 data-l="Khung ảnh">Frame</h2><p class="nhac" id="o-ten" style="margin:-8px 0 12px"></p>
     <div id="o-chinh">
       <div class="cao-thap"><label for="phong-anh" data-l="Phóng">Zoom</label><input type="range" id="phong-anh" min="1" max="4" step="0.01"><span id="phong-so"></span></div>
       <div class="o4"><button class="nut" id="chia-doc" data-l="Chia dọc">Split Vertical</button><button class="nut" id="chia-ngang" data-l="Chia ngang">Split Horizontal</button>
-        <button class="nut" id="cat-lai" data-l="Đặt lại vùng cắt">Reset Crop</button><button class="nut" id="bo-anh" title="Delete" data-l="Bỏ ảnh">Remove Photo</button>
-        <button class="nut" id="chep-kieu" title="⌥⌘C" data-l="Chép kiểu">Copy Style</button><button class="nut" id="dan-kieu" title="⌥⌘V" data-l="Dán kiểu">Paste Style</button><button class="nut" id="dan-trang" data-l="Dán kiểu cho cả trang">Paste Style to Page</button></div>
-      <h3 data-l="Tách nền">Cut Out Background</h3><button class="nut" id="tach" aria-pressed="false"></button>
-      <button class="nut" id="nen-den" aria-pressed="false" data-l="Người giữ màu, nền đen trắng">Color Person, B&amp;W Background</button>
-      <div id="lop"></div><p class="nhac" id="lop-nhac"></p>
-      <div id="vien-hinh"><h3 data-l="Viền">Border</h3>
+        <button class="nut" id="cat-lai" data-l="Đặt lại vùng cắt">Reset Crop</button><button class="nut" id="bo-anh" title="Delete" data-l="Bỏ ảnh">Remove Photo</button></div>
+      <details class="gap" id="vien-hinh" open><summary data-l="Khung và viền">Border &amp; Shape</summary><div><h3 data-l="Viền" style="margin-top:0">Border</h3>
       <div class="cao-thap"><label for="vien-day" data-l="Độ dày">Width</label><input type="range" id="vien-day" min="0" max="8" step="0.1"><span id="vien-so"></span></div>
       <div class="so"><span data-l="Màu">Color</span><div id="vien-mau"><button data-v="#ffffff" title="White" data-lt="Trắng"></button><button data-v="#000000" title="Black" data-lt="Đen"></button><button data-v="#f5efe3" title="Cream" data-lt="Kem"></button><input type="color" id="vien-chon" title="Other color" data-lt="Màu khác" aria-label="Other color"></div></div>
       <div class="nho-gat"><div class="gat" id="vien-kieu"><button data-v="deu" data-l="Đều">Even</button><button data-v="pola">Polaroid</button></div></div>
@@ -513,12 +529,16 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
         <button data-v="rang" title="Deckle edge" data-lt="Mép răng"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3q1.5 1.4 3 0t3 0 3 0 3 0q-1.4 1.75 0 3.5t0 3.5 0 3.5 0 3.5q-1.5-1.4-3 0t-3 0-3 0-3 0q1.4-1.75 0-3.5t0-3.5 0-3.5 0-3.5z"/></svg></button>
         <button data-v="phim120" title="120 film" data-lt="Phim 120"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2.5h14v15H3z" stroke-width=".8"/><path d="M6.5 6h7v7.5h-7z" stroke-width="2.4"/></svg></button>
         <button data-v="phim" title="35 mm film, across" data-lt="Phim 35 mm ngang"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 4h17v12h-17zM4 7.2h12v5.6H4z"/><path d="M3.5 5.6h13M3.5 14.4h13" stroke-dasharray="1.3 1.5"/></svg></button>
-        <button data-v="phimd" title="35 mm film, down" data-lt="Phim 35 mm dọc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.5h12v17H4zM7.2 4h5.6v12H7.2z"/><path d="M5.6 3.5v13M14.4 3.5v13" stroke-dasharray="1.3 1.5"/></svg></button></div></div>
-      <h3 data-l="Đen trắng">Black &amp; White</h3><div class="nho-gat"><div class="gat" id="den-o"><button data-v="" data-l="Màu">Color</button><button data-v="mem" data-l="Mềm">Soft</button><button data-v="dam" data-l="Đậm">Bold</button><button data-v="am" data-l="Ấm">Warm</button></div></div>
+        <button data-v="phimd" title="35 mm film, down" data-lt="Phim 35 mm dọc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.5h12v17H4zM7.2 4h5.6v12H7.2z"/><path d="M5.6 3.5v13M14.4 3.5v13" stroke-dasharray="1.3 1.5"/></svg></button></div></div></details>
+      <details class="gap"><summary data-l="Đen trắng">Black &amp; White</summary><div><div class="nho-gat"><div class="gat" id="den-o"><button data-v="" data-l="Màu">Color</button><button data-v="mem" data-l="Mềm">Soft</button><button data-v="dam" data-l="Đậm">Bold</button><button data-v="am" data-l="Ấm">Warm</button></div></div>
       <button class="nut" id="xem-mau" data-l="Nhấn giữ để xem ảnh màu">Hold to See Color</button>
-      <button class="nut" id="den-trang" data-l="Áp dụng cả trang">Apply to Page</button></div>
+      <button class="nut" id="den-trang" data-l="Áp dụng cả trang">Apply to Page</button></div></details>
+      <details class="gap"><summary data-l="Tách nền và chữ sau người">Cut Out &amp; Text Behind</summary><div><button class="nut" id="tach" aria-pressed="false"></button>
+      <button class="nut" id="nen-den" aria-pressed="false" data-l="Người giữ màu, nền đen trắng">Color Person, B&amp;W Background</button>
+      <div id="lop"></div><p class="nhac" id="lop-nhac"></p></div></details></div>
   </section>
-  <section id="sua-chu">
+  <div class="the-chan" data-the="anh" id="chan-anh" style="grid-template-columns:1fr 1fr 1fr" hidden><button class="nut" id="chep-kieu" title="⌥⌘C" data-l="Chép kiểu">Copy Style</button><button class="nut" id="dan-kieu" title="⌥⌘V" data-l="Dán kiểu">Paste Style</button><button class="nut" id="dan-trang" title="Paste Style to Page" data-lt="Dán kiểu cho cả trang" data-l="Dán cả trang">To Page</button></div>
+  <section class="the-nd" data-the="chu" id="sua-chu" hidden>
     <h2 data-l="Trang chữ">Text Page</h2><p class="nhac" id="chu-nhac" style="margin:-8px 0 12px"></p>
     <div id="chu-chinh"><div class="nho-gat"><div class="gat" id="loai-chu"></div></div><div id="truong-chu"></div>
       <button class="nut" id="mo-cau" aria-expanded="false" data-l="Gợi ý câu">Suggest Text</button>
@@ -527,12 +547,6 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
         <div id="cau-ds"></div><button class="nut" id="cau-khac" data-l="Câu khác">More</button></div>
       <h3 id="font-ten" data-l="Kiểu chữ">Lettering</h3><div id="font-chu"></div></div>
     <h3 id="kieu-ten" data-l="Phong cách">Style</h3><div id="kieu-chu"></div>
-  </section>
-  <section>
-    <h2 data-l="Trang">Page</h2>
-    <div class="o4"><button class="nut" id="them-trang" data-l="Thêm trang">Add Page</button><button class="nut" id="trang-trang" data-l="Trang trắng">Blank Page</button>
-      <button class="nut" id="len" data-l="Chuyển lên">Move Up</button><button class="nut" id="xuong" data-l="Chuyển xuống">Move Down</button>
-      <button class="nut" id="xoa-trang" data-l="Xóa trang">Delete Page</button></div>
   </section>
 </aside>
 <div class="kinh" id="khay" hidden><div class="hang"><p></p><button class="nut" id="dong-khay" data-l="Bỏ chọn">Deselect</button></div><div class="dai"></div></div>
@@ -629,7 +643,7 @@ function thanhCuon(o,ngang=false){
   t.onpointerdown=e=>{e.preventDefault();t.setPointerCapture(e.pointerId);nam=[ngang?e.clientX:e.clientY,o[vt]];t.classList.add("nam")};
   t.onpointermove=e=>{if(nam)o[vt]=nam[1]+((ngang?e.clientX:e.clientY)-nam[0])*k};t.onpointerup=t.onpointercancel=()=>{nam=null;t.classList.remove("nam")};
   new ResizeObserver(ve).observe(o);thanh.push(ve)}
-for(const s of["#cuon","#vung","#sua","#mau","#mau-toi","#ls-ds","#hd nav","#hd-nd"])thanhCuon($(s));thanhCuon($("#khay .dai"),true);
+for(const s of["#cuon","#vung",".the-nd[data-the=trang]",".the-nd[data-the=phong]","#sua-o","#sua-chu","#mau-toi","#ls-ds","#hd nav","#hd-nd"])thanhCuon($(s));thanhCuon($("#khay .dai"),true);
 
 /* ---- buoc 1: nguon ---- */
 function nhan(){const o=$("#kho").value,tu=o==="tu",xx=/^\d+x\d+$/.test(o);
@@ -724,7 +738,7 @@ $("#ten-tiec").onchange=$("#ngay-tiec").onchange=doiTen;$("#ten-tiec").oninput=(
 /* ---- nhieu san pham trong mot du an ---- */
 let spCu="";
 function veSp(){
-  if(!B)return;const moi=B.ten+JSON.stringify(B.san_pham);if(moi===spCu&&$("#sp-4").children.length)return;spCu=moi;
+  if(!B)return;const moi=B.ten+JSON.stringify(B.san_pham);if(moi===spCu&&$("#sp-4").children.length)return;spCu=moi;$("#hang-mau").hidden=!B.san_pham.some(s=>s.ten.startsWith("Album "));
   $("#sp-3").replaceChildren(...B.san_pham.map(s=>el("div",{className:s.ten===B.ten?"dang":""},el("button",{onclick:()=>chuyenSp("chon-sp",s.ten)},s.ten+" ",el("span",{textContent:s.so})),
     B.san_pham.length>1?el("button",{className:"bo",textContent:"✕",title:L("Remove ","Bỏ ")+s.ten,"aria-label":L("Remove ","Bỏ ")+s.ten,onclick:()=>chuyenSp("bo-sp",s.ten)}):"")));
   const bo=new Set($$("#sp-4 input:not(:checked)").map(o=>o.value));
@@ -885,11 +899,16 @@ function veMau(m){
   k.querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest"});
   $("#mau-loi").textContent=t.chu&&m.ds.length?L("Choosing a template removes the text from this page.","Chọn một mẫu sẽ bỏ phần chữ của trang này."):t.tu&&m.ds.length?L("Custom frames. Choose a template to replace them.","Khung tùy chỉnh. Chọn một mẫu để thay."):m.ds.length?"":L("No template for this number of photos.","Không có mẫu cho số ảnh này.")}
 const mauToi=thu(async d=>{const i=oTrang,m=await goi("mau-toi",{i,...d});if(i===oTrang&&buoc===3)veMau(m)});$("#luu-mau").onclick=()=>mauToi({viec:"luu"});
+/* ---- bon the cua bang ben phai. Bam anh thi mo the Anh, bam sang trang chu thi mo the Chu ---- */
+let the="trang";
+function moThe(v){the=v;$$("#the button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));$$("#sua [data-the]").forEach(x=>x.hidden=x.dataset.the!==v);if(!nhat)$("#chan-anh").hidden=true}
+$$("#the button").forEach(b=>b.onclick=()=>moThe(b.dataset.v));moThe(the);
+$$(".gap").forEach(g=>g.ontoggle=()=>{if(g.open)$$(".gap").forEach(x=>{if(x!==g)x.open=false})});  /* mo mot nhom thi dong nhom kia */
 function veSua(){
   const t=B?.trang[oTrang];if(!t)return;const n=t.o.length,q=nhat&&t.o[nhat.dataset.s],cung=B.trang.flatMap((x,j)=>x.tab===t.tab?[j]:[]);
   $("#sua-trang").textContent=L(`Page ${oTrang+1} of ${B.trang.length}`,`Trang ${oTrang+1} / ${B.trang.length}`);$("#so-anh").textContent=n;
   $("#bot-anh").disabled=n<2;$("#them-anh").disabled=$("#them-trang").disabled=!conAnh();$("#xoa-trang").disabled=B.trang.length<2;$("#len").disabled=cung[0]===oTrang;$("#xuong").disabled=cung.at(-1)===oTrang;
-  veChu(t);vePhong();$("#o-chinh").hidden=!q;$("#o-ten").textContent=q?A.anh[q.anh].ten:L("Click a photo to edit its frame.","Bấm một ảnh để chỉnh khung.");
+  veChu(t);vePhong();$("#o-chinh").hidden=!q;$("#chan-anh").hidden=!q||the!=="anh";$("#o-ten").textContent=q?A.anh[q.anh].ten:L("Click a photo to edit its frame.","Bấm một ảnh để chỉnh khung.");
   if(q){veTach(t,q);$("#dan-kieu").disabled=$("#dan-trang").disabled=!kieuChep;$("#xem-mau").hidden=!q.den;gat($("#dang-o"),q.dang);gat($("#den-o"),q.den);veVien(q.vien);const phim=B.hinh.phim.includes(q.dang);$$("#vien-day,#vien-chon,#vien-mau button,#vien-kieu button,#vien-trang,#vien-het").forEach(x=>x.disabled=phim);$('#vien-kieu [data-v="pola"]').disabled=phim||B.hinh.deu.includes(q.dang);$("#cat-lai").disabled=!q.tay;$("#chia-doc").disabled=$("#chia-ngang").disabled=!conAnh()||!!q.xoay;$("#bo-anh").disabled=n<2&&B.trang.length<2}}
 /* ---- trang chu: bam phong cach de them trang, hoac doi phong cach cua trang chu dang mo. Go chu xong mot nhip la hien ---- */
 const tenKieu=k=>k==="lop"?L("Layered","Chồng lớp"):D.chu.kieu.find(([m])=>m===k)?.[1]||"";
@@ -898,14 +917,14 @@ function veChu(t){
   const c=t.chu;$("#loai-chu").parentNode.hidden=c?.kieu==="lop";$("#chu-nhac").textContent=c?L("Changing the style keeps your text.","Đổi phong cách thì chữ vẫn giữ nguyên."):L("Pick a style to add a page after this one. Reportage changes this page instead.","Chọn một phong cách để thêm trang sau trang này. Riêng Phóng sự đổi ngay trang này.");
   if(!$("#kieu-chu").children.length){
     $("#kieu-chu").replaceChildren(...D.chu.kieu.map(([m,ten])=>el("button",{"data-v":m,onclick:async()=>{await guiChu();const x=B.trang[oTrang].chu;sua(x||m==="phong-su"?{viec:"chu",kieu:m}:{viec:"trang-chu",kieu:m,loai:"ten"})}},el("img",{src:`/kieu-chu/${m}.webp?k=${KHOA}`,alt:""}),el("span",{textContent:ten}))))}
-  $$("#kieu-chu button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===c?.kieu));$("#chu-chinh").hidden=!c;$("#sua").classList.toggle("co-chu",!!c);
+  $$("#kieu-chu button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===c?.kieu));$("#chu-chinh").hidden=!c;
   veCau(c);$("#kieu-ten").hidden=!c;if(!c)return $("#truong-chu").replaceChildren();
   const ds=D.chu.loai[c.kieu],h=$("#loai-chu"),bo=ds.map(([m])=>m).join();
   if(h.dataset.bo!==bo){h.dataset.bo=bo;h.classList.toggle("nhieu",ds.length>4);h.replaceChildren(...ds.map(([m,ten])=>el("button",{"data-v":m,textContent:ten,onclick:async()=>{await guiChu();sua({viec:"chu",loai:m})}})))}
   gat(h,c.loai);veFont(c);
   const dung=$$("#truong-chu textarea"),khoa=[oTrang,...c.truong.map(x=>x.ma)].join();
   if($("#truong-chu").dataset.khoa===khoa&&dung.length)return c.truong.forEach((x,j)=>{if(dung[j]!==document.activeElement)dung[j].value=x.chu});  /* dang go thi khong ve lai o nhap */
-  $("#truong-chu").dataset.khoa=khoa;$("#sua").scrollTop=0;
+  $("#truong-chu").dataset.khoa=khoa;$("#sua-chu").scrollTop=0;
   $("#truong-chu").replaceChildren(...c.truong.map(x=>el("label",{textContent:x.nhan},el("textarea",{"data-ma":x.ma,rows:1,maxLength:1200,placeholder:x.mau,value:x.chu,spellcheck:false,oninput:e=>{
     if(choChu&&choChu.i!==oTrang)guiChu();choChu={i:oTrang,chu:{...choChu?.chu,[x.ma]:e.target.value}};clearTimeout(henChu);henChu=setTimeout(guiChu,450)},onblur:()=>guiChu()}))))}
 /* goi y cau: moi lan hien 5 cau, bam mot cau la dien vao trang, hoan tac duoc. May chu gui san toi da 60 cau */
@@ -943,7 +962,7 @@ $("#chia-doc").onclick=()=>nhat&&sua({viec:"chia",s:+nhat.dataset.s,ngang:true},
 $("#them-trang").onclick=()=>sua({viec:"them-trang"});$("#trang-trang").onclick=()=>sua({viec:"trang-trang"});$("#xoa-trang").onclick=()=>sua({viec:"xoa-trang"});$("#len").onclick=()=>sua({viec:"doi-cho",toi:false});$("#xuong").onclick=()=>sua({viec:"doi-cho",toi:true});
 
 function boNhac(){if(nhat){nhat.classList.remove("co");nhat.querySelectorAll(".canh,.nut-o,.cat,.chi-o").forEach(x=>x.remove());nhat=vc=null}$("#khay").hidden=true;$("#vung").style.paddingBottom=$("#vung").style.scrollPaddingBottom="";if(buoc===3)veSua()}
-function bamO(o,e){if(vuaKeo)return;if(e.detail<2)mucDup=nhat&&nhat!==o?+nhat.dataset.anh:null;if(nhat!==o)chonO(o)}
+function bamO(o,e){if(vuaKeo)return;const t=+o.dataset.t;moThe(B.trang[t].chu&&t!==oTrang?"chu":"anh");if(e.detail<2)mucDup=nhat&&nhat!==o?+nhat.dataset.anh:null;if(nhat!==o)chonO(o)}
 function dupO(o){if(vuaKeo||mucDup===null)return;const m=mucDup;mucDup=null;thay(o,m)}
 const thay=thu(async(o,anh,keoTha)=>{kiemCu();  /* keo tha xong thi khong chon, de keo tiep duoc */
   const{t,s}=o.dataset;await veLai(await goi("doi-anh",{tu:[+t,+s],anh}));await chonTrang(+t);const m=oTai(t,s);if(m){m.focus({preventScroll:true});if(!keoTha)await chonO(m)}});
@@ -966,7 +985,7 @@ async function moKhay(t,s){  /* dai anh chua dung. s null: chua chon khung nao, 
 function hopMoi(t,i,x,y){const tl=A.anh[i].tl;let w=.5*Math.min(1,tl)/t.trang,h=w*t.tl/tl;if(h>.8){w*=.8/h;h=.8}
   const a=Math.min(1-w,Math.max(0,x-w/2)),b=Math.min(1-h,Math.max(0,y-h/2));return[a,b,a+w,b+h]}
 const dungAnh=i=>nhat?thay(nhat,i):thaAnh(oTrang,i,hopMoi(B.trang[oTrang],i,.5/B.trang[oTrang].trang,.5)),thaAnh=(t,anh,h)=>sua({i:t,viec:"tha",anh,h},B.trang[t].o.length);
-$("#vung").addEventListener("click",e=>{if(buoc!==3||vuaKeo||e.target.closest(".o,.nut"))return;boNhac();const b=e.target.closest(".bc");if(b)chonTrang(+b.dataset.i)});
+$("#vung").addEventListener("click",e=>{if(buoc!==3||vuaKeo||e.target.closest(".o,.nut"))return;boNhac();const b=e.target.closest(".bc");if(b){const i=+b.dataset.i;if(B.trang[i].chu)moThe("chu");else if(the==="anh")moThe("trang");chonTrang(i)}});
 
 /* ---- vung cat: keo de doi anh trong khung, thanh truot de phong ---- */
 let vc=null;  /* vung cat dang chinh: x,y tam; z do phong; w,h kich thuoc vung cat khi z=1 */
@@ -1010,7 +1029,7 @@ function veTach(t,q){
   if(!$("#lop").children.length)$("#lop").replaceChildren(...D.chu.lop.map(([m,ten,can])=>{const b=el("button",{"data-v":m,"data-can":can?1:"",onclick:async()=>{await guiChu();sua({viec:"lop",s:+nhat.dataset.s,loai:m},0)}});
     b.innerHTML=`<svg viewBox="0 0 60 75" aria-hidden="true"><path fill="#f1ede6" d="M0 0h60v75H0z"/>${VE_LOP[m]}</svg>`;b.append(ten);return b}));
   $$("#lop button").forEach(b=>{b.disabled=!!b.dataset.can&&!q.tach;b.setAttribute("aria-pressed",c?.kieu==="lop"&&o0&&b.dataset.v===c.loai)});
-  $("#lop-nhac").textContent=q.tach?t.o.length>1&&c?.kieu!=="lop"?L("Choosing a layered layout moves this photo to its own page.","Chọn một mẫu thì ảnh này ra trang riêng."):"":L("Turn it on to place text behind the person.","Bật lên để đặt chữ nằm sau người.")}
+  $("#lop-nhac").textContent=q.tach?c?.kieu==="lop"&&o0?L("Edit the words in the Text tab.","Sửa chữ ở thẻ Chữ."):t.o.length>1&&c?.kieu!=="lop"?L("Choosing a layered layout moves this photo to its own page.","Chọn một mẫu thì ảnh này ra trang riêng."):"":L("Turn it on to place text behind the person.","Bật lên để đặt chữ nằm sau người.")}
 $("#tach").onclick=thu(async()=>{if(!nhat||dangTach)return;kiemCu();const{t,s}=nhat.dataset,bat=!oDang().tach;dangTach=bat;veSua();
   try{await guiChu();await veLai(await goi("tach",{tu:[+t,+s],bat}))}finally{dangTach=false;if(nhat)veSua()}const o=oTai(t,s);if(o)await chonO(o)});
 $("#nen-den").onclick=()=>doiDen(oDang().den==="nen"?"":"nen");
@@ -1227,7 +1246,7 @@ $("#nguon").onchange=thu(async e=>{await goiLuu();await luuCd("thu_muc_anh",e.ta
 $$("[data-cd]").forEach(e=>e.onchange=thu(async()=>{await luuCd(e.id,e.value);await xemKho();if(e.id!=="max_slide")await doiKhuon()}));
 $("#logo_le").onchange=thu(e=>luuCd("logo_le",e.target.checked));
 $("#tung_trang").onchange=thu(async e=>{await luuCd("tung_trang",!!e.target.value);await xemKho();await doiKhuon()});
-$("#he-mau").onchange=thu(async e=>{const c=D.cd.icc;try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho();if(c!==D.cd.icc)await doiKhuon()}});
+$("#he-mau").onchange=thu(async e=>{try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho()}});
 /* ---- gop y: mo ta va anh cua so, app chi gom file vao mot thu muc ---- */
 let gyAnh=[],gyRa="";
 const gyLoi=f=>async()=>{$("#gy-tin").textContent="";try{await f()}catch(e){$("#gy-tin").textContent=e.message}},gyGui=()=>({them:[...themTay],bo:[...boTay]});
@@ -1270,18 +1289,18 @@ const HD=[
     [L("Move to a collection","Chuyển bộ sưu tập"),L("Drag a photo onto a collection at the top. To move several, ⌘-click or ⇧-click them first, then press 1 to 4.","Kéo ảnh lên bộ sưu tập ở phía trên. Nhiều ảnh thì ⌘ bấm hoặc ⇧ bấm trước, rồi nhấn 1 đến 4.")],
     [L("Suggestions","Gợi ý"),L("Yellow labels mark photos that may belong elsewhere. Click a label to accept it.","Nhãn vàng là ảnh có thể thuộc nơi khác. Bấm nhãn để đồng ý.")],
     [L("Loupe view","Xem phóng to"),L("Press Space on a photo. Use ← → to browse and Enter to select.","Nhấn Space trên ảnh. Dùng ← → để xem tiếp, Enter để chọn.")]]],
-  [L("Layout","Dàn trang"),L("Click a photo to select its frame. The panel on the right controls the page and the frame.","Bấm một ảnh để chọn khung. Bảng bên phải điều khiển trang và khung."),[
+  [L("Layout","Dàn trang"),L("Click a photo to select its frame. The panel on the right has four tabs: Page, Style, Photo and Text. Clicking a photo opens Photo, clicking a text page opens Text.","Bấm một ảnh để chọn khung. Bảng bên phải có bốn thẻ: Trang, Phong cách, Ảnh, Chữ. Bấm vào ảnh thì mở thẻ Ảnh, bấm vào trang chữ thì mở thẻ Chữ."),[
     [L("Swap two photos","Đổi chỗ hai ảnh"),L("Click the first photo, then double-click the second. Dragging one onto the other also works.","Bấm ảnh thứ nhất rồi bấm đúp ảnh thứ hai. Kéo ảnh này thả lên ảnh kia cũng được.")],
     [L("Replace a photo","Thay ảnh"),L("Select a frame, then double-click a photo in the filmstrip below.","Chọn khung rồi bấm đúp ảnh ở dải ảnh bên dưới.")],
-    [L("Photos per page","Số ảnh mỗi trang"),L("Use − and + in the right panel. Photos keep their order.","Dùng − và + ở bảng bên phải. Thứ tự ảnh được giữ nguyên.")],
-    [L("Template","Mẫu bố cục"),L("Click a thumbnail to apply it, or use ‹ › under the page.","Bấm hình mẫu để áp dụng, hoặc dùng ‹ › dưới trang.")],
+    [L("Photos per page","Số ảnh mỗi trang"),L("Use − and + in the Page tab. Photos keep their order.","Dùng − và + ở thẻ Trang. Thứ tự ảnh được giữ nguyên.")],
+    [L("Template","Mẫu bố cục"),L("Click a thumbnail in the Page tab, or use ‹ › under the page.","Bấm hình mẫu ở thẻ Trang, hoặc dùng ‹ › dưới trang.")],
     [L("Resize a frame","Đổi kích thước khung"),L("Select a frame and drag its edge, or drag a corner to keep its proportions. Neighboring frames follow. Hold ⌥ to resize only this frame.","Chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ. Khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung này.")],
     [L("Move a photo","Di chuyển ảnh"),L("Select it and drag the round handle at the bottom, or hold ⌘ and drag inside the frame. Blue lines show when it lines up.","Chọn ảnh rồi kéo nút tròn ở mép dưới, hoặc giữ ⌘ và kéo bên trong khung. Đường xanh hiện ra khi thẳng hàng.")],
     [L("Split or remove","Chia hoặc bỏ khung"),L("Split Vertical and Split Horizontal divide a frame and add a photo. Remove Photo lets neighbors fill the space.","Chia dọc và Chia ngang tách khung làm hai và thêm ảnh. Bỏ ảnh thì khung kế bên lấp chỗ trống.")],
     [L("Crop","Vùng cắt"),L("Drag inside the selected frame to pan. Use Zoom to enlarge and Reset Crop to start over.","Kéo bên trong khung đang chọn để dời ảnh. Dùng Phóng để phóng to, Đặt lại vùng cắt để làm lại.")],
     [L("My Layouts","Mẫu của tôi"),L("Layouts you make are remembered when you save or export, or when you click Save to My Layouts. Small nudges update the same one. They are kept in the My Layouts folder next to your projects, so updates never touch them, and copying that folder to another Mac brings them along.","Bố cục bạn tự chỉnh được nhớ lại khi lưu, khi xuất, hoặc khi bấm Lưu vào Mẫu của tôi. Nhích chút ít thì vẫn là một mẫu. Mẫu nằm trong thư mục My Layouts cạnh các dự án, nên cập nhật app không mất, và chép thư mục đó sang máy khác là có đủ.")],
-    [L("Blank page","Trang trắng"),L("Click Blank Page, then drag photos from the strip onto the page. Each one gets a frame in its own proportions. Hold ⌥ to place a photo on top of another.","Bấm Trang trắng rồi kéo ảnh từ dải ảnh vào trang. Mỗi ảnh có khung đúng tỉ lệ của nó. Giữ ⌥ để đặt đè lên ảnh khác.")],
-    [L("Text page","Trang chữ"),L("Pick one of eleven styles under Text Page to add a page with names, a vow, a chapter title or a caption, then type in the right panel. Lettering lists the fonts that suit the style. Size and position are set for you, and long text shrinks to fit. Faded sample text is never exported. Reportage turns the open page into one of six photo layouts with text.","Chọn một trong mười một phong cách ở mục Trang chữ để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ở bảng bên phải. Mục Kiểu chữ có các font hợp với phong cách đó. App tự lo cỡ và vị trí, chữ dài thì tự thu nhỏ cho vừa. Chữ mẫu mờ không bao giờ được xuất. Phóng sự đổi ngay trang đang mở thành một trong sáu mẫu nhiều ảnh có chữ.")],
+    [L("Blank page","Trang trắng"),L("Click Blank in the Page tab, then drag photos from the strip onto the page. Each one gets a frame in its own proportions. Hold ⌥ to place a photo on top of another.","Bấm Trắng ở thẻ Trang rồi kéo ảnh từ dải ảnh vào trang. Mỗi ảnh có khung đúng tỉ lệ của nó. Giữ ⌥ để đặt đè lên ảnh khác.")],
+    [L("Text page","Trang chữ"),L("Pick one of eleven styles in the Text tab to add a page with names, a vow, a chapter title or a caption, then type in the same tab. Lettering lists the fonts that suit the style. Size and position are set for you, and long text shrinks to fit. Faded sample text is never exported. Reportage turns the open page into one of six photo layouts with text.","Chọn một trong mười một phong cách ở thẻ Chữ để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ngay ở thẻ đó. Mục Kiểu chữ có các font hợp với phong cách đó. App tự lo cỡ và vị trí, chữ dài thì tự thu nhỏ cho vừa. Chữ mẫu mờ không bao giờ được xuất. Phóng sự đổi ngay trang đang mở thành một trong sáu mẫu nhiều ảnh có chữ.")],
     [L("Border","Viền"),L("Select a photo and set the width, color and style under Border. Set the width to 0 to remove it, or drag the round handle at the top of the photo.","Chọn ảnh rồi chỉnh độ dày, màu và kiểu ở mục Viền. Kéo độ dày về 0 để bỏ viền, hoặc kéo nút tròn ở mép trên của ảnh.")],
     [L("Shape","Hình khung"),L("Seventeen shapes for the selected photo, from rounded corners and arches to 35 mm film. Hover over a button to see its name. For arches, scooped corners, medallions and fine lines, Width and Color under Border change the line. Click Rectangle to turn the shape off. Choosing a template returns every frame to a rectangle.","Mười bảy kiểu cho ảnh đang chọn, từ bo góc, vòm tới phim 35 mm. Đưa chuột lên từng nút để xem tên. Với vòm, góc lõm, mề đay và chỉ mảnh, độ dày và màu ở mục Viền là của đường chỉ. Bấm Chữ nhật để bỏ khung. Chọn mẫu bố cục khác thì mọi khung về lại chữ nhật.")],
     [L("Film strip","Dải phim"),L("Pick a 35 mm film shape, then use Split Vertical to add photos to the strip, or Split Horizontal for a strip that runs down. Drag the round handle to move the whole strip. Hold ⌥ to move one frame only.","Chọn khung phim 35 mm rồi bấm Chia dọc để thêm ảnh vào dải, dải chạy dọc thì bấm Chia ngang. Kéo nút tròn để dời cả dải. Giữ ⌥ để chỉ dời một khung.")],
@@ -1291,13 +1310,13 @@ const HD=[
     [L("Copy a style","Chép kiểu khung"),L("Copy Style takes the shape, border and black & white of the selected frame. Select another frame, on any page, and click Paste Style, or Paste Style to Page for the whole page.","Chép kiểu lấy hình khung, viền và đen trắng của khung đang chọn. Chọn khung khác, ở trang nào cũng được, rồi bấm Dán kiểu, hoặc Dán kiểu cho cả trang.")],
     [L("Style","Phong cách"),L("Gives every page the same borders, shapes and black & white. Small photos that overlap others get their own frame. Text pages keep their own look. Choose it last: changing a template afterwards returns that page to plain frames, and This Page puts the style back.","Cho mọi trang cùng một kiểu viền, hình khung và đen trắng. Ảnh nhỏ nằm đè lên ảnh khác có khung riêng. Trang chữ giữ kiểu riêng. Nên chọn sau cùng: đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung, bấm lại với Trang này là có lại.")],
     [L("Phone preview","Xem thử trên điện thoại"),L("Click the phone icon under a page to swipe through the post as it will appear, slide by slide. Use ← → or drag.","Bấm hình điện thoại dưới trang để vuốt xem bài từng slide như khi đăng. Dùng ← → hoặc kéo.")],
-    [L("Pages","Trang"),L("Add, delete or move pages within their collection.","Thêm, xóa hoặc chuyển trang trong bộ sưu tập của nó.")],
+    [L("Pages","Trang"),L("Add, delete or move pages with the buttons at the bottom of the Page tab. Pages move within their collection.","Thêm, xóa hoặc chuyển trang bằng các nút ở đáy thẻ Trang. Trang chỉ chuyển trong bộ sưu tập của nó.")],
     [L("Red outline","Viền đỏ"),L("This photo needs a look. Photos on the page are numbered, and the reason is written below by number.","Ảnh này cần kiểm tra. Các ảnh trong trang được đánh số, lý do ghi bên dưới theo số.")]]],
   [L("Export","Xuất"),L("Files are named in reading order, without accents.","File được đặt tên theo thứ tự, không dấu."),[
     [L("Outputs","Sản phẩm"),L("Tick one or several. Each gets its own folder inside Export.","Chọn một hoặc nhiều. Mỗi sản phẩm có thư mục riêng trong Export.")],
     [L("Selects","Ảnh đã chọn"),L("Copies of the selected originals, sorted by collection.","Bản sao ảnh gốc đã chọn, chia theo bộ sưu tập.")],
     [L("Previous exports","Bản xuất cũ"),L("Exporting again moves the earlier files to Previous.","Xuất lại thì file cũ được chuyển vào Previous.")],
-    [L("Print","In ấn"),L("Set bleed, margin, fold and CMYK profile in Layout, following your print lab.","Đặt bleed, lề, gáy và ICC CMYK ở bước Dàn trang, theo xưởng in.")]]],
+    [L("Print","In ấn"),L("Set bleed, margin, fold and single pages in Layout, and the CMYK profile here in Export, following your print lab.","Đặt bleed, lề, gáy và trang rời ở bước Dàn trang, ICC CMYK ở bước Xuất, theo xưởng in.")]]],
   [L("Versions and Storage","Phiên bản và lưu trữ"),L("One .tfp file holds the whole project.","Một file .tfp chứa toàn bộ dự án."),[
     [L("Auto Save","Tự động lưu"),L("Every change is saved within seconds. Restore points are kept as you work.","Mọi thay đổi được lưu sau vài giây. Các mốc khôi phục được giữ trong lúc làm.")],
     [L("Save","Lưu"),L("Click Save or press ⌘S to name a version. Named versions stay until you delete the project.","Bấm Lưu hoặc nhấn ⌘S để đặt tên phiên bản. Phiên bản có tên được giữ tới khi xóa dự án.")],

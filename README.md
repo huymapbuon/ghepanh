@@ -44,24 +44,25 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 
 - **Bấm một lần** để chọn khung, không làm đổi ảnh. **Bấm đúp** ảnh thứ hai để đổi chỗ với ảnh đang chọn. Kéo ảnh này thả lên ảnh kia cũng đổi chỗ.
 - **Thay ảnh:** chọn khung, bấm đúp ảnh ở dải ảnh bên dưới.
-- **Số ảnh mỗi trang:** nút − và + ở bảng bên phải.
-- **Mẫu bố cục:** bấm hình mẫu ở bảng bên phải.
+- **Bảng bên phải** có bốn thẻ: Page, Style, Photo, Text. Bấm vào ảnh thì mở thẻ Photo, bấm vào trang chữ thì mở thẻ Text. Trong thẻ Photo, viền và hình khung, đen trắng, tách nền là ba nhóm gập lại được.
+- **Số ảnh mỗi trang:** nút − và + ở thẻ Page.
+- **Mẫu bố cục:** bấm hình mẫu ở thẻ Page.
 - **Đổi kích thước khung:** chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. 
 - **Di chuyển ảnh:** chọn ảnh rồi kéo nút tròn ở mép dưới, hoặc giữ ⌘ và kéo bên trong khung. Đường xanh hiện ra khi thẳng hàng.
-- **Trang trắng:** bấm Blank Page, kéo ảnh từ dải bên dưới thả vào trang. Khung nằm đúng chỗ thả, theo tỉ lệ ảnh. Giữ ⌥ để đặt đè lên ảnh khác.
+- **Trang trắng:** bấm Blank ở đáy thẻ Page, kéo ảnh từ dải bên dưới thả vào trang. Khung nằm đúng chỗ thả, theo tỉ lệ ảnh. Giữ ⌥ để đặt đè lên ảnh khác.
 - **Chia khung, bỏ ảnh:** Split Vertical, Split Horizontal, Remove Photo (phím Delete).
 - **Vùng cắt:** kéo bên trong khung đang chọn, dùng thanh Zoom, Reset Crop để trả về.
 - **Mẫu của tôi:** bố cục bạn tự chỉnh được nhớ lại khi lưu hoặc xuất, hoặc khi bấm Save to My Layouts. Nhích chút ít thì vẫn là một mẫu. Mỗi mẫu là một file trong thư mục `My Layouts`, nằm cạnh các dự án (mặc định `Pictures/Twofold`). Cập nhật hay cài lại app không mất. Đổi máy thì chép cả thư mục Twofold.
 - **Viền:** chọn ảnh, chỉnh Width, Color, Even hoặc Polaroid ở mục Border. Width về 0 là bỏ viền. Kéo nút tròn ở mép trên của ảnh cũng đổi độ dày. Áp dụng được cho cả trang hoặc mọi trang.
 - **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc, bo góc, tròn, vòm, góc lõm, mề đay, chỉ mảnh, bo giấy Pháp, khoét bo, mép răng, phim 120, phim 35 mm ngang hoặc dọc. Với vòm, góc lõm, mề đay và chỉ mảnh, Width và Color ở mục Border là độ dày và màu của đường chỉ. Khung phim 35 mm chia ra thì thành một dải liền, kéo nút tròn là dời cả dải (giữ ⌥ để dời một khung). Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
 - **Đen trắng:** Soft (mềm), Bold (đậm, nhiều hạt), Warm (ngả ấm). Bấm Color hoặc phím B để về màu. **Apply to Whole Page** áp cho cả trang. Chỉ đổi trên bản ghép, ảnh gốc vẫn giữ màu.
-- **Tách nền:** chọn ảnh, bật nút ở mục Cut Out Background (mặc định tắt). Bật rồi thì dùng được **Color Person, B&W Background** (người giữ màu, nền đen trắng) và tám mẫu chồng lớp có chữ nằm sau người. Mẫu Around Photo không cần tách. App dùng Apple Vision ngay trên máy: macOS 14 trở lên cho mép gọn hơn, macOS 13 chỉ tách được người. Khăn voan mỏng và tóc bay nên xem kỹ mép trước khi in.
+- **Tách nền:** chọn ảnh, bật nút ở nhóm Cut Out & Text Behind (mặc định tắt). Bật rồi thì dùng được **Color Person, B&W Background** (người giữ màu, nền đen trắng) và tám mẫu chồng lớp có chữ nằm sau người. Mẫu Around Photo không cần tách. App dùng Apple Vision ngay trên máy: macOS 14 trở lên cho mép gọn hơn, macOS 13 chỉ tách được người. Khăn voan mỏng và tóc bay nên xem kỹ mép trước khi in.
 - **Xem lại ảnh màu:** khi ảnh đang đen trắng, nhấn giữ **Hold to See Color**, thả ra là về như cũ.
-- **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. Paste Style to Page dán cho cả trang.
+- **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. To Page dán cho cả trang.
 - **Phong cách:** Clean, Magazine, Classic, Old Album, Polaroid, Scrapbook. Một lần bấm đổi viền, hình khung và đen trắng của mọi trang (hoặc chỉ trang này), vị trí khung giữ nguyên. Nên chọn sau cùng, vì đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung. Danh sách phong cách nằm ở `PHONG` trong `app/dan_trang.py`.
 - **Xem thử như trên điện thoại:** bấm hình điện thoại dưới trang để vuốt xem bài đăng từng slide. Bài và slide chia đúng như lúc xuất. Album không có nút này.
-- **Trang chữ:** bấm một trong mười một phong cách ở mục Text Page để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ở bảng bên phải. Khi giao diện là tiếng Việt, app xem ảnh trên trang và đặt sẵn một câu hợp cảnh; không ưng thì sửa thẳng, hoặc bấm Suggest Text để chọn trong hơn 3000 câu có sẵn, giọng trang trọng hoặc dí dỏm. Mục Lettering có các font hợp với phong cách đó. App tự lo cỡ và vị trí. Chữ mẫu mờ không được xuất. Phóng sự đổi ngay trang đang mở thành một trong sáu mẫu nhiều ảnh có chữ. 115 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
-- **Trang:** Add Page, Delete Page, Move Up, Move Down.
+- **Trang chữ:** bấm một trong mười một phong cách ở thẻ Text để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ngay ở thẻ đó. Khi giao diện là tiếng Việt, app xem ảnh trên trang và đặt sẵn một câu hợp cảnh; không ưng thì sửa thẳng, hoặc bấm Suggest Text để chọn trong hơn 3000 câu có sẵn, giọng trang trọng hoặc dí dỏm. Mục Lettering có các font hợp với phong cách đó. App tự lo cỡ và vị trí. Chữ mẫu mờ không được xuất. Phóng sự đổi ngay trang đang mở thành một trong sáu mẫu nhiều ảnh có chữ. 115 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
+- **Trang:** thêm, thêm trang trắng, chuyển lên, chuyển xuống, xóa bằng các nút ở đáy thẻ Page.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
 
 ## Thư mục dự án
