@@ -12,11 +12,17 @@ LUC = {"lam-le": ("le", "nhan", "gia-tien", "ruoc-dau"), "cuoi-tiec": ("tiec", "
 THOI_DIEM = ("chung", "chuan-bi", "gia-tien", "ruoc-dau", "le", "nhan", "tiec", "nhay", "ngoai-canh", "chi-tiet", "khach")  # dung thu tu cot dau cua models/luc.npy
 CHAC, CHAC_TAB, LA = .55, .45, .24  # do tren 12 anh cuoi that va it anh mau: duoi muc nay thi coi nhu khong ro. CHAC_TAB khi tab cua trang cung noi vay. LA: khong giong cau nao
 NGUON = ("Ca dao", "Tục ngữ")
+BAO = {("bao-in", "ten"): ("bai", "ten.bai"), ("bao-in", "chuong"): ("tit", "chuong.chinh"), ("phong-su", "p18"): ("tit", "ps.tua")}  # trang kieu bao: loai cau trong kho, truong dien. Bai kem ten bao, tit kem dong dan
 
 
 @lru_cache(1)
 def kho():
     return json.loads(Path(__file__).with_name("cau_chu.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(2)
+def _kem(kem):
+    return {m[kem] for m in kho() if kem in m}
 
 
 def _chia(s):
@@ -29,6 +35,15 @@ def _chia(s):
 def _dat(c, s, m):
     """Cau s dien vao cac truong nao cua trang chu c. None neu khong hop trang nay."""
     k, l, loai = c["k"], c["l"], m["loai"]
+    if (k, l) in BAO:
+        can, o = BAO[k, l]
+        if loai != can:
+            return None
+        d, co = {o: s}, {t for t, _, _ in chu.cac_truong(k, l)}
+        for t, kem in (("ten.dau", "dau"), ("chuong.phu", "dan")):
+            if t in co and kem in m and (t not in c["d"] or c["d"][t] in _kem(kem)):  # ten bao, dong dan nguoi dung da go hay da xoa thi de yen
+                d[t] = m[kem]
+        return d
     if k == "lop":
         if l == "khung":  # mot dong chu nho tren khung
             return {"lop.chinh": s} if loai == "chu" and len(s) <= 40 else None
@@ -69,7 +84,7 @@ def goi_y(c, giong, bac, tab, luc="chung", n=60):
             s = m.get("bac", m["c"]) if bac else m["c"]
             d = _dat(c, s, m)
             if d:
-                ra.append((random.random() - (.5 if m["luc"] in uu else 0), {"cau": s, "chu": d, "nguon": m.get("nguon", ""), "that": bool(m.get("that"))}))
+                ra.append((random.random() - (.5 if m["luc"] in uu else 0), {"cau": "\n".join(d.values()) if m["loai"] == "tit" else s, "chu": d, "nguon": m.get("nguon", ""), "that": bool(m.get("that"))}))
     return [x for _, x in sorted(ra, key=lambda x: x[0])[:n]]
 
 
@@ -79,7 +94,7 @@ def tu_dat(c, giong, bac, luc, da_dung):
     d, tu = dict(c["d"]), c.get("tu", {})
     cu = set()
     if tu and all(d.get(m) == s for m, s in tu.items()):
-        cu = {" ".join(s for s in tu.values() if s not in NGUON)}
+        cu = {" ".join(s for s in tu.values() if s not in NGUON), *(tu[t] for _, t in BAO.values() if t in tu)}
         d = {m: s for m, s in d.items() if m not in tu}
     ra = []
     for m in kho():
