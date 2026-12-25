@@ -34,7 +34,7 @@ APP = Path(__file__).resolve().parent
 DUOI = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic", ".heif"}
 SRGB = ImageCms.createProfile("sRGB")
 SRGB_ICC = ImageCms.ImageCmsProfile(SRGB).tobytes()
-PHIEN_BAN = 5  # tang so nay khi doi cach do, de bo cache cu
+PHIEN_BAN = 6  # tang so nay khi doi cach do, de bo cache cu
 _rieng = threading.local()
 
 
@@ -122,6 +122,7 @@ def tam_nong(pb):
     if m.max() <= 0:
         return None
     m = np.where(m > .6 * m.max(), m, 0)
+    h, w = m.shape
     y, x = np.mgrid[:h, :w]
     return [float((m * (x + .5)).sum() / m.sum() / w), float((m * (y + .5)).sum() / m.sum() / h)]
 
