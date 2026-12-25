@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageCms, ImageFilter, ImageOps
 
 import chu
+import chu_them
 import hinh
 import hoa
 import lop
@@ -112,8 +113,50 @@ def _tranh(cac_o, mep, W, trang=math.inf):
 
 
 def giu_nen(k, cu):
-    """Khung k thay cho khung cu tren cung mot trang: nen rieng cua trang di theo."""
-    return dict(k, nen=cu["nen"]) if cu.get("nen") else k
+    """Khung k thay cho khung cu tren cung mot trang: nen rieng va chu nguoi dung tu them di theo."""
+    return {**k, **{m: cu[m] for m in ("nen", "them") if cu.get(m)}}
+
+
+# ---------- lop: anh, chu cua mau va chu tu them nam truoc sau tren mot trang ----------
+def dinh_mau(k):
+    """So anh dau tien nam co dinh duoi cung: anh cua trang chong lop, hoac anh nen nam duoi to giay cua mau."""
+    c = k.get("chu")
+    if not c or not k["o"]:
+        return 0
+    if chu.lop(k):
+        return 1
+    return max((i for i, o in enumerate(k["o"], 1) if o.get("lot")), default=0) if any(h.get("tren") for h in chu.KIEU[c["k"]][2][c["l"]]) else 0
+
+
+def thu_tu(k):
+    """Cac lop tu duoi len: "a<so o>" la anh, "m<truong>" la chu cua mau, "t<so>" la chu tu them. Lop chua duoc sap tay thi anh duoi cung theo so o, roi chu cua mau."""
+    dinh, co_z, ds = dinh_mau(k), any("z" in o for o in k["o"]), []
+    cuoi = max((o["z"] for o in k["o"] if "z" in o), default=0)
+    for i, o in enumerate(k["o"]):
+        ds.append(((0, 0) if i < dinh else (1, o.get("z", cuoi if co_z else i - 1000)), f"a{i}"))
+    c = k.get("chu")
+    if c:
+        bo, z, lop = c.get("bo", ()), c.get("z", {}), chu.lop(k)
+        ds += [((0, 1) if lop else (1, z.get(m, 1000 + i)), f"m{m}") for i, (m, _, _) in enumerate(chu.cac_truong(c["k"], c["l"])) if m not in bo]
+    ds += [((1, t["z"]), t["id"]) for t in k.get("them", ())]
+    return [m for _, m in sorted(ds, key=lambda x: x[0])]
+
+
+def xep_lop(k, ds):
+    """Dat thu tu lop theo ds, tu duoi len. Lop dinh voi mau thi o yen duoi cung."""
+    cu = thu_tu(k)
+    if sorted(ds) != sorted(cu):
+        raise Loi(L("The layers have changed. Try again.", "Các lớp vừa thay đổi. Hãy thử lại."))
+    z = {m: i for i, m in enumerate(ds)}
+    qs = [dict(q, z=z[f"a{i}"]) for i, q in enumerate(ta_o(k))]
+    c = k.get("chu")
+    return dict(khung_rieng(k, qs, c and dict(c, z={m[1:]: i for m, i in z.items() if m[0] == "m"})), **({"them": [dict(t, z=z[t["id"]]) for t in k["them"]]} if k.get("them") else {}))
+
+
+def tren_cung(k):
+    """So thu tu cho mot lop moi nam tren moi lop."""
+    c = k.get("chu")
+    return 1 + max([-1, *(o["z"] for o in k["o"] if "z" in o), *(t["z"] for t in k.get("them", ())), *((c.get("z", {}).get(m, 1000 + i) for i, (m, _, _) in enumerate(chu.cac_truong(c["k"], c["l"]))) if c else ())])
 
 
 # ---------- khung nguoi dung tu sua ----------
@@ -134,10 +177,10 @@ def _le_phim(h, dang):
 
 def ta_o(k):
     """Hinh dang cac o theo ti le trang: h = hop, v = vien trai tren phai duoi, x = goc xoay, b = do bong, m = mau vien neu khac trang,
-    d = hinh dang (hinh.LE), r = 1 khi vien cua hinh dang do nguoi dung tu dat, n = anh nen nam duoi giay (chu.A, lot), e = kieu den trang san co cua o."""
+    d = hinh dang (hinh.LE), r = 1 khi vien cua hinh dang do nguoi dung tu dat, n = anh nen nam duoi giay (chu.A, lot), e = kieu den trang san co cua o, z = thu tu lop, a = dang an, k = dang khoa."""
     W, H = k["W"], k["H"]
     return [{"h": [round(o["hop"][0] / W, 5), round(o["hop"][1] / H, 5), round(o["hop"][2] / W, 5), round(o["hop"][3] / H, 5)],
-             "v": [round((abs(o["anh"][i] - o["hop"][i]) - (_ngoai(o["hop"], o["dang"]) if o.get("rieng") else 0)) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"m": o["mau"]} if o.get("mau") else {}), **({"d": o["dang"]} if o.get("dang") else {}), **({"r": 1} if o.get("rieng") else {}), **({"n": o["lot"]} if o.get("lot") else {}), **({"e": o["den"]} if o.get("den") else {})} for o in k["o"]]
+             "v": [round((abs(o["anh"][i] - o["hop"][i]) - (_ngoai(o["hop"], o["dang"]) if o.get("rieng") else 0)) / W, 5) for i in range(4)], "x": o["xoay"], "b": o["bong"], **({"m": o["mau"]} if o.get("mau") else {}), **({"d": o["dang"]} if o.get("dang") else {}), **({"r": 1} if o.get("rieng") else {}), **({"n": o["lot"]} if o.get("lot") else {}), **({"e": o["den"]} if o.get("den") else {}), **{a: o[b] for a, b in (("z", "z"), ("a", "an"), ("k", "khoa")) if b in o}} for o in k["o"]]
 
 
 def khung_rieng(goc, qs, trang_chu=None):
@@ -150,11 +193,13 @@ def khung_rieng(goc, qs, trang_chu=None):
         a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
-        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "lot": q.get("n", 0), "den": q.get("e", ""), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
-    _tranh(cac_o, goc["mep"], W, W * H / goc["trang"])
-    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o), **({"nen": goc["nen"]} if goc.get("nen") else {})}
+        cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "lot": q.get("n", 0), "den": q.get("e", ""), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1]), **{b: q[a_] for a_, b in (("z", "z"), ("a", "an"), ("k", "khoa")) if a_ in q}})
+    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o), **{m: goc[m] for m in ("nen", "them") if goc.get(m)}}
     if trang_chu or goc.get("chu"):
         k["chu"] = trang_chu or goc["chu"]
+    lop = [cac_o[int(m[1:])] for m in thu_tu(k) if m[0] == "a"]
+    _tranh([o for o in lop if o.get("an")] + [o for o in lop if not o.get("an")], goc["mep"], W, W * H / goc["trang"])  # anh dang an khong che ai
+    if k.get("chu"):
         cho, giay = chu.vung_chu(k), chu.vung_giay(k)
         for o in cac_o:
             o["nen"] = o["nen"] or o["lot"] in (1, 2, 3)
@@ -230,7 +275,7 @@ def _hinh_moi(k, s, q, dang, bong):
         a, b = rong / 2 / k["W"], rong / hinh.TI_LE[dang] / 2 / k["H"]
         x, y = (h[0] + h[2]) / 2, (h[1] + h[3]) / 2
         h = [round(v, 5) for v in (x - a, y - b, x + a, y + b)]
-    return {"h": h, "x": q["x"], "v": [0] * 4, "b": bong, "d": dang, **({"m": hinh.VANG} if dang == "chi" and loai_o(k)[s] == "chinh" else {}), **{c: q[c] for c in "ne" if c in q}}
+    return {"h": h, "x": q["x"], "v": [0] * 4, "b": bong, "d": dang, **({"m": hinh.VANG} if dang == "chi" and loai_o(k)[s] == "chinh" else {}), **{c: q[c] for c in "nezak" if c in q}}
 
 
 def dat_kieu(k, kieu):
@@ -258,9 +303,9 @@ PHONG = [{"id": m, "ten": en, "vi": vi, "chinh": {**_KHONG, **chinh}, "nho": {**
 
 def loai_o(k):
     """Tung o la "nho" (de len o ve truoc, hoac dat nghieng) hay "chinh"."""
-    hop = [o["hop"] for o in k["o"]]
+    hop, lop = [o["hop"] for o in k["o"]], [int(m[1:]) for m in thu_tu(k) if m[0] == "a"]
     dt = lambda h: (h[2] - h[0]) * (h[3] - h[1])
-    return ["nho" if o["xoay"] or any(_giao(h, q) > .03 * dt(h) for q in hop[:i]) else "chinh" for i, (o, h) in enumerate(zip(k["o"], hop))]
+    return ["nho" if o["xoay"] or any(_giao(h, hop[j]) > .03 * dt(h) for j in lop[:lop.index(i)]) else "chinh" for i, (o, h) in enumerate(zip(k["o"], hop))]
 
 
 def doi_dang(k, s, dang):
@@ -313,7 +358,7 @@ def con_lai(k, nhom, giu, ds):
     """Bo cuc sau khi mot so anh khong con dung. giu(anh) -> bool. None neu khong con anh nao."""
     con = [a for a in doc_anh(k, nhom) if a and giu(a)]
     if not con:
-        return (khung_rieng(k, []), []) if k.get("chu") else None
+        return (khung_rieng(k, []), []) if k.get("chu") or k.get("them") else None
     if k["id"] == TU:
         for i in reversed(range(len(nhom))):
             if not (nhom[i] and giu(nhom[i])):
@@ -567,6 +612,8 @@ def canh_bao(k, nhom, loai, cat={}):
     mat = {"album": L("a face is cropped, covered or too close to the fold", "khuôn mặt bị cắt, bị che hoặc sát đường gấp"),
            "carousel": L("a face is cropped, covered or too close to a slide edge", "khuôn mặt bị cắt, bị che hoặc sát mép slide")}.get(loai, L("a face is cropped or covered", "khuôn mặt bị cắt hoặc bị che"))
     for i, (a, o) in enumerate(zip(nhom, k["o"])):
+        if o.get("an"):
+            continue
         _, _, pham, phong = cat_anh(a, o, cat.get(a["ten"]))
         if pham:
             kq.append((i, mat))
@@ -620,33 +667,64 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
         im, nguoi = _nap_o(viec[0], True)
         lop.ve(to, khung, im, nguoi, nhap)
     lot = max((i for i, o in enumerate(khung["o"][:len(nhom)], 1) if o.get("lot")), default=0)  # giay nam ngay tren anh nen cuoi cung
+    lop_ve = [m for m in thu_tu(khung) if not (m[0] == "a" and (int(m[1:]) >= len(nhom) or khung["o"][int(m[1:])].get("an") or chong and m == "a0"))]
+    cac_anh, them = [int(m[1:]) for m in lop_ve if m[0] == "a"], {t["id"]: t for t in khung.get("them", ())}
+    cho_lot, chua, cho_chu = {i for i in cac_anh if i < lot}, bool(khung.get("chu")), set()
+
+    def giay():  # to giay cua mau nam ngay tren cac anh nen
+        nonlocal chua
+        if chua and not cho_lot:
+            chua = False
+            chu.ve_nen(to, khung, True, goc, nhap)
+
+    def chu_mau():  # cac truong lien nhau ve chung mot luot
+        if cho_chu:
+            chu.ve_chu(to, khung, nhap, set(cho_chu))
+            cho_chu.clear()
     with ThreadPoolExecutor(4) as p:
-        for i, (o, im) in enumerate(zip(khung["o"][chong:], p.map(_nap_o, viec[chong:])), chong):
-            if i == lot and khung.get("chu"):
-                chu.ve_nen(to, khung, True, goc, nhap)
-            x0, y0, x1, y1 = o["hop"]
-            if not (o["vien"] or o["xoay"] or o["bong"] or o.get("dang")):
-                to.paste(im, (x0, y0))
+        im_anh = p.map(_nap_o, [viec[i] for i in cac_anh])
+        for m in lop_ve:
+            giay()
+            if m[0] == "m":
+                if not chong:
+                    cho_chu.add(m[1:])
                 continue
-            cho = (o["anh"][0] - x0, o["anh"][1] - y0)
-            if o.get("dang"):
-                the = hinh.the_anh(im, o["dang"], x1 - x0, y1 - y0, cho, i, o.get("mau") or ("#ffffff" if o.get("rieng") else ""))
-            else:
-                the = Image.new("RGBA", (x1 - x0, y1 - y0), o.get("mau") or "white")
-                the.paste(im, cho)
-            if o["xoay"]:
-                the = ImageOps.expand(the, 2)  # vien trong suot de canh nghieng khong bi rang cua
-            the = the.rotate(o["xoay"], Image.Resampling.BICUBIC, expand=True)
-            px, py = (x0 + x1 - the.width) // 2, (y0 + y1 - the.height) // 2
-            if o["bong"]:
-                r = max(4, khung["H"] // 110)
-                mo = Image.new("L", (the.width + 6 * r, the.height + 6 * r), 0)
-                mo.paste(the.getchannel("A").point(lambda v: v * 80 // 255), (3 * r, 3 * r))
-                to.paste((40, 35, 30), (px - 3 * r, py - 3 * r + r // 2), mo.filter(ImageFilter.GaussianBlur(r)))
-            to.paste(the, (px, py), the)
-    if khung.get("chu") and lot == len(nhom):
-        chu.ve_nen(to, khung, True, goc, nhap)
-    return chu.ve_chu(to, khung, nhap) if khung.get("chu") and not chong else to
+            chu_mau()
+            if m[0] == "t":
+                chu_them.ve(to, khung, them[m], nhap)
+                continue
+            i = int(m[1:])
+            _dan_anh(to, khung, khung["o"][i], next(im_anh), i)
+            cho_lot.discard(i)
+        giay()
+        chu_mau()
+    if khung.get("chu") and not chong:
+        chu._ve_so(to, khung)
+    return to
+
+
+def _dan_anh(to, khung, o, im, i):
+    """Dan anh im da cat vua o len trang, kem vien, hinh khung, goc xoay va bong."""
+    x0, y0, x1, y1 = o["hop"]
+    if not (o["vien"] or o["xoay"] or o["bong"] or o.get("dang")):
+        to.paste(im, (x0, y0))
+        return
+    cho = (o["anh"][0] - x0, o["anh"][1] - y0)
+    if o.get("dang"):
+        the = hinh.the_anh(im, o["dang"], x1 - x0, y1 - y0, cho, i, o.get("mau") or ("#ffffff" if o.get("rieng") else ""))
+    else:
+        the = Image.new("RGBA", (x1 - x0, y1 - y0), o.get("mau") or "white")
+        the.paste(im, cho)
+    if o["xoay"]:
+        the = ImageOps.expand(the, 2)  # vien trong suot de canh nghieng khong bi rang cua
+    the = the.rotate(o["xoay"], Image.Resampling.BICUBIC, expand=True)
+    px, py = (x0 + x1 - the.width) // 2, (y0 + y1 - the.height) // 2
+    if o["bong"]:
+        r = max(4, khung["H"] // 110)
+        mo = Image.new("L", (the.width + 6 * r, the.height + 6 * r), 0)
+        mo.paste(the.getchannel("A").point(lambda v: v * 80 // 255), (3 * r, 3 * r))
+        to.paste((40, 35, 30), (px - 3 * r, py - 3 * r + r // 2), mo.filter(ImageFilter.GaussianBlur(r)))
+    to.paste(the, (px, py), the)
 
 
 def _luu(im, path, dpi, icc=""):
@@ -690,6 +768,9 @@ def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}, den={}):
         loi = [f"{nhom[i]['ten']}: {ly_do}" for i, ly_do in canh_bao(k, nhom, loai, cat)]
         if k.get("chu"):
             loi += [L(f"{t} is empty and was left out", f"{t} còn trống nên không in ra") for t in chu.con_mau(k["chu"])]
+        loi += [L("an empty text layer was left out", "một lớp chữ còn trống nên không in ra") for t in k.get("them", ()) if not t.get("an") and not t.get("s", "").strip()]
+        if an := sum(bool(o.get("an")) for o in k["o"]) + sum(bool(t.get("an")) for t in k.get("them", ())) + len(k.get("chu", {}).get("an", ())):
+            loi.append(L(f"{an} hidden layer(s) were left out", f"{an} lớp đang ẩn nên không in ra"))
         dong += [f"   CHECK: {l}" for l in loi]
         can_xem += len(loi)
         bao(i, len(trang))

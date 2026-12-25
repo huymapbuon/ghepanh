@@ -43,7 +43,11 @@ def giong(a, b):
 
 def tu_khung(k):
     import dan_trang as dt
-    return {"tl": round(k["W"] / k["H"], 4), "trang": k["trang"], "o": dt.ta_o(k)}
+    qs = [{a: v for a, v in o.items() if a not in "ak"} for o in dt.ta_o(k)]  # an va khoa la viec cua mot trang
+    if any("z" in o for o in qs):  # chi nho anh nao de len anh nao; so am de chu cua trang dung mau nay van nam tren
+        for z, i in enumerate(int(m[1:]) for m in dt.thu_tu(k) if m[0] == "a"):
+            qs[i]["z"] = z - 1000
+    return {"tl": round(k["W"] / k["H"], 4), "trang": k["trang"], "o": qs}
 
 
 def _tat_ca(noi):
