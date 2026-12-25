@@ -9,6 +9,8 @@ from PIL import Image, ImageCms, ImageFilter
 
 import chu
 import hinh
+import lop
+import tach
 from canh import TAB, lech_canh, lech_tong
 from viec import SO_ANH_TB, L, Loi
 from phan_tich import SRGB, SRGB_ICC, mo_anh
@@ -470,6 +472,11 @@ def thu_nho(k, canh):
 def canh_bao(k, nhom, loai, cat={}):
     """Nhung cho nen xem lai cua mot bo cuc: [(o thu may, ly do)]. cat: {ten anh: vung cat nguoi dung tu chinh}."""
     kq = []
+    if nhom and chu.lop(k):
+        if tach.tach(nhom[0], chi_nho=True) is None:
+            kq.append((0, L("the background could not be cut out on this Mac", "không tách nền được trên máy này")))
+        elif che := lop.bi_che(k, nhom[0], cat_anh(nhom[0], k["o"][0], cat.get(nhom[0]["ten"]))[1]):
+            kq.append((0, L(f"hidden behind the person: {' '.join(che)}", f"chữ bị người che gần hết: {' '.join(che)}")))
     mat = {"album": L("a face is cropped, covered or too close to the fold", "khuôn mặt bị cắt, bị che hoặc sát đường gấp"),
            "carousel": L("a face is cropped, covered or too close to a slide edge", "khuôn mặt bị cắt, bị che hoặc sát mép slide")}.get(loai, L("a face is cropped or covered", "khuôn mặt bị cắt hoặc bị che"))
     for i, (a, o) in enumerate(zip(nhom, k["o"])):
@@ -483,14 +490,25 @@ def canh_bao(k, nhom, loai, cat={}):
     return kq
 
 
-def _nap_o(viec):
+def _nap_o(viec, chong=False):
+    """chong: tra them nguoi da tach (RGBA) cho trang chong lop."""
     a, o, tay, den, hat = viec
     c = cat_anh(a, o, tay)[1]
     x0, y0, x1, y1 = o["anh"]
     im = mo_anh(a["path"], (round((x1 - x0) / (c[2] - c[0])), round((y1 - y0) / (c[3] - c[1]))))
     w, h = im.size
     im = im.resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS, box=(c[0] * w, c[1] * h, c[2] * w, c[3] * h))
-    return hinh.den_trang(im, den, hat) if den else im
+    t = tach.tach(a) if chong or den == "nen" else None
+    nguoi = t and tach.nguoi(im, t, c)
+    if den == "nen":  # nguoi giu mau, nen den trang. Khong tach duoc thi de nguyen mau
+        im = Image.composite(im, hinh.den_trang(im, "mem", hat), t.cat(c, im.size)[0]) if t else im
+    elif den:
+        im = hinh.den_trang(im, den, hat)
+        if nguoi:
+            mau = hinh.den_trang(nguoi.convert("RGB"), den, hat)
+            mau.putalpha(nguoi.getchannel("A"))
+            nguoi = mau
+    return (im, nguoi) if chong else im
 
 
 def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
@@ -499,8 +517,12 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
     if khung.get("chu"):
         chu.ve_nen(to, khung)
     viec = [(a, o, cat.get(a["ten"]), den.get(a["ten"]), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
+    chong = bool(nhom and chu.lop(khung))
+    if chong:  # anh dau tien nam trong cac lop chu, anh khac ve nhu thuong
+        im, nguoi = _nap_o(viec[0], True)
+        lop.ve(to, khung, im, nguoi, nhap)
     with ThreadPoolExecutor(4) as p:
-        for i, (o, im) in enumerate(zip(khung["o"], p.map(_nap_o, viec))):
+        for i, (o, im) in enumerate(zip(khung["o"][chong:], p.map(_nap_o, viec[chong:])), chong):
             x0, y0, x1, y1 = o["hop"]
             if not (o["vien"] or o["xoay"] or o["bong"] or o.get("dang")):
                 to.paste(im, (x0, y0))
@@ -519,7 +541,7 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
                 mo.paste(the.getchannel("A").point(lambda v: v * 80 // 255), (3 * r, 3 * r))
                 to.paste((40, 35, 30), (px - 3 * r, py - 3 * r + r // 2), mo.filter(ImageFilter.GaussianBlur(r)))
             to.paste(the, (px, py), the)
-    return chu.ve_chu(to, khung, nhap) if khung.get("chu") else to
+    return chu.ve_chu(to, khung, nhap) if khung.get("chu") and not chong else to
 
 
 def _luu(im, path, dpi, icc=""):
@@ -559,7 +581,7 @@ def xuat(trang, loai, ra, cd, bao=lambda i, n: None, cat={}, den={}):
         else:
             ten = f"post_{i:02}_{ma}.jpg"
             _luu(im, ra / ten, 72)
-        dong.append(f"{ten} | {TAB[tab]} | {L(*chu.KIEU[k['chu']['k']][0]) if k.get('chu') else k['id']}: " + ", ".join(a["ten"] for a in nhom))
+        dong.append(f"{ten} | {TAB[tab]} | {L(*(chu.LOAI_LOP[k['chu']['l']] if k['chu']['k'] == 'lop' else chu.KIEU[k['chu']['k']][0])) if k.get('chu') else k['id']}: " + ", ".join(a["ten"] for a in nhom))
         loi = [f"{nhom[i]['ten']}: {ly_do}" for i, ly_do in canh_bao(k, nhom, loai, cat)]
         if k.get("chu"):
             loi += [L(f"{t} is empty and was left out", f"{t} còn trống nên không in ra") for t in chu.con_mau(k["chu"])]
