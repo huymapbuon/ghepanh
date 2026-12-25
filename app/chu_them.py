@@ -221,6 +221,19 @@ def bo_tri(k, t):
     return [t["x"] * k["W"] - w * u / 2, t["y"] * k["H"], w * u, h * u], co * u, [(c, x * u, y * u, a) for c, x, y, a in ds]
 
 
+def vua_trang(k, t):
+    """Vua doi hinh uon: thu co chu va day khoi vao cho nam gon trong trang."""
+    for _ in range(6):
+        _, _, w, h = bo_tri(k, t)[0]
+        ti = min(.92 * k["W"] / w, .92 * k["H"] / h)
+        if ti >= 1:
+            break
+        t = dict(t, co=max(.5, t["co"] * ti * .98), w=t["w"] * min(1, max(ti, .5)))
+    _, _, w, h = bo_tri(k, t)[0]
+    nua = w / 2 / k["W"]
+    return sach(dict(t, x=min(max(t["x"], nua + .02), 1 - nua - .02), y=max(.02, min(t["y"], 1 - h / k["H"] - .02))))
+
+
 # ---------- ve ----------
 def _mat(f, ds, dx, dy, co, w, h, net=0):
     """Mat na L w x h cua cac manh chu, doi di dx, dy."""

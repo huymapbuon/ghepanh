@@ -371,7 +371,10 @@ class Phien:
         if v == "lop-xoa":
             return dict(k, them=[q for q in them if q["id"] != ma]), ""
         moi = {"khoa": bat} if v == "lop-khoa" else {"an": bat} if v == "lop-an" else {m: x for m, x in d["d"].items() if m not in ("id", "z", "goc")}
-        return dict(k, them=[chu_them.sach({**t, **moi}) if q["id"] == ma else q for q in them]), ma
+        moi = chu_them.sach({**t, **moi})
+        if moi.get("uon", "") != t.get("uon", ""):
+            moi = chu_them.vua_trang(k, moi)
+        return dict(k, them=[moi if q["id"] == ma else q for q in them]), ma
 
     def vung_cat(self, a, o):
         """Phan nao cua anh dang hien trong o, de giao dien keo va phong truc tiep."""

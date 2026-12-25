@@ -44,7 +44,7 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 
 - **Bấm một lần** để chọn khung, không làm đổi ảnh. **Bấm đúp** ảnh thứ hai để đổi chỗ với ảnh đang chọn. Kéo ảnh này thả lên ảnh kia cũng đổi chỗ.
 - **Thay ảnh:** chọn khung, bấm đúp ảnh ở dải ảnh bên dưới.
-- **Bảng bên phải** có bốn thẻ: Page, Style, Photo, Text. Bấm vào ảnh thì mở thẻ Photo, bấm vào trang chữ thì mở thẻ Text. Trong thẻ Photo, viền và hình khung, đen trắng, tách nền là ba nhóm gập lại được.
+- **Bảng bên phải** có năm thẻ: Page, Style, Photo, Text, Layers. Bấm vào ảnh thì mở thẻ Photo, bấm vào chữ hay trang chữ thì mở thẻ Text. Trong thẻ Photo, viền và hình khung, đen trắng, tách nền là ba nhóm gập lại được.
 - **Số ảnh mỗi trang:** nút − và + ở thẻ Page.
 - **Mẫu bố cục:** bấm hình mẫu ở thẻ Page.
 - **Đổi kích thước khung:** chọn khung rồi kéo cạnh, hoặc kéo góc để giữ nguyên tỉ lệ, khung kế bên đi theo. Giữ ⌥ để chỉ đổi khung đó. 
@@ -65,6 +65,8 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. To Page dán cho cả trang.
 - **Phong cách:** Clean, Magazine, Classic, Old Album, Polaroid, Scrapbook. Một lần bấm đổi viền, hình khung và đen trắng của mọi trang (hoặc chỉ trang này), vị trí khung giữ nguyên. Nên chọn sau cùng, vì đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung. Danh sách phong cách nằm ở `PHONG` trong `app/dan_trang.py`.
 - **Xem thử như trên điện thoại:** bấm hình điện thoại dưới trang để vuốt xem bài đăng từng slide. Bài và slide chia đúng như lúc xuất. Album không có nút này.
+- **Chữ tự thêm:** bấm Add Text ở thẻ Text hoặc Layers, tối đa 100 chữ mỗi trang. Kéo để dời, kéo góc để đổi cỡ, kéo nút tròn để xoay. Chỉnh được font, màu, giãn chữ, giãn dòng, viền, bóng, độ mờ và uốn theo cung, sóng, vòng tròn, vòm, trái tim, khung chữ nhật hay nằm trong hình tròn. Chữ có sẵn của mẫu cũng dời, xoá, đổi kiểu được, trừ trang chồng lớp và chữ in trên khung.
+- **Lớp:** thẻ Layers liệt kê mọi ảnh và chữ của trang, hàng trên nằm trước. Kéo để đổi thứ tự, ẩn, khoá, nhân đôi, xoá. Tối đa 100 ảnh mỗi trang.
 - **Trang chữ:** bấm một trong mười lăm phong cách ở thẻ Text để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ngay ở thẻ đó. Khi giao diện là tiếng Việt, app xem ảnh trên trang và đặt sẵn một câu hợp cảnh; không ưng thì sửa thẳng, hoặc bấm Suggest Text để chọn trong hơn 3000 câu có sẵn, giọng trang trọng hoặc dí dỏm. Trang Báo in và Trang tạp chí có kho riêng: bài báo ngắn kèm tên báo, tít kèm dòng dẫn. Mục Lettering có các font hợp với phong cách đó. App tự lo cỡ và vị trí. Chữ mẫu mờ không được xuất. Phóng sự (17 mẫu), Cụm ảnh (6 mẫu) và Trang đôi (9 mẫu, cho album và carousel) đổi ngay trang đang mở thành mẫu nhiều ảnh có chữ, bấm hình nhỏ để chọn mẫu. Khung có chữ (7 mẫu: ảnh trong con số ngày cưới, giấy can, vé, phong bì có dấu sáp, khung dương bản, dải photobooth, ảnh hiệu xưa) và Nền họa tiết (16 mẫu, có sẵn viền và nền da, vải, caro, sọc, chấm bi, hoa văn) cũng đổi ngay trang đang mở, kèm nền riêng đổi được như nền thường. 115 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
 - **Trang:** thêm, thêm trang trắng, chuyển lên, chuyển xuống, xóa bằng các nút ở đáy thẻ Page.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.

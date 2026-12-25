@@ -230,3 +230,11 @@ def test_xem_chu_khong_luu(moi):
 def test_moi_font_deu_co_nhom():
     co = {f for _, _, ds in ct.bo_font() for f in ds}
     assert co <= ct.cac_font() and not ct.cac_font() - co
+
+
+@pytest.mark.parametrize("uon", [u for u in ct.UON if u])
+def test_doi_hinh_uon_thi_chu_nam_gon_trong_trang(uon):
+    k = {"W": 1080, "H": 1350, "trang": 1, "vung": (0, 0, 0, 0)}
+    t = ct.sach({"id": "t1", "s": "Mãi bên nhau, Đức & Nguyệt, trọn một đời", "x": .7, "y": .8, "w": 60, "co": 14, "f": "Cormorant300.ttf", "m": "#000000", "z": 1, "uon": uon})
+    x, y, w, h = ct.bo_tri(k, ct.vua_trang(k, t))[0]
+    assert x >= -1 and y >= -1 and x + w <= k["W"] + 1 and y + h <= k["H"] + 1
