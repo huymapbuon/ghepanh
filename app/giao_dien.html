@@ -372,7 +372,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 #chu-chinh{margin-bottom:16px}
 #kieu-chu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
 #sua #font-ten{margin-top:16px}.font-ds{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:188px;overflow-y:auto;padding:3px;margin:-3px}
-.font-ds button{height:42px;padding:0 6px;border-radius:8px;background:#fff;color:#1c1b19;font-size:18px;line-height:42px;white-space:nowrap;overflow:hidden}
+.font-ds button{height:42px;padding:0 6px;border-radius:8px;background:#fff;color:#1c1b19;font-size:18px;line-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .font-ds button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chon)}
 #kieu-chu button{padding:0;font-size:11px;line-height:1.3;text-align:center}
 #kieu-chu img{width:100%;aspect-ratio:4/5;display:block;border-radius:6px;margin-bottom:4px;box-shadow:0 1px 4px #0003}
@@ -976,7 +976,7 @@ function veMau(m){
 const mauToi=thu(async d=>{const i=oTrang,m=await goi("mau-toi",{i,...d});if(i===oTrang&&buoc===3)veMau(m)});$("#luu-mau").onclick=()=>mauToi({viec:"luu"});
 /* ---- bon the cua bang ben phai. Bam anh thi mo the Anh, bam sang trang chu thi mo the Chu ---- */
 let the="trang";
-function moThe(v){the=v;$$("#the button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));$$("#sua [data-the]").forEach(x=>x.hidden=x.dataset.the!==v);if(!nhat)$("#chan-anh").hidden=true}
+function moThe(v){the=v;$$("#the button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));$$("#sua [data-the]").forEach(x=>x.hidden=x.dataset.the!==v);if(!nhat)$("#chan-anh").hidden=true;$$("#font-chu button").forEach(vuaNut)}
 $$("#the button").forEach(b=>b.onclick=()=>moThe(b.dataset.v));moThe(the);
 $$("#sua .gap").forEach(g=>g.ontoggle=()=>{if(g.open)$$("#sua .gap").forEach(x=>{if(x!==g)x.open=false})});  /* mo mot nhom thi dong nhom kia */
 function veSua(){
@@ -1028,8 +1028,9 @@ function bangFont(o,kieu,ds,ten,dang,chon){
     for(const f of ds)if(!daNap.has(f)){daNap.add(f);document.fonts.add(new FontFace("tf-"+f,`url("/kieu-chu/${f}.ttf?k=${KHOA}")`,{display:"block"}))}
     o.replaceChildren(...ds.map(f=>{const n=f.replace(/\d+$/,"").replace(/([a-z])(?=[A-Z])/g,"$1 ");return el("button",{"data-v":f,title:n,"aria-label":n,style:`font-family:"tf-${f}"`,onclick:()=>chon(f)})}));o.scrollTop=0}
   o.childNodes.forEach(b=>{b.textContent=ten;b.setAttribute("aria-pressed",b.dataset.v===dang)});
-  const vua=()=>o.childNodes.forEach(b=>{b.style.fontSize="";const k=b.clientWidth/b.scrollWidth;if(k<1)b.style.fontSize=Math.max(9,17.5*k)+"px"});  // ten dai thi thu chu cho vua nut
-  vua();document.fonts.ready.then(vua)}
+  o.childNodes.forEach(b=>{vuaNut(b);document.fonts.load(`18px "tf-${b.dataset.v}"`,ten).then(()=>vuaNut(b))})}
+/* ten dai thi thu chu cho vua nut (tru le hai ben 6px). Phai do lai khi font tai xong va khi mo the, vi luc an thi do khong duoc */
+function vuaNut(b){b.style.fontSize="";if(b.scrollWidth>b.clientWidth)b.style.fontSize=Math.max(8,17.5*(b.clientWidth-12)/(b.scrollWidth-6))+"px"}
 function guiChu(){clearTimeout(henChu);if(!choChu)return guiChu.cho;const d=choChu;choChu=null;
   return guiChu.cho=(guiChu.cho||Promise.resolve()).catch(()=>0).then(thu(async()=>{kiemCu();await veLai(await goi("sua-trang",{viec:"chu",...d}));veSua()}))}
 /* moi thao tac trong bang ben phai. giu: chon lai o nao sau khi ve */
