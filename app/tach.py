@@ -38,7 +38,7 @@ def _vision(im):
                     pb, _ = o.generateScaledMaskForImageForInstances_fromRequestHandler_error_(o.allInstances(), h, None)
                     m = pb and (pt.doc_pb(pb, np.float32) * 255).clip(0, 255).round().astype(np.uint8)
             if m is None:
-                yc = V.VNGeneratePersonSegmentationRequest.alloc().init()
+                yc = V.VNGeneratePersonSegmentationRequest.alloc().initWithCompletionHandler_(None)  # pyobjc cam init() o lop nay
                 yc.setQualityLevel_(0)  # accurate
                 yc.setOutputPixelFormat_(1278226488)  # L008
                 ok, _ = h.performRequests_error_([yc], None)

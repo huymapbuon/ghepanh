@@ -1,21 +1,119 @@
 Fonts in this folder come from Google Fonts, unchanged, under the SIL Open Font License 1.1 (full text below).
 
+- Alegreya SC: Copyright 2011 The Alegreya Project Authors
+- Alex Brush: Copyright 2011 The Alex Brush Project Authors
+- Alfa Slab One: Copyright 2016 The Alfa Slab One Project Authors | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
+- Allison: Copyright 2020 The Allison Project Authors
+- Allura: Copyright 2010 The Allura Project Authors
+- Alumni Sans: Copyright 2015 The Alumni Sans Project Authors
+- Amatic SC: Copyright 2015 The Amatic SC Project Authors
 - Anton: Copyright 2020 The Anton Project Authors
+- Bad Script: Copyright 2011 The Bad Script Project Authors
+- Bahianita: Copyright 2018 The Bahianita Project Authors
+- Barlow Condensed: Copyright 2017 The Barlow Project Authors
 - Be Vietnam Pro: Copyright 2021 The Be Vietnam Pro Project Authors
+- Beau Rivage: Copyright 2004 The Beau Rivage Project Authors
+- Big Shoulders: Copyright 2019 The Big Shoulders Project Authors
+- Birthstone: Copyright 2019 The Birthstone Project Authors
+- Bona Nova SC: Copyright 2017 The Bona Nova Project Authors
+- Bona Nova: Copyright 2017 The Bona Nova Project Authors
+- Bonheur Royale: Copyright 2005-2021 The Bonheur Royale Project Authors
+- Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors
+- Bungee Inline: Copyright 2023 The Bungee Project Authors
+- Calistoga: Copyright 2019 The Calistoga Project Authors
+- Carattere: Copyright 2020 The Carattere Project Authors
+- Chakra Petch: Copyright 2018 The Chakra Petch Project Authors
+- Comforter: Copyright 2015 The Comforter Project Authors
+- Corinthia: Copyright 2010 The Corinthia Project Authors
 - Cormorant Garamond: Copyright 2015 The Cormorant Project Authors github.com/CatharsisFonts/Cormorant
+- Cormorant Infant: Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+- Cormorant SC: Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+- Cormorant Unicase: Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 - Cormorant Upright: Copyright 2015 The Cormorant Project Authors github.com/CatharsisFonts/Cormorant
-- Great Vibes: Copyright 2015 The Great Vibes Pro Project Authors
+- Cormorant: Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+- Crimson Pro: Copyright 2018 The Crimson Pro Project Authors
+- EB Garamond: Copyright 2017 The EB Garamond Project Authors
+- Edu QLD Hand: Copyright 2023 The QLD School Hand Australia Project Authors
+- Encode Sans Expanded: Copyright 2012 The Encode Project Authors (impallari@gmail.com), with Reserved Font Name "Encode Sans".
+- Ephesis: Copyright 2004-2021 The Ephesis Project Authors
+- Epilogue: Copyright 2020 The Epilogue Project Authors
+- Fahkwang: Copyright 2018 The Fahkwang Project Authors
+- Fraunces: Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+- GFS Didot: Copyright (c) Takis Katsoulidis and George D. Matthiopoulos, 2001. All rights reserved.
+- Gideon Roman: Copyright 2009-2021 The Gideon Roman Project Authors
+- Grape Nuts: Copyright 2003 The Grape Nuts Project Authors
+- Great Vibes: Copyright 2010 The Great Vibes Pro Project Authors
 - Grenze Gotisch: Copyright 2020 The Grenze Gotisch Project Authors
+- Gwendolyn: Copyright 2015 The Gwendolyn Project Authors
 - Hanken Grotesk: Copyright 2021 The Hanken Grotesk Project Authors
+- Hurricane: Copyright 2016-2021 The Hurricane Project Authors
+- IBM Plex Mono: Copyright 2017 IBM Corp. All rights reserved.
+- Imbue: Copyright 2020 The Imbue Project Authors
+- Imperial Script: Copyright 2008 The Imperial Script Project Authors
+- Inter Tight: Copyright 2022 The Inter Project Authors
+- Italianno: Copyright 2009 The Italianno Project Authors
+- JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors
 - Josefin Sans: Copyright 2010 The Josefin Sans Project Authors with Reserved Font Name "Josefin Sans".
+- KoHo: Copyright 2018 The KoHo Project Authors
 - League Gothic: Copyright 2020 The League Gothic Project Authors
 - Libre Bodoni: Copyright 2012 The Libre Bodoni Project Authors
+- Licorice: Copyright 2004 The Licorice Project Authors
 - Lobster: Copyright 2010 The Lobster Project Authors with Reserved Font Name "Lobster".
+- Lora: Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora".
+- Luxurious Roman: Copyright 2015-2021 The Luxurious Roman Project Authors
+- Luxurious Script: Copyright 2015-2021 The Luxurious Project Authors
+- Manrope: Copyright 2019 The Manrope Project Authors
 - Mea Culpa: Copyright 2003-2021 The Mea Culpa Project Authors
+- Meow Script: Copyright 2017 The Meow Script Project Authors
+- Merienda: Copyright 2017 The Merienda Project Authors
+- MonteCarlo: Copyright 2011 The MonteCarlo Project Authors
+- Montserrat: Copyright 2011 The Montserrat Project Authors
+- Moon Dance: Copyright 2004 The Moon Dance Project Authors
+- Ms Madi: Copyright 2018 The Ms Madi Project Authors
+- Newsreader: Copyright 2020 The Newsreader Project Authors
+- Noto Serif Display: Copyright 2016 Google Inc. All Rights Reserved.
 - Old Standard TT: Copyright 2011 The Old Standard Project Authors
+- Oooh Baby: Copyright 2004-2021 The Oooh Baby Project Authors
+- Oswald: Copyright 2016 The Oswald Project Authors
+- Petemoss: Copyright 2008-2021 The Petemoss Project Authors
+- Petrona: Copyright 2019 The Petrona Project Authors
+- Philosopher: Copyright 2011 The Philosopher Project Authors
 - Phudu: Copyright 2022 The Phudu Project Authors
+- Playball: Copyright 2011 The Playball Project Authors
+- Playfair Display SC: Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display".
+- Playfair Display: Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display".
+- Playfair: Copyright 2005 The Playfair Project Authors
+- Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors
+- Poltawski Nowy: Copyright 2020 The Poltawski Nowy Project Authors
+- Prata: Copyright 2011 The Prata Project Authors (contact@cyreal.org)
+- Quicksand: Copyright 2019 The Quicksand Project Authors, with Reserved Font Name "Quicksand"
+- Raleway: Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name "Raleway".
+- Red Rose: Copyright 2018 The Red Rose Project Authors
+- Saira Extra Condensed: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
+- Send Flowers: Copyright 1998-2021 The Send Flowers Project Authors
+- Shalimar: Copyright 2004-2021 The Shalimar Project Authors
+- Smooch Sans: Copyright 2016 The Smooch Sans Project Authors
+- Sono: Copyright 2020 The Sono Project Authors
+- Space Grotesk: Copyright 2020 The Space Grotesk Project Authors
+- Space Mono: Copyright 2016 The Space Mono Project Authors
+- Spectral SC: Copyright 2017 The Spectral Project Authors
+- Spectral: Copyright 2017 The Spectral Project Authors
+- Square Peg: Copyright 1995-2021 The Square Peg Project Authors
+- STIX Two Text: Copyright 2001-2021 The STIX Fonts Project Authors
+- Style Script: Copyright 2013 The Style Script Project Authors
+- The Nautigal: Copyright 2013-2021 The The Nautigal Project Authors
+- Trirong: Copyright (c) 2015, Cadson Demak (info@cadsondemak.com)
+- Unbounded: Copyright 2022 The Unbounded Project Authors
+- Unica One: Copyright 2012 The Unica One Project Authors
+- Updock: Copyright 1991-2021 The Up Dock Project Authors
 - Viaoda Libre: Copyright 2020 The Viaodalibre Project Authors
+- Vina Sans: Copyright 2023 The Vina Sans Project Authors
+- Vollkorn: Copyright 2018 The Vollkorn Project Authors
+- Waterfall: Copyright 2011 The Waterfall Project Authors
+- Whisper: Copyright 1993-2022 The Whisper Project Authors
 - Xanh Mono: Copyright 2020 The XanhMono Project Authors
+- Yeseva One: Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name "Yeseva".
+- Ysabeau SC: Copyright 2023 The Ysabeau Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

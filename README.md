@@ -60,7 +60,7 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. Paste Style to Page dán cho cả trang.
 - **Phong cách:** Clean, Magazine, Classic, Old Album, Polaroid, Scrapbook. Một lần bấm đổi viền, hình khung và đen trắng của mọi trang (hoặc chỉ trang này), vị trí khung giữ nguyên. Nên chọn sau cùng, vì đổi mẫu bố cục sau đó thì trang ấy mất viền và hình khung. Danh sách phong cách nằm ở `PHONG` trong `app/dan_trang.py`.
 - **Xem thử như trên điện thoại:** bấm hình điện thoại dưới trang để vuốt xem bài đăng từng slide. Bài và slide chia đúng như lúc xuất. Album không có nút này.
-- **Trang chữ:** bấm một trong chín phong cách ở mục Text Page để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ở bảng bên phải. App tự lo font, cỡ và vị trí. Chữ mẫu mờ không được xuất. 16 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
+- **Trang chữ:** bấm một trong mười phong cách ở mục Text Page để thêm trang tên, lời hứa, mở chương hoặc chú thích, rồi gõ chữ ở bảng bên phải. Mục Lettering có các font hợp với phong cách đó. App tự lo cỡ và vị trí. Chữ mẫu mờ không được xuất. 114 bộ font đi kèm đều theo giấy phép SIL OFL 1.1, xem `app/kieu_chu/GIAY_PHEP.txt`.
 - **Trang:** Add Page, Delete Page, Move Up, Move Down.
 - **Hoàn tác** ⌘Z, làm lại ⇧⌘Z, tối đa 60 bước.
 
