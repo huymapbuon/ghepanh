@@ -157,7 +157,7 @@ def khung_rieng(goc, qs, trang_chu=None):
         k["chu"] = trang_chu or goc["chu"]
         cho, giay = chu.vung_chu(k), chu.vung_giay(k)
         for o in cac_o:
-            o["nen"] = o["nen"] or bool(o["lot"])
+            o["nen"] = o["nen"] or o["lot"] in (1, 2, 3)
             o["tranh"] = o["tranh"] + cho + (giay if o["lot"] else []) + (_thoi(o, chu.mep_giay(k)) if o["xoay"] else [])
     return k
 
@@ -610,8 +610,10 @@ def _nap_o(viec, chong=False):
 def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
     """nen: nen chung cua du an, trang co khung["nen"] thi dung nen rieng (cung cach ghi, xem hoa.py). den: {ten anh: kieu den trang}, xem hinh.DEN. nhap: ban xem truoc, hien chu mau o truong chua go."""
     to = hoa.nen_trang(khung.get("nen") or nen, khung["W"], khung["H"], khung["trang"])
+    goc = None
     if khung.get("chu"):
         chu.ve_nen(to, khung)
+        goc = to.copy() if khung["chu"]["l"] == "k6" else None  # trang chua co anh, de khoet chu
     viec = [(a, o, cat.get(a["ten"]), den_o(a, o, den), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
     chong = bool(nhom and chu.lop(khung))
     if chong:  # anh dau tien nam trong cac lop chu, anh khac ve nhu thuong
@@ -621,7 +623,7 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
     with ThreadPoolExecutor(4) as p:
         for i, (o, im) in enumerate(zip(khung["o"][chong:], p.map(_nap_o, viec[chong:])), chong):
             if i == lot and khung.get("chu"):
-                chu.ve_nen(to, khung, True)
+                chu.ve_nen(to, khung, True, goc, nhap)
             x0, y0, x1, y1 = o["hop"]
             if not (o["vien"] or o["xoay"] or o["bong"] or o.get("dang")):
                 to.paste(im, (x0, y0))
@@ -643,7 +645,7 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
                 to.paste((40, 35, 30), (px - 3 * r, py - 3 * r + r // 2), mo.filter(ImageFilter.GaussianBlur(r)))
             to.paste(the, (px, py), the)
     if khung.get("chu") and lot == len(nhom):
-        chu.ve_nen(to, khung, True)
+        chu.ve_nen(to, khung, True, goc, nhap)
     return chu.ve_chu(to, khung, nhap) if khung.get("chu") and not chong else to
 
 
