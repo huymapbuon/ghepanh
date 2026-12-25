@@ -1010,11 +1010,15 @@ const khoaCau=c=>[oTrang,c.kieu,c.loai,CAU.giong,CAU.mien].join();
 function veCau(c){
   const co=!!c&&c.truong.some(x=>x.ma==="ten.bai"||!x.ma.startsWith("ten."));$("#mo-cau").hidden=!co;$("#cau").hidden=!co||!CAU.mo;$("#mo-cau").setAttribute("aria-expanded",CAU.mo);gat($("#cau-giong"),CAU.giong);gat($("#cau-mien"),CAU.mien);
   if(co&&CAU.mo&&CAU.khoa!==khoaCau(c))napCau(c)}
-const napCau=thu(async c=>{const khoa=CAU.khoa=khoaCau(c),r=await goi("goi-y-cau",{i:oTrang,giong:CAU.giong,bac:CAU.mien==="bac"});if(khoa!==CAU.khoa)return;CAU.ds=r.cau;CAU.tu=0;veDsCau()});
+const napCau=thu(async c=>{const khoa=CAU.khoa=khoaCau(c),r=await goi("goi-y-cau",{i:oTrang,giong:CAU.giong,bac:CAU.mien==="bac"});if(khoa!==CAU.khoa)return;CAU.ds=r.cau;CAU.tu=0;CAU.goc=chuTrang();veDsCau()});
+const chuTrang=()=>Object.fromEntries((B.trang[oTrang].chu?.truong||[]).map(x=>[x.ma,x.chu]));
+/* ten bao, dong dan, nguon ca dao di kem cau: nguoi dung da go hay xoa sau khi lay danh sach thi giu. Rieng nguon ca dao thi cho trong van dien, vi phai ghi nguon */
+function chuGoiY(x){const nay=chuTrang(),kem=["ten.dau","chuong.phu","loi.phu"];
+  return Object.fromEntries(Object.entries(x.chu).filter(([m])=>!kem.includes(m)||nay[m]===CAU.goc[m]||m==="loi.phu"&&!nay[m]||CAU.ds.some(y=>y.chu[m]===nay[m])))}
 function veDsCau(){
   $("#cau-khac").hidden=CAU.ds.length<=5;
   $("#cau-ds").replaceChildren(...CAU.ds.slice(CAU.tu,CAU.tu+5).map(x=>{const n=x.nguon||(x.that?L("Only if true for this wedding","Chỉ dùng nếu đúng với đám cưới này"):"");
-    return el("button",{onclick:async()=>{await guiChu();sua({viec:"chu",chu:x.chu})}},x.cau,...(n?[el("small",{textContent:n})]:[]))}))}
+    return el("button",{onclick:async()=>{await guiChu();sua({viec:"chu",chu:chuGoiY(x)})}},x.cau,...(n?[el("small",{textContent:n})]:[]))}))}
 $("#mo-cau").onclick=()=>{CAU.mo=!CAU.mo;veCau(B.trang[oTrang].chu)};
 $("#cau-khac").onclick=()=>{CAU.tu+=5;CAU.tu<CAU.ds.length?veDsCau():napCau(B.trang[oTrang].chu)};
 for(const [o,k] of [["#cau-giong","giong"],["#cau-mien","mien"]])for(const b of $$(o+" button"))b.onclick=()=>{CAU[k]=b.dataset.v;veCau(B.trang[oTrang].chu)};
