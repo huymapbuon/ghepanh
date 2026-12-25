@@ -152,6 +152,12 @@ Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **
 
 App kiểm từng file trong gói trước khi cài. Cài xong thì thoát (⌘Q) rồi mở lại. Phiên bản không mở được thì app tự về bản trước. Phiên bản nào đổi cả thư viện đi kèm thì app báo cài lại bằng `.dmg`.
 
+## Góp ý
+
+Bấm hình bong bóng thoại ở góc trên, viết mô tả, rồi bấm **Capture Twofold Window** để chụp cửa sổ app hoặc **Attach Image…** để gắn ảnh có sẵn (tối đa 5 ảnh). Có thể kèm số liệu về gu chọn ảnh, không có ảnh hay tên file. App gom tất cả vào thư mục `Feedback` cạnh các dự án và **không tự gửi**; bạn xem lại rồi tự gửi qua email.
+
+Ảnh chụp sẽ thấy cả ảnh đang mở, nên hãy dùng bộ ảnh bạn được phép chia sẻ.
+
 ## Gỡ
 
 Xóa Twofold trong Applications và thư mục `~/.twofold`. Dự án của bạn nằm ở nơi lưu đã chọn, không bị xóa. Nếu có cài lệnh Terminal thì xóa thêm `~/.local/bin/twofold` và hai dòng "them boi twofold" cuối file `~/.zshrc`.

@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlparse
 
 import cap_nhat as cn
 import chu
+import gop_y
 import mau_rieng
 import ngay_le
 import thu_vien as tv
@@ -92,7 +93,7 @@ class Phien:
         self.da_len = True
         cd = {k: v for k, v in self.cd.items() if not k.startswith("ai_")}
         f = tv.tim(cd["thu_muc_anh"])
-        return {"cd": cd, "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items()], "loai": [(m, L(*v)) for m, v in chu.LOAI.items()]}, "moi_bai": viec.SO_ANH_TB, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
+        return {"cd": cd, "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items()], "loai": [(m, L(*v)) for m, v in chu.LOAI.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
                 "tiec": tv.goi_y_tiec(cd["thu_muc_anh"]) if cd["thu_muc_anh"] and Path(cd["thu_muc_anh"]).is_dir() else {"ten": "", "ngay": ""}}
 
     def ai(self):
@@ -754,12 +755,12 @@ class Phien:
         self.chay(lam)
 
     def chon_file(self, d):
-        """Bang chon cua macOS: file save, goi cap nhat, hoac thu muc anh khi can chi lai cho."""
-        thu_muc, goi = d.get("thu_muc", False), d.get("goi", False)
+        """Bang chon cua macOS: file save, goi cap nhat, anh gop y, hoac thu muc anh khi can chi lai cho."""
+        thu_muc, goi, anh = d.get("thu_muc", False), d.get("goi", False), d.get("anh", False)
         if self.cua_so:
             import webview
             kq = self.cua_so.create_file_dialog(webview.FileDialog.FOLDER) if thu_muc else \
-                self.cua_so.create_file_dialog(webview.FileDialog.OPEN, file_types=("Twofold Update (*.zip)" if goi else "Twofold Project (*.tfp;*.ghp;*.ghepanh)",))
+                self.cua_so.create_file_dialog(webview.FileDialog.OPEN, file_types=("Image (*.png;*.jpg;*.jpeg;*.heic)" if anh else "Twofold Update (*.zip)" if goi else "Twofold Project (*.tfp;*.ghp;*.ghepanh)",))
             return {"file": kq[0] if kq else ""}
         if sys.platform != "darwin":
             raise viec.Loi(L("No file dialog here.", "Không có hộp thoại chọn file."))
@@ -807,6 +808,25 @@ class Phien:
         if not p.is_dir():
             raise viec.Loi(L(f"Folder not found: {p}", f"Không tìm thấy thư mục: {p}"))
         if sys.platform == "darwin":
+            subprocess.run(["open", str(p)])
+
+    # ---------- gop y ----------
+    def chup(self, d):
+        """Anh kem gop y: file nguoi dung chon, hoac chup chinh cua so nay."""
+        return {"anh": gop_y.nen(d["file"]) if d.get("file") else gop_y.chup(self.cua_so)}
+
+    def so_lieu(self, d):
+        """So lieu cua du an dang mo, de nguoi dung xem truoc khi dong y."""
+        if not self.kq:
+            raise viec.Loi(L("Open a project first.", "Mở một dự án trước."))
+        return gop_y.so_lieu(self.kq, set(d["them"]), set(d["bo"]), self.ban.values())
+
+    def gop_y(self, d):
+        return {"thu_muc": str(gop_y.gom(self.cd["thu_muc_ra"], d, self.so_lieu(d) if d["so_lieu"] else None))}
+
+    def mo_gop_y(self, d):
+        p = Path(d["thu_muc"])
+        if sys.platform == "darwin" and p.is_dir():
             subprocess.run(["open", str(p)])
 
     def dung_lai(self, _):
@@ -858,7 +878,7 @@ class Phien:
 P = Phien()
 API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "ai-noi": P.ai_noi, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
        "doi-khung": P.doi_khung, "mau": P.mau, "mau-toi": P.mau_toi, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
-       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "den": P.den, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "tien-do": P.tien_do}
+       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "den": P.den, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "chup": P.chup, "so-lieu": P.so_lieu, "gop-y": P.gop_y, "mo-gop-y": P.mo_gop_y, "tien-do": P.tien_do}
 
 
 class May(BaseHTTPRequestHandler):
