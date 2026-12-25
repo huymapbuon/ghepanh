@@ -95,7 +95,7 @@ class Phien:
         self.da_len = True
         cd = {k: v for k, v in self.cd.items() if not k.startswith("ai_")}
         f = tv.tim(cd["thu_muc_anh"])
-        return {"cd": cd, "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items() if m != "lop"], "loai": [(m, L(*v)) for m, v in chu.LOAI.items()], "lop": [(m, L(*v), m != "anh") for m, v in chu.LOAI_LOP.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
+        return {"cd": cd, "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items() if m != "lop"], "loai": {m: [(l, L(*v)) for l, v in chu.cac_loai(m).items()] for m in chu.KIEU}, "lop": [(m, L(*v), m != "anh") for m, v in chu.LOAI_LOP.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
                 "tiec": tv.goi_y_tiec(cd["thu_muc_anh"]) if cd["thu_muc_anh"] and Path(cd["thu_muc_anh"]).is_dir() else {"ten": "", "ngay": ""}}
 
     def ai(self):
@@ -283,7 +283,7 @@ class Phien:
         if not c:
             return None
         het = len({a["ten"] for _, n, _ in self.sp.trang for a in n}) >= len(self.kq["anh"])  # het anh nen phong cach con o trong
-        return {"kieu": c["k"], "loai": c["l"], "lop": bool(chu.lop(k)), "font": chu.cac_font(c["k"]), "f": c.get("f") or chu.cac_font(c["k"])[0], "trong": len(chu.con_mau(c)), "thieu": max(0, len(chu.o_anh(k, c["k"], c["l"])) - k["n"]) if het else 0, "truong": [{"ma": m, "nhan": L(*nhan), "mau": mau, "chu": c["d"].get(m, "")} for m, nhan, mau in chu.cac_truong(c["k"], c["l"])]}
+        return {"kieu": c["k"], "loai": c["l"], "lop": bool(chu.lop(k)), "font": chu.cac_font(c["k"], c["l"]), "f": c.get("f") or chu.cac_font(c["k"], c["l"])[0], "trong": len(chu.con_mau(c)), "thieu": max(0, len(chu.o_anh(k, c["k"], c["l"])) - k["n"]) if het else 0, "truong": [{"ma": m, "nhan": L(*nhan), "mau": mau, "chu": c["d"].get(m, "")} for m, nhan, mau in chu.cac_truong(c["k"], c["l"])]}
 
     def vung_cat(self, a, o):
         """Phan nao cua anh dang hien trong o, de giao dien keo va phong truc tiep."""
@@ -419,11 +419,14 @@ class Phien:
         import dan_trang as dt
         self.sua_duoc()
         k, nhom, tab = self.sp.trang[d["i"]]
-        if k.get("chu"):  # trang chu: mui ten doi phong cach
+        if k.get("chu"):  # trang chu: mui ten doi phong cach. Phong su: doi mau
             if k["chu"]["k"] == "lop":  # chong lop: mui ten doi mau
                 ds = [m for m in chu.LOAI_LOP if m == "anh" or nhom and nhom[0]["ten"] in self.sp.tach]
                 return self.sua_trang({"viec": "lop", "i": d["i"], "s": 0, "loai": ds[(ds.index(k["chu"]["l"]) + (1 if d["toi"] else -1)) % len(ds)]}) if nhom else self.bo_cuc(d)
-            ds = [m for m in chu.KIEU if m != "lop"]
+            if k["chu"]["k"] == "phong-su":
+                ds = list(chu.LOAI_PS)
+                return self.sua_trang({"viec": "chu", "i": d["i"], "loai": ds[(ds.index(k["chu"]["l"]) + (1 if d["toi"] else -1)) % len(ds)]})
+            ds = [m for m in chu.KIEU if m not in ("phong-su", "lop")]
             return self.sua_trang({"viec": "chu", "i": d["i"], "kieu": ds[(ds.index(k["chu"]["k"]) + (1 if d["toi"] else -1)) % len(ds)]})
         self.sp.trang[d["i"]] = (*dt.khung_khac(k, nhom, self.sp.ds, 1 if d["toi"] else -1), tab)
         return self.bo_cuc(d)
@@ -502,7 +505,7 @@ class Phien:
         elif v == "hinh":
             qs = dt.ta_o(k)
             for q, h in zip(qs, d["o"]):
-                q["h"] = [round(min(1, max(0, float(x))), 5) for x in h]
+                q["h"] = [cu if abs(cu - float(x)) < 1e-4 else round(min(1, max(0, float(x))), 5) for x, cu in zip(h, q["h"])]  # o nghieng duoc thoi ra ngoai trang
             trang[i] = (dt.khung_rieng(k, qs), nhom, tab)
         elif v == "vien":
             if not re.fullmatch(r"#[0-9a-fA-F]{6}", d["mau"]):
@@ -575,8 +578,8 @@ class Phien:
         import dan_trang as dt
         cu = k.get("chu") or {"k": "", "l": "", "d": {}}
         c = {"k": d.get("kieu", cu["k"]), "l": d.get("loai", cu["l"]), "d": dict(cu["d"])}
-        if cu["k"] == "lop" and c["k"] != "lop":
-            c["l"] = "ten"
+        if c["k"] in chu.KIEU and "loai" not in d and c["l"] not in chu.cac_loai(c["k"]):  # sang phong cach co loai trang khac: lay loai gan so anh dang co nhat, trang chu thi lay trang ten
+            c["l"] = min(chu.LOAI_PS, key=lambda l: abs(len(chu.o_anh(k, c["k"], l)) - len(nhom))) if c["k"] == "phong-su" else "ten"
         if c["k"] not in chu.KIEU or c["l"] not in chu.cac_loai(c["k"]):
             raise viec.Loi(f"Unknown text page: {c['k']} {c['l']}")
         c["d"].update({m: str(s)[:1200] for m, s in d.get("chu", {}).items()})
@@ -585,18 +588,32 @@ class Phien:
             c["f"] = f
         if "kieu" not in d and c["l"] == cu["l"]:  # chi go chu; bam lai dung phong cach dang dung thi dat lai tu dau
             return dt.khung_rieng(k, dt.ta_o(k), c), nhom
-        if c["l"] == "ten" and "ten.phu" not in c["d"]:  # trang ten dau tien lay ngay cua du an, trang sau theo trang truoc
+        if "ten.phu" not in c["d"] and any(m == "ten.phu" for m, _, _ in chu.cac_truong(c["k"], c["l"])):  # trang ten dau tien lay ngay cua du an, trang sau theo trang truoc
             truoc = next((q["chu"]["d"] for q, _, _ in self.sp.trang if q.get("chu") and q["chu"]["d"].get("ten.chinh")), None)
             ngay = "" if not self.so["ngay"] else ".".join(self.so["ngay"].split("-")[::-1])
-            c["d"].update({m: s for m, s in (truoc or {"ten.phu": ngay, "ten.so": ngay[:2]}).items() if m.startswith("ten.")})
+            c["d"] = {"ten.phu": ngay, "ten.so": ngay[:2], **{m: s for m, s in (truoc or {}).items() if m.startswith("ten.")}, **c["d"]}
         moi = dt.khung_chu(k, c)
         co = {a["ten"] for _, n, _ in self.sp.trang for a in n}
-        con = list(nhom) + (self.con_trong(nhom, tab)[:24] if len(co) < len(self.kq["anh"]) else [])
+        trong = self.con_trong(nhom, tab) if len(co) < len(self.kq["anh"]) else []
+        con = list(nhom) + trong[:24]
+        if any(o["nen"] for o in moi["o"]) and all(a["mat"] for a in con):  # anh nen can anh khong co mat nguoi
+            con += [a for a in trong[24:] if not a["mat"]][:6]
         anh = []
         for o in moi["o"][:len(con)]:  # anh cua trang duoc uu tien; anh moi thi uu tien anh hop khung, khong bi chu de len mat
-            a = min(con, key=lambda a: dt.cat_anh(a, o, self.sp.cat.get(a["ten"]))[0] + (0 if any(a is b for b in nhom) else 1 + .03 * con.index(a)))
+            a = min(con, key=lambda a: dt.cat_anh(a, o, self.sp.cat.get(a["ten"]))[0] + (0 if any(a is b for b in nhom) else 1 + .03 * con.index(a)) + (9 if o["nen"] and a["mat"] else 0))
             con.remove(a)
             anh.append(a)
+        pham = lambda a, i: dt.cat_anh(a, moi["o"][i], self.sp.cat.get(a["ten"]))[2]
+        for i in range(len(anh)):  # mat bi cat: doi cho voi o khac tren trang, khong duoc thi thay bang anh chua dung. Anh nen giu nguyen
+            if moi["o"][i]["nen"] or not pham(anh[i], i):
+                continue
+            j = min((j for j in range(len(anh)) if not moi["o"][j]["nen"]), key=lambda j: pham(anh[j], i) + pham(anh[i], j) - pham(anh[i], i) - pham(anh[j], j) if j != i else 0)
+            if pham(anh[j], i) + pham(anh[i], j) < pham(anh[i], i) + pham(anh[j], j):
+                anh[i], anh[j] = anh[j], anh[i]
+            elif not any(anh[i] is b for b in nhom):
+                m = next((m for m, a in enumerate(con) if not pham(a, i) and not any(a is b for b in nhom)), None)
+                if m is not None:
+                    anh[i], con[m] = con[m], anh[i]
         if len(anh) < moi["n"]:  # het anh: bo cac o cuoi
             moi = dt.khung_rieng(moi, dt.ta_o(moi)[:len(anh)])
         return moi, anh
