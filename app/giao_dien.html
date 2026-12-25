@@ -468,7 +468,9 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
       <div class="muc"><span class="ten" data-l="Sản phẩm">Outputs</span><div class="sp-ds" id="sp-3"></div><select id="them-sp" aria-label="Add Output"></select></div>
       <div class="muc"><span class="ten" data-l="Trang">Pages</span>
         <label class="tick"><input type="checkbox" id="sat-mep"> <span data-l="Tràn viền, không lề">Full bleed, no margins</span></label>
-        <div class="so" style="margin:6px 0 12px"><label for="nen" data-l="Màu nền">Background</label><input type="color" id="nen"></div>
+        <div class="nho-gat" style="margin:6px 0 10px"><div class="gat" id="nen-cho"><button data-v="" data-l="Nền chung">Shared</button><button data-v="1" data-l="Trang này">This Page</button></div></div>
+        <div class="so" style="margin:0 0 12px"><label for="nen" data-l="Màu nền">Background</label><input type="color" id="nen"></div>
+        <button class="nut" id="nen-chung" style="margin:0 0 12px" data-l="Dùng lại nền chung" hidden>Use Shared Background</button>
         <details class="gap" id="hn"><summary data-l="Họa tiết nền">Background Pattern</summary><div>
           <select id="hn-nhom" aria-label="Pattern group" data-lt="Nhóm họa tiết"><option value="chung" data-l="Da, vải, hoa văn chung">Leather, Fabric, Classic</option><option value="hoa" data-l="Cưới người Hoa">Chinese Wedding</option><option value="viet" data-l="Cưới thuần Việt">Vietnamese Wedding</option><option value="au" data-l="Cưới Âu phục">Western Wedding</option><option value="gach" data-l="Gạch bông">Cement Tiles</option></select>
           <div id="hn-ds"></div>
@@ -888,7 +890,7 @@ function veBc(){
    khung.append(el("div",{className:"luoi-bc",style:`grid-template-columns:repeat(auto-fill,minmax(min(100%,${rong}),1fr))`},...cua.map(([t,i])=>{
     const hong=s=>t.can.some(c=>c[0]===s)?" hong":"",so=o=>t.can.length?[el("b",{className:"so-o",textContent:o.so})]:[],cho=o=>`left:${100*o.x}%;top:${100*o.y}%;width:${100*o.w}%;height:${100*o.h}%`+(o.xoay?`;transform:rotate(${-o.xoay}deg)`:"");
     const sua=buoc===3,anh=theAnh(hinh("xem",i,t.ma),t.ma);
-    const x=sua?el("div",{className:"xem",style:`aspect-ratio:${t.tl};background:${mauNen()}`},anh,...t.o.map((o,s)=>el("button",{className:"o"+hong(s),"data-t":i,"data-s":s,"data-anh":o.anh,title:A.anh[o.anh].ten,"aria-label":A.anh[o.anh].ten,
+    const x=sua?el("div",{className:"xem",style:`aspect-ratio:${t.tl};background:${mauNen(t)}`},anh,...t.o.map((o,s)=>el("button",{className:"o"+hong(s),"data-t":i,"data-s":s,"data-anh":o.anh,title:A.anh[o.anh].ten,"aria-label":A.anh[o.anh].ten,
         style:cho(o),onclick:e=>bamO(e.currentTarget,e),ondblclick:e=>dupO(e.currentTarget)},...so(o))),...(t.o.length||t.chu?[]:[el("p",{className:"trong-khong",textContent:L("Drag photos here from the strip below.","Kéo ảnh từ dải bên dưới vào đây.")})]))
       :el("button",{className:"xem","aria-label":mo,style:`aspect-ratio:${t.tl}`,onclick:()=>soi("xem",i)},anh,...(t.can.length?t.o.map((o,s)=>el("i",{className:"chi"+hong(s),style:cho(o)},...so(o))):[]));
     if(B.loai==="carousel")for(let s=1;s<t.trang;s++)x.append(el("i",{className:"vach",style:`left:${100*s/t.trang}%`}));
@@ -908,7 +910,7 @@ async function veLai(b){
   const co=new Set(b.trang.map(t=>t.ma));for(const k of hoAnh.keys())if(k[0]!=="/"&&!co.has(k))hoAnh.delete(k)}
 const chonTrang=thu(async(i,cuon)=>{
   if(!B||buoc!==3)return;const hien=B.trang.flatMap((t,j)=>!tab||t.tab===tab?[j]:[]);oTrang=hien.includes(i)?i:hien[0];
-  $$(".bc").forEach(b=>b.classList.toggle("dang",+b.dataset.i===oTrang));veSua();if(cuon)$(`.bc[data-i="${oTrang}"]`)?.scrollIntoView({block:"center"});
+  $$(".bc").forEach(b=>b.classList.toggle("dang",+b.dataset.i===oTrang));if(nenRieng)dienNen();veSua();if(cuon)$(`.bc[data-i="${oTrang}"]`)?.scrollIntoView({block:"center"});
   const n=++lanMau,m=await goi("mau",{i:oTrang});if(n===lanMau&&buoc===3){veMau(m);if(!nhat&&B.trang[oTrang].tu)moKhay(oTrang,null)}});
 function veMau(m){
   const t=B.trang[oTrang],tl=t.tl,k=$("#mau"),k2=$("#mau-toi");[k,k2].forEach(x=>x.classList.toggle("rong",tl>1.4));
@@ -1078,7 +1080,7 @@ function veVien(v){vien=[...v];$("#vien-day").value=100*v[0];$("#vien-so").textC
 const TRON={bau:"50%",tron:"50%",meday:"50%",vom:"100vw 100vw 0 0"};
 function nenO(o,q,mau,co,day){  /* nen o trong luc keo: to mau vien, rieng khung chi thi chi ve duong chi day px */
   const chi=co&&B.hinh.chi.includes(q.dang),r=o.style.borderRadius=TRON[q.dang]||"";o.querySelector(".chi-o")?.remove();
-  o.style.background=chi&&!o.closest(".keo-o")?mauNen():co&&!chi?mau:"";if(chi)o.prepend(el("i",{className:"chi-o",style:`border-width:${Math.max(1,day)}px;border-color:${mau};border-radius:${r}`}))}
+  o.style.background=chi&&!o.closest(".keo-o")?mauNen(B.trang[o.dataset.t]):co&&!chi?mau:"";if(chi)o.prepend(el("i",{className:"chi-o",style:`border-width:${Math.max(1,day)}px;border-color:${mau};border-radius:${r}`}))}
 function thuVien(v){  /* cung cach tinh voi dat_vien ben dan_trang.py */
   veVien(v);const t=B.trang[nhat.dataset.t],q=t.o[nhat.dataset.s],w=q.w,h=q.h/t.tl,c=Math.min(w,h),n=(B.hinh.ngoai[q.dang]||0)*c,d=Math.min(v[0]/t.trang,.2*c),trong=[(n+d)/w,(n+d)/h,1-2*(n+d)/w,1-(2*n+(v[1]&&!B.hinh.deu.includes(q.dang)?4:2)*d)/h];
   nhat.querySelector(".cat")?.remove();nenO(nhat,q,v[2],true,d*nhat.parentNode.offsetWidth);latLai(nhat,{...q,trong},w,h);const b=nhat.querySelector('.nut-o[data-v="vien"]');if(b)b.style.top=`calc(${100*trong[1]}% + 12px)`}
@@ -1270,7 +1272,9 @@ $("#logo_le").onchange=thu(e=>luuCd("logo_le",e.target.checked));
 $("#tung_trang").onchange=thu(async e=>{await luuCd("tung_trang",!!e.target.value);await xemKho();await doiKhuon()});
 $("#he-mau").onchange=thu(async e=>{try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho()}});
 /* ---- hoa tiet nen: cai dat "nen" la "#rrggbb" hoac "<ma> #nen #mau1 ...", xem hoa.py ---- */
-const tachNen=()=>D.cd.nen.split(" ").filter(x=>x[0]==="#"),mauNen=()=>tachNen()[0],hnDang=()=>D.hoa.find(h=>h.ma===D.cd.nen.split(" ")[0]);
+let nenRieng=false;  /* dang chinh nen rieng cua trang dang mo, khong thi nen chung cua du an */
+const nenCua=t=>t?.nen||D.cd.nen,mauNen=t=>nenCua(t).split(" ").find(x=>x[0]==="#"),nenDang=()=>nenRieng?nenCua(B?.trang[oTrang]):D.cd.nen;
+const tachNen=()=>nenDang().split(" ").filter(x=>x[0]==="#"),hnDang=()=>D.hoa.find(h=>h.ma===nenDang().split(" ")[0]);
 const okHex=(L,C,h)=>{for(;;C*=.96){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180),l=(L+.3963*a+.2158*b)**3,m=(L-.1056*a-.0639*b)**3,s=(L-.0895*a-1.2915*b)**3,v=[4.0767*l-3.3077*m+.2310*s,-1.2685*l+2.6098*m-.3413*s,-.0042*l-.7034*m+1.7076*s];
   if(C<.002||v.every(x=>x>=-.001&&x<=1.001))return"#"+v.map(x=>{x=Math.min(1,Math.max(0,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)).toString(16).padStart(2,"0")}).join("")}};
 const okLch=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}),l=Math.cbrt(.4122*v[0]+.5363*v[1]+.0515*v[2]),m=Math.cbrt(.2119*v[0]+.6807*v[1]+.1074*v[2]),s=Math.cbrt(.0883*v[0]+.2817*v[1]+.63*v[2]),a=1.978*l-2.4286*m+.4506*s,b=.026*l+.7828*m-.8087*s;
@@ -1286,17 +1290,18 @@ function hnVe(){  /* so mau, vong mau va hinh nho theo hnMau */
   v.innerHTML=`<svg viewBox="0 0 148 148" aria-hidden="true"><polygon points="${diem.map(x=>x.x+","+x.y).join(" ")}" fill="none" stroke="currentColor" stroke-opacity=".35"/>${[...diem.filter(x=>x!==chinh),chinh].map(x=>`<circle cx="${x.x}" cy="${x.y}" r="${x===chinh?11:7}" fill="${x.m}" stroke="#fff" stroke-width="2.5"/>`).join("")}</svg>`;
   v.setAttribute("aria-valuenow",Math.round(okLch(hnMau[d.chinh])[2])%360);
   const a=$('#hn-ds [aria-pressed="true"] img');if(a&&!hnTai){hnTai=true;const c=hnMau.join(),n=new Image;n.onload=n.onerror=()=>{hnTai=false;a.src=n.src;if(hnDang()===d&&c!==hnMau.join())hnVe()};n.src=hnHinh(d.ma,hnMau)}}
-const luuNen=thu(async(...nen)=>{await luuCd("nen",nen.join(" "));await doiKhuon()});
+const luuNen=thu(async(...nen)=>{if(nenRieng)return sua({viec:"nen",nen:nen.join(" ")});await luuCd("nen",nen.join(" "));await doiKhuon()});
 function hnDs(){const d=hnDang();
-  $("#hn-ds").replaceChildren(el("button",{textContent:L("None","Không"),"aria-pressed":!d,onclick:()=>luuNen(mauNen())}),
+  $("#hn-ds").replaceChildren(el("button",{textContent:L("None","Không"),"aria-pressed":!d,onclick:()=>luuNen(tachNen()[0])}),
     ...D.hoa.filter(h=>h.nhom===$("#hn-nhom").value).map(h=>el("button",{title:h.ten,"aria-label":h.ten,"aria-pressed":h===d,onclick:()=>{if(h.ma!==hnDang()?.ma)luuNen(h.ma,...h.bo[0])}},el("img",{alt:"",src:hnHinh(h.ma,h.bo[0])}))))}
 function dienNen(){
-  const d=hnDang(),cu=hnCu;hnMau=tachNen();$("#nen").value=hnMau[0];$("#hn-chinh").hidden=!d;hnCu=d?.ma||"";
+  const d=hnDang(),cu=hnCu;gat($("#nen-cho"),nenRieng?1:"");$("#nen-chung").hidden=!nenRieng||!B?.trang[oTrang]?.nen;hnMau=tachNen();$("#nen").value=hnMau[0];$("#hn-chinh").hidden=!d;hnCu=d?.ma||"";
   if(cu!==hnCu){const y=$("#hn-ds").scrollTop,nhom=$("#hn-nhom").value;if(d)$("#hn-nhom").value=d.nhom;hnDs();$("#hn-ds").scrollTop=!d||d.nhom===nhom?y:0;
     if(d){$("#hn-ten").textContent=d.ten;$("#hn-tam").hidden=d.goc.filter(g=>g!==null).length<2;
       $("#hn-bo").replaceChildren(...d.bo.map((b,i)=>el("button",{"aria-label":L("Color set ","Bộ màu ")+(i+1),onclick:()=>luuNen(d.ma,...b)},...b.map(m=>el("i",{style:`background:${m}`})))));
       $("#hn-mau").replaceChildren(...hnMau.map((m,i)=>{const t=i?L("Color ","Màu ")+i:L("Background","Màu nền");return el("input",{type:"color",title:t,"aria-label":t,onchange:e=>luuNen(d.ma,...hnTheo(i,e.target.value))})}))}}
   if(d)hnVe()}
+$$("#nen-cho button").forEach(b=>b.onclick=()=>{nenRieng=!!b.dataset.v;dienNen()});$("#nen-chung").onclick=()=>sua({viec:"nen",nen:""});
 $("#hn-nhom").onchange=()=>{hnDs();$("#hn-ds").scrollTop=0};
 $("#nen").onchange=e=>{const d=hnDang();d?luuNen(d.ma,...hnTheo(0,e.target.value)):luuNen(e.target.value)};
 {const v=$("#hn-vong");let keo=false,hen=0;v.style.background=`conic-gradient(from 90deg,${Array.from({length:37},(_,i)=>okHex(.72,.12,i*10)).join()})`;

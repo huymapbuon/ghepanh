@@ -111,6 +111,11 @@ def _tranh(cac_o, mep, W, trang=math.inf):
         o["nen"] = any(h[0] <= q["hop"][0] and h[1] <= q["hop"][1] and q["hop"][2] <= h[2] and q["hop"][3] <= h[3] for q in cac_o[i + 1:])
 
 
+def giu_nen(k, cu):
+    """Khung k thay cho khung cu tren cung mot trang: nen rieng cua trang di theo."""
+    return dict(k, nen=cu["nen"]) if cu.get("nen") else k
+
+
 # ---------- khung nguoi dung tu sua ----------
 TU = "custom"  # ma cua khung nguoi dung tu sua. Hinh dang luu bang ti le, xem ta_o
 
@@ -147,7 +152,7 @@ def khung_rieng(goc, qs, trang_chu=None):
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
         cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "lot": q.get("n", 0), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1])})
     _tranh(cac_o, goc["mep"], W, W * H / goc["trang"])
-    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o)}
+    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o), **({"nen": goc["nen"]} if goc.get("nen") else {})}
     if trang_chu or goc.get("chu"):
         k["chu"] = trang_chu or goc["chu"]
         cho, giay = chu.vung_chu(k), chu.vung_giay(k)
@@ -167,8 +172,8 @@ def doi_co(k, nen):
     if k.get("chu") and (k["W"], k["H"], k["vung"]) != (nen["W"], nen["H"], nen["vung"]):
         moi = khung_chu(nen, k["chu"])
         if moi["n"] == k["n"]:
-            return moi
-    return khung_rieng(nen, ta_o(k), k.get("chu"))
+            return giu_nen(moi, k)
+    return giu_nen(khung_rieng(nen, ta_o(k), k.get("chu")), k)
 
 
 def khung_nen(k, ds):
@@ -528,7 +533,7 @@ def khung_khac(k, nhom, ds, buoc=1):
     hinh = lambda q: [o["hop"] for o in q["o"]]
     vi_tri = next((i for i, q in enumerate(xep_hang) if q["id"] == k["id"] or hinh(q) == hinh(k)), -1 if buoc > 0 else 0)
     moi = xep_hang[(vi_tri + buoc) % len(xep_hang)]
-    return moi, _dat_doc(theo, moi)
+    return giu_nen(moi, k), _dat_doc(theo, moi)
 
 
 def khung_vua(k, theo, ds):
@@ -538,7 +543,7 @@ def khung_vua(k, theo, ds):
     if not ung:
         return None
     moi = min(ung, key=lambda q: _hop(theo, q))
-    return moi, _dat_doc(theo, moi)
+    return giu_nen(moi, k), _dat_doc(theo, moi)
 
 
 def thu_nho(k, canh):
@@ -594,8 +599,8 @@ def _nap_o(viec, chong=False):
 
 
 def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
-    """den: {ten anh: kieu den trang}, xem hinh.DEN. nhap: ban xem truoc, hien chu mau o truong chua go."""
-    to = hoa.nen_trang(nen, khung["W"], khung["H"], khung["trang"])
+    """nen: nen chung cua du an, trang co khung["nen"] thi dung nen rieng (cung cach ghi, xem hoa.py). den: {ten anh: kieu den trang}, xem hinh.DEN. nhap: ban xem truoc, hien chu mau o truong chua go."""
+    to = hoa.nen_trang(khung.get("nen") or nen, khung["W"], khung["H"], khung["trang"])
     if khung.get("chu"):
         chu.ve_nen(to, khung)
     viec = [(a, o, cat.get(a["ten"]), den.get(a["ten"]), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
