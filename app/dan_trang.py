@@ -173,6 +173,8 @@ def dat_vien(k, cac_s, day, pola, mau):
 
 def vien_o(k, o):
     """Vien cua o de hien trong bang: [do day theo be ngang mot trang, Polaroid, mau]."""
+    if o.get("dang") in hinh.PHIM:
+        return [0, False, "#ffffff"]
     ngoai = _ngoai(o["hop"], o.get("dang", ""))
     v, day = max(0, o["vien"] - ngoai), o["hop"][3] - o["anh"][3] - ngoai
     return [v / k["W"] * k["trang"], day > 1.5 * v + 1, o.get("mau") or not o.get("rieng") and hinh.MAU.get(o.get("dang")) or "#ffffff"]
