@@ -1143,7 +1143,7 @@ const guiVien=(cho="o")=>nhat&&sua({viec:"vien",s:+nhat.dataset.s,day:vien[0],po
 $("#vien-day").oninput=e=>nhat&&thuVien([e.target.value/100,vien[1],vien[2]]);$("#vien-day").onchange=()=>guiVien();
 $("#vien-chon").oninput=e=>nhat&&thuVien([vien[0],vien[1],e.target.value]);$("#vien-chon").onchange=()=>guiVien();
 $$("#vien-mau button").forEach(b=>{b.style.background=b.dataset.v;b.onclick=()=>{vien[2]=b.dataset.v;guiVien()}});
-$$("#vien-kieu button").forEach(b=>b.onclick=()=>{vien[1]=b.dataset.v==="pola";guiVien()});
+$$("#vien-kieu button").forEach(b=>b.onclick=()=>{vien[1]=b.dataset.v==="pola";if(vien[1]&&!vien[0])vien[0]=.018;guiVien()});  /* chua co vien thi lay do day cua phong cach Polaroid */
 $("#vien-trang").onclick=()=>guiVien("trang");$("#vien-het").onclick=()=>guiVien("het");
 
 /* ---- keo canh khung: o ke ben theo cung. Keo goc: giu ti le khung. ⌥: chi khung nay. ⌘ keo trong khung: doi cho khung ---- */
