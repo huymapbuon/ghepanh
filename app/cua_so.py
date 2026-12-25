@@ -276,11 +276,11 @@ class Phien:
 
         def mot(k, nhom, tab):
             o = [{"anh": so[a["ten"]], **self.vung_cat(a, q), "x": q["hop"][0] / k["W"], "y": q["hop"][1] / k["H"], "w": (q["hop"][2] - q["hop"][0]) / k["W"],
-                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"], "dang": q.get("dang", ""), "den": dt.den_o(a, q, self.sp.den), "tach": a["ten"] in self.sp.tach,
+                  "h": (q["hop"][3] - q["hop"][1]) / k["H"], "xoay": q["xoay"], "dang": q.get("dang", ""), "den": dt.den_o(a, q, self.sp.den), "tach": a["ten"] in self.sp.tach, "an": q.get("an", 0), "khoa": q.get("khoa", 0),
                   "vien": dt.vien_o(k, q), "kieu": {**dt.kieu_o(k, q), "den": dt.den_o(a, q, self.sp.den)}} for a, q in zip(nhom, k["o"])]
             for so_anh, i in enumerate(dt._thu_tu_doc(k), 1):  # so hien tren anh khi trang co cho can xem lai
                 o[i]["so"] = so_anh
-            return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat), "nen": k.get("nen", ""), "chu": self.chu_trang(k), "lop": self.cac_lop(k)}
+            return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat), "nen": k.get("nen", ""), "chu": self.chu_trang(k), "lop": self.cac_lop(k), "dv": chu_them.don_vi(k) / k["W"]}
 
         return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "vo": L(*chu.LOAI_VO[self.sp.vo["k"]]) if self.sp.vo else "", "luoi": L(*luoi.KIEU[self.sp.luoi["k"]]) if self.sp.luoi else "", "phong": dt.PHONG, "hinh": {"ngoai": dt.hinh.NGOAI, "chi": dt.hinh.CHI, "phim": dt.hinh.PHIM, "cung": list(dt.hinh.CUNG), "deu": dt.hinh.VIEN_DEU}, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
 
