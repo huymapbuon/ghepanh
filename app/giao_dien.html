@@ -336,7 +336,7 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 .trong-khong{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#777;pointer-events:none}
 .o-moi{position:absolute;z-index:3;pointer-events:none;box-shadow:0 0 0 2px var(--chon);opacity:.85;background-size:cover}
 #o-chinh .gat button{padding:0}
-#dang-o{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#dang-o{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
 #dang-o button{padding:0;height:28px;border-radius:7px;background:var(--mo);color:var(--phu)}
 #dang-o button[aria-pressed=true]{background:var(--thumb);color:var(--chu);box-shadow:0 0 0 2px var(--chon)}
 #dang-o svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;vertical-align:-5px}
@@ -1030,8 +1030,9 @@ function bangFont(o,kieu,ds,ten,dang,chon){
     o.replaceChildren(...ds.map(f=>{const n=f.replace(/\d+$/,"").replace(/([a-z])(?=[A-Z])/g,"$1 ");return el("button",{"data-v":f,title:n,"aria-label":n,style:`font-family:"tf-${f}"`,onclick:()=>chon(f)})}));o.scrollTop=0}
   o.childNodes.forEach(b=>{b.textContent=ten;b.setAttribute("aria-pressed",b.dataset.v===dang)});
   o.childNodes.forEach(b=>{vuaNut(b);document.fonts.load(`18px "tf-${b.dataset.v}"`,ten).then(()=>vuaNut(b))})}
-/* ten dai thi thu chu cho vua nut (tru le hai ben 6px). Phai do lai khi font tai xong va khi mo the, vi luc an thi do khong duoc */
-function vuaNut(b){b.style.fontSize="";if(b.scrollWidth>b.clientWidth)b.style.fontSize=Math.max(8,17.5*(b.clientWidth-12)/(b.scrollWidth-6))+"px"}
+/* ten dai thi thu chu cho vua nut (tru le hai ben 6px). Do bang canvas, vi scrollWidth cua WebKit khong tinh le phai. Phai do lai khi font tai xong va khi mo the, vi luc an thi do khong duoc */
+const doChu=document.createElement("canvas").getContext("2d");
+function vuaNut(b){doChu.font="18px "+b.style.fontFamily;const cho=b.clientWidth-13,w=doChu.measureText(b.textContent).width;b.style.fontSize=cho>0&&w>cho?Math.max(8,18*cho/w)+"px":""}
 function guiChu(){clearTimeout(henChu);if(!choChu)return guiChu.cho;const d=choChu;choChu=null;
   return guiChu.cho=(guiChu.cho||Promise.resolve()).catch(()=>0).then(thu(async()=>{kiemCu();await veLai(await goi("sua-trang",{viec:"chu",...d}));veSua()}))}
 /* moi thao tac trong bang ben phai. giu: chon lai o nao sau khi ve */
