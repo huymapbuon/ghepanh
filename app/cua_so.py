@@ -100,7 +100,7 @@ class Phien:
         self.da_len = True
         cd = {k: v for k, v in self.cd.items() if not k.startswith("ai_")}
         f = tv.tim(cd["thu_muc_anh"])
-        return {"cd": cd, "hoa": [dict(d, ten=L(d["ten"], d["vi"])) for d in hoa.DS.values()], "hoai_co": [{"ma": m, "ten": L(*t), "nen": nen.split(" ")[-1], "o": [[x0, y0, x1 - x0, y1 - y0, x, q] for x0, y0, x1, y1, q, x, _ in o]} for m, (t, nen, o) in hoai_co.MAU.items()], "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items() if m not in chu.AN], "loai": {m: [(l, L(*v)) for l, v in chu.cac_loai(m).items()] for m in chu.KIEU}, "hinh": {m: {l: chu.hinh_nho(m, l) for l in v} for m, v in chu.TAI_CHO.items()}, "lop": [(m, L(*v), m != "anh") for m, v in chu.LOAI_LOP.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
+        return {"cd": cd, "hoa": [dict(d, ten=L(d["ten"], d["vi"])) for d in hoa.DS.values()], "hoai_co": [{"ma": m, "ten": L(*t), "nen": nen.split(" ")[-1], "o": [[x0, y0, x1 - x0, y1 - y0, x, q] for x0, y0, x1, y1, q, x, _ in o]} for m, (t, nen, o) in hoai_co.MAU.items()], "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items() if m not in chu.AN], "loai": {m: [(l, L(*v)) for l, v in chu.cac_loai(m).items()] for m in chu.KIEU}, "nen_ht": chu.NEN_HT, "hinh": {m: {l: chu.hinh_nho(m, l) for l in v} for m, v in chu.TAI_CHO.items()}, "lop": [(m, L(*v), m != "anh") for m, v in chu.LOAI_LOP.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
                 "tiec": tv.goi_y_tiec(cd["thu_muc_anh"]) if cd["thu_muc_anh"] and Path(cd["thu_muc_anh"]).is_dir() else {"ten": "", "ngay": ""}}
 
     def ai(self):
@@ -631,8 +631,9 @@ class Phien:
             truoc = next((q["chu"]["d"] for q, _, _ in self.sp.trang if q.get("chu") and q["chu"]["d"].get("ten.chinh")), None)
             ngay = "" if not self.so["ngay"] else ".".join(self.so["ngay"].split("-")[::-1])
             c["d"] = {"ten.phu": ngay, "ten.so": ngay[:2], "ten.thang": ngay[3:5], **({"ten.dau": chu.dau(c["d"].get("ten.chinh") or (truoc or {}).get("ten.chinh", ""))} if c["l"] == "k10" else {}), **{m: s for m, s in (truoc or {}).items() if m.startswith("ten.")}, **c["d"]}
-        if c["k"] == "khung-chu":  # moi mau co nen rieng di kem, sau do doi nhu nen thuong
-            k = dict(k, nen=chu.NEN_KC.get(c["l"], ""))
+        rieng = {"khung-chu": chu.NEN_KC, "hoa-tiet": chu.NEN_HT}  # moi mau co nen rieng di kem, sau do doi nhu nen thuong
+        if c["k"] in rieng or cu["k"] in rieng:
+            k = dict(k, nen=rieng.get(c["k"], {}).get(c["l"], ""))
         return self.chon_anh_cho(dt.khung_chu(k, c), nhom, tab)
 
     def chon_anh_cho(self, moi, nhom, tab):

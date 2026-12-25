@@ -328,7 +328,11 @@ def thay_ban_xuat(du_an, ten, tam):
     if dich.exists():
         cu = du_an / CU
         cu.mkdir(exist_ok=True)
-        dich.rename(cu / f"{datetime.fromtimestamp(dich.stat().st_mtime):%Y-%m-%d_%H%M%S}_{dich.name}")
+        ten_cu, i = f"{datetime.fromtimestamp(dich.stat().st_mtime):%Y-%m-%d_%H%M%S}_{dich.name}", 2
+        noi = cu / ten_cu
+        while noi.exists():  # hai lan xuat trong cung mot giay
+            noi, i = cu / f"{ten_cu}_{i}", i + 1
+        dich.rename(noi)
     tam.rename(dich)
     return dich
 

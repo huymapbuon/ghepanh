@@ -7,7 +7,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 import hinh
 from viec import L
@@ -37,6 +37,13 @@ LOAI_PS = {"p1": ("Paper Band", "Dải giấy"), "p2": ("Paper Card", "Thiệp g
 LOAI_CUM = {"d3a": ("Diagonal Cloud", "Mây chéo"), "d3b": ("Round Cluster", "Cụm tròn"), "d3c": ("Stairs", "Bậc thang"), "x6": ("Checkerboard", "Bàn cờ"), "x7": ("Brick Wall", "Tường gạch"), "x8": ("Photo Border", "Khung ảnh quanh tên")}
 LOAI_DOI = {"a1b": ("Large and Small", "Một lớn, một nhỏ"), "a3": ("Staggered Pair", "Đôi lệch"), "a9a": ("Cluster and Words", "Cụm ảnh và lời"), "a9b": ("Cluster and Chapter", "Cụm ảnh và chương"), "s1b": ("Hanging Photos", "Treo đỉnh"),
             "s4": ("Far Apart", "Hai đầu xa"), "d6a": ("Diagonal Cloud", "Mây chéo"), "d6b": ("Arch", "Vòm"), "d6c": ("Wave", "Dải lượn")}
+# phong cach "hoa-tiet": khung va vien tren nen hoa tiet, xem hoa.py. Nen dat vao trang luc chon mau, sau do nguoi dung doi duoc
+LOAI_HT = {"b1a": ("Double gold line", "Hai đường vàng"), "b1b": ("Arch on a photo", "Cổng vòm trên ảnh"), "b2a": ("Three steps on linen", "Ba bậc trên vải lanh"), "b2b": ("Three steps on gingham", "Ba bậc trên caro"),
+           "b3a": ("Opposite corners", "Hai góc đối"), "b4a": ("Pair on stripes", "Cặp ảnh trên nền sọc"), "b5a": ("Steps on red", "Bậc chạm góc nền đỏ"), "b6a": ("Rounded film columns", "Hai cột bo góc như phim"),
+           "b7a": ("Cross on leather", "Chữ thập trên da"), "b8a": ("Checkerboard with words", "Bàn cờ có chữ"), "b9a": ("Four like stamps", "Khối bốn ảnh như tem"), "b10a": ("French mats on leather", "Bo giấy Pháp trên da"),
+           "b10b": ("Gold line around three", "Đường vàng ôm ba ảnh"), "d2a": ("Open grid", "Lưới khuyết"), "d3d": ("Diagonal cloud on leather", "Mây chéo trên da"), "p4a": ("Nine on linen", "Chín ô trên vải lanh")}
+NEN_HT = {"b1a": "", "b1b": "", "b2a": "lanh #6f7a66", "b2b": "caro #fbf4ef #e6b9ae", "b3a": "tien #f3ece0 #c9b48f", "b4a": "socban #f6f0e4 #e9dfcb", "b5a": "tien #5c1a1e #7d3034", "b6a": "#121212",
+          "b7a": "da-hat #8a5a3c", "b8a": "chambi #f8ecec #d99fa4", "b9a": "", "b10a": "da-hat #3f5a4a", "b10b": "lanh #e9e0cf", "d2a": "tien #26372f #48604f", "d3d": "da-hat #6e2a2a", "p4a": "lanh #d8bfb4"}
 # phong cach "khung-chu": khung anh co san cho go chu (tem ve, phong bi, dai anh chup lien...). Nen la nen rieng cua trang nen doi duoc nhu nen thuong
 LOAI_KC = {"k6": ("Photo in the Date", "Ảnh trong con số"), "k8": ("Vellum", "Giấy can phủ mờ"), "k9": ("Ticket", "Vé"), "k10": ("Envelope", "Phong bì"),
            "n21": ("Slide Mounts", "Khung dương bản"), "n22": ("Photo Booth", "Dải photobooth"), "n24": ("Studio Card", "Ảnh hiệu xưa")}
@@ -45,7 +52,7 @@ NEN_KC = {"k6": "#ffffff", "k9": "giay #26323f", "k10": "giay #8a9b8a", "n21": "
 LOAI_VO = {"b1": ("Stamped Leather", "Da dập chìm"), "b2": ("Leather with Window", "Da khoét cửa sổ ảnh"), "b3": ("Foiled Linen", "Vải lanh ép kim"), "b4": ("Velvet, Oval Frame", "Nhung, khung bầu dục"),
            "b5": ("Clear Acrylic", "Mica trong"), "b6": ("Two Materials", "Hai chất liệu"), "b7": ("Full Photo Wrap", "Ảnh bọc trọn bìa"), "b8": ("Engraved Wood", "Gỗ khắc laser")}
 AN = ("lop", "vo", "luoi")  # khong nam trong bang phong cach trang chu
-TAI_CHO = {"phong-su": LOAI_PS, "cum-anh": LOAI_CUM, "trang-doi": LOAI_DOI, "khung-chu": LOAI_KC}  # doi ngay trang dang mo, khong them trang moi
+TAI_CHO = {"phong-su": LOAI_PS, "cum-anh": LOAI_CUM, "trang-doi": LOAI_DOI, "khung-chu": LOAI_KC, "hoa-tiet": LOAI_HT}  # doi ngay trang dang mo, khong them trang moi
 
 
 def cac_loai(kieu):
@@ -73,6 +80,11 @@ def A(x, y, w, h, vien=0, mau="", xoay=0, lot=0, den="", dang="", do=0):
     """lot: anh nen nam duoi giay va anh khac. 1 de nguyen, 2 lam mo va toi, 3 chi lam toi. 4: anh chinh bi giay che mot phan. dang: hinh khung (hinh.LE). do: 1 la co bong do. den: kieu den trang san co cua o (hinh.DEN), nguoi dung doi duoc.
     xoay: goc nghieng cua dai anh; khi do toa do theo truc cua dai, goc o tam trang, moi so la phan tram be ngang trang, va o duoc phep thoi ra ngoai trang."""
     return dict(loai="anh", h=(x, y, w, h), vien=vien, mau=mau, xoay=xoay, lot=lot, den=den, dang=dang, do=do)
+
+
+def V(x, y, w, h, vien, mau="", **k):
+    """O anh x, y, w, h co them vien nam ngoai anh, tinh cho trang 4:5."""
+    return A(x - vien, y - .8 * vien, w + 2 * vien, h + 1.6 * vien, vien, mau, **k)
 
 
 @lru_cache(1)
@@ -129,6 +141,8 @@ KEM_AM, DO_GACH = "#f3e9d8", "#8f2a22"
 GIAY_AM = "#f1ede6"
 PS_TUA = {"ps.tua": (("Title", "Tiêu đề"), "Ngày mình cưới")}
 _cum_a9 = [A(112, 14, 40, 33), A(154, 14, 30, 33), A(112, 48.5, 26, 37.5), A(140, 48.5, 44, 24), A(140, 74, 44, 12)]
+_ba_bac = [V(40, 5, 53, 60, 1.1, do=1), V(9, 37, 44, 36, 1.1, do=1), V(44, 67, 24, 28, 1.1, do=1)]
+VANG = "#c6a15b"
 _vien = R(5, 4, 90, 92, net=.25, mau=RACH)
 _bien = R(4, 3.2, 92, 93.6, net=.7, mau=VANG)
 
@@ -249,6 +263,24 @@ KIEU = {
         "b7": [A(*TOAN), C("ten.chinh", 12, 5, 80, 42, PD, 21, TRANG_, lh=1, anh=True)],
         "b8": [C("vo.dau", 20, 14, 64, 30, SCR, 34, can="c", doc="m"), C("ten.chinh", 12, 50, 80, 10, COR, 8.6, can="c", doc="m", lh=1.1), C("ten.phu", 12, 61.5, 80, 4, "JetBrainsMono300", 3.4, can="c", doc="m")]},
         {"vo.dau": (("Initial", "Chữ cái đầu"), "")}),
+    "hoa-tiet": (("Patterned", "Nền họa tiết"), "", {
+        "b1a": [A(*TOAN, lot=3, den="mem"), A(15, 10.8, 70, 78.4, dang="chidoi", mau=VANG)],
+        "b1b": [A(*TOAN, lot=3), A(17, 10.6, 66, 76.8, dang="vom", mau=VANG)],
+        "b2a": _ba_bac, "b2b": _ba_bac,
+        "b3a": [A(0, 0, 55, 65), A(48, 40, 52, 60)],
+        "b4a": [A(0, 46, 100, 54, lot=3, den="mem"), A(10, 20, 40, 45, .7), A(49.3, 20, 40.7, 45, .7)],
+        "b5a": [A(0, 3, 28, 32), A(28, 35, 36, 30), A(64, 35, 36, 30), A(0, 65, 28, 32)],
+        "b6a": [*(A(*o, dang="bo") for o in ((5, 2, 49, 57), (5, 60.5, 49, 37.5), (55.5, 2, 39.5, 24), (55.5, 27.5, 39.5, 44), (55.5, 73, 39.5, 25))), C("ten.phu", 1, 20, 3, 60, "JetBrainsMono300", 1.7, "#d8a24a", "c", "m", quay=True)],
+        "b7a": [A(4, 32, 92, 36, den="mem"), V(26, 17, 48, 66, 1.6, "#f4efe4", do=1)],
+        "b8a": [*(A(*o) for o in ((0, 0, 100 / 3, 28), (200 / 3, 0, 100 / 3, 28), (100 / 3, 28, 100 / 3, 44), (0, 72, 100 / 3, 28), (200 / 3, 72, 100 / 3, 28))),
+                *(C(f"ten.o{i}", x, y, 29.3, 14, PFI, 6.4, "#7a2e33", "c", "m") for i, (x, y) in enumerate(((35.3, 7), (2, 43), (68.7, 43), (35.3, 79)), 1))],
+        "b9a": [A(*TOAN, lot=3, den="mem"), *(V(x, y, 26.6, 25.6, .5) for y in (36, 62.4) for x in (38, 65.5))],
+        "b10a": [A(17, 21.6, 66, 28.8, dang="phap", mau="#f4f0e6"), *(A(x, 52.6, 32.6, 26.3, dang="phap", mau="#f4f0e6") for x in (17, 50.4))],
+        "b10b": [R(16.5, 19.5, 67, 58.5, net=.35, mau=VANG), A(21.25, 25, 57.5, 25), A(21.25, 51.25, 28.1, 22.5), A(50.65, 51.25, 28.1, 22.5)],
+        "d2a": [A(100 / 3 * x, 100 / 3 * y, 100 / 3, 100 / 3) for x, y in ((0, 0), (1, 0), (2, 0), (1, 1), (2, 1), (0, 2), (2, 2))],
+        "d3d": [*(V(*o["h"], .5, do=1) for o in M("BD07-119")), C("ps.tua", 5, 9, 50, 18, GV, 8.4, "#f3e9d8", "c", "m", lh=1.1)],
+        "p4a": [*(V(9 + 29 * i, 17 + 25.5 * j, 24, 21.5, .8, do=1) for j in range(3) for i in range(3)), C("ps.tua", 9, 3.5, 58, 11, GV, 9, doc="m", lh=1.1)]},
+        {**PS_TUA, **{f"ten.o{i}": ((f"Word {i}", f"Chữ {i}"), m) for i, m in enumerate(("ngày", "mình", "về", "nhau"), 1)}}),
     # o chu cua grid Instagram, ve o luoi.py
     "luoi": (("Instagram Grid", "Grid Instagram"), TRANG_, {l: [C("ten.chinh", 12, 22, 76, 56, CORI, 13.5, m, "c", "m", lh=1.28)] for l, m in (("sang", "#f3ecdf"), ("toi", DEN_))}, {}),
     # N: khung chua nen anh va cho dat nguoi. Chu mac dinh nam sau nguoi, truoc=True thi nam truoc
@@ -281,6 +313,7 @@ BO_FONT = {
     "thiep-cuoi": ((SCR,), "AlexBrush400 Allura400 Italianno400 MonteCarlo400 Corinthia400 Gwendolyn400 BonheurRoyale400 LuxuriousScript400 Petemoss400 TheNautigal400 SendFlowers400 Shalimar400 MsMadi400 Allison400 Carattere400 Hurricane400 MeowScript400 StyleScript400 Updock400 Licorice400 SquarePeg400 Birthstone400 MoonDance400 BadScript400 GrapeNuts400 EduQLDHand400 AmaticSC400 Merienda400 BeauRivage400 Whisper400 OoohBaby400 GreatVibes400 MeaCulpa400 Ephesis400 Waterfall400 Comforter400 Playball400".split()),
     "phong-su": ((GV, MC, PFI, PD), "GreatVibes400 MeaCulpa400 PlayfairDisplay400i ImperialScript400 AlexBrush400 Allura400 Ephesis400 Waterfall400 Comforter400 MonteCarlo400 LuxuriousScript400 PlayfairDisplay400 CormorantGaramond400i".split()),
 }
+BO_FONT["hoa-tiet"] = ((GV, PFI), BO_FONT["phong-su"][1])
 BO_FONT["khung-chu"] = ((COR, CORI, PFI), "CormorantGaramond400 CormorantGaramond400i PlayfairDisplay400i PlayfairDisplay400 GreatVibes400 MeaCulpa400 AlexBrush400 Allura400 MonteCarlo400 Ephesis400 LuxuriousScript400 CormorantInfant300 Prata400".split())
 BO_FONT["cum-anh"] = BO_FONT["trang-doi"] = BO_FONT["phong-su"]
 
@@ -633,6 +666,14 @@ def _ve_so(to, k):
                     ImageDraw.Draw(to).text((o["hop"][0], o["hop"][1] - .35 * h["co"] / 100 * u), str(i), font=_font(h["font"], h["co"] / 100 * u), fill=h["mau"], anchor="ls")
 
 
+def _tren_nen(to, k, h):
+    """Trang de lo nen nguoi dung doi duoc: chu trung do sang voi nen thi doi sang mau doc duoc. Tra ve (mau chu, mau nen duoi chu neu nen co hoa van)."""
+    nen = to.crop([round(v) for v in _khoi(k, h)]).convert("RGB").resize((40, 40), Image.Resampling.NEAREST)
+    nen = tuple(sorted(c.tobytes())[800] for c in nen.split())  # trung vi: mau nen, khong phai mau cua hoa van
+    sang = lambda m: .3 * m[0] + .59 * m[1] + .11 * m[2]
+    return h["mau"] if abs(sang(ImageColor.getrgb(h["mau"])) - sang(nen)) > 70 else KEM_AM if sang(nen) < 128 else DEN_, nen if k.get("nen", "").count("#") > 1 else None
+
+
 def ve_chu(to, k, nhap=False):
     """nhap: ban xem truoc, truong chua go hien chu mau lam mo. Khi xuat thi bo trong."""
     cac, u = [c for c in _dong_chu(k, nhap) if not c[0]["cat"]], _don_vi(k)
@@ -643,6 +684,7 @@ def ve_chu(to, k, nhap=False):
             theo[h["truong"]] = [min(a[0], x), min(a[1], y - .95 * co), max(a[2], x + r), max(a[3], y + .25 * co)]
     for a in theo.values():
         _lam_toi(to, a, .05 * u)
+    mau = {} if k["chu"]["k"] != "hoa-tiet" else {h["truong"]: _tren_nen(to, k, h) for h, *_ in cac if not h["anh"]}
     lop = {}
     for la_mau in (False, True):
         ds = [c for c in cac if c[5] == la_mau]
@@ -651,7 +693,7 @@ def ve_chu(to, k, nhap=False):
         anh = to.copy() if la_mau else to
         d = ImageDraw.Draw(anh)
         for h, manh, _, y, co, _, _ in ds:
-            f = _font(h["font"], co)
+            f, (m, nen) = _font(h["font"], co), mau.get(h["truong"], (h["mau"], None))
             if h["o"] is not None:  # chu tren giay cua o: xoay theo o, quanh tam o
                 (a, b, c, e), g = k["o"][h["o"]]["hop"], k["o"][h["o"]]["xoay"]
                 p = round(co)
@@ -670,12 +712,15 @@ def ve_chu(to, k, nhap=False):
                 for c, cx in manh:
                     ImageDraw.Draw(mat).text((cx - x0, y - y0), c, font=f, fill=255, anchor="ls")
                 mat = mat.transpose(Image.Transpose.ROTATE_90)
-                anh.paste(h["mau"], ((x0 + x1 - mat.width) // 2, (y0 + y1 - mat.height) // 2), mat)
+                anh.paste(m, ((x0 + x1 - mat.width) // 2, (y0 + y1 - mat.height) // 2), mat)
                 continue
+            if nen:  # hoa van khong cham vao net chu
+                for c, cx in manh:
+                    d.text((cx, y), c, font=f, fill=nen, anchor="ls", stroke_width=max(1, round(.13 * co)), stroke_fill=nen)
             buoc = max(1, round(.06 * co)) if h["bong"] else 0
             for i in [*range(buoc, 0, -1), 0]:
                 for c, cx in manh:
-                    d.text((cx + i, y + i), c, font=f, fill=h["bong"] if i else h["mau"], anchor="ls")
+                    d.text((cx + i, y + i), c, font=f, fill=h["bong"] if i else m, anchor="ls")
         lop[la_mau] = anh
     if True in lop:
         to.paste(Image.blend(to, lop[True], .5))

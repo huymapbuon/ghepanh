@@ -81,3 +81,16 @@ def test_tam_boc(anh, tmp_path):
     v = vo.sach({"k": "b7", "ten": "Thu"})
     for a in p.kq["anh"][:4]:
         assert vo.trai_phang(v, 500, 700, 40, 30, a)[0].size == (2 * 500 + 40 + 60, 760)
+
+
+def test_xuat_hai_lan_cung_giay(tmp_path):
+    import os
+
+    import thu_vien as tv
+    (tmp_path / tv.XUAT).mkdir()
+    for i in range(4):
+        tam = tmp_path / "tam"
+        tam.mkdir()
+        (tam / f"{i}.jpg").write_bytes(b"x")
+        os.utime(tv.thay_ban_xuat(tmp_path, "Album", tam), (1, 1))  # moi ban xuat deu cung mot gio
+    assert sorted(f.name for f in (tmp_path / tv.CU).rglob("*.jpg")) == ["0.jpg", "1.jpg", "2.jpg"]

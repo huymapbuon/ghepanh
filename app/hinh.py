@@ -13,21 +13,21 @@ DEN = {"mem": ((.42, .42, .16), ((0, 11), (64, 69), (128, 143), (204, 217), (255
        "am": ((.42, .42, .16), ((0, 11), (64, 69), (128, 143), (204, 217), (255, 247)), 5, (3, -1, -13))}
 # le giua mep khung va anh, theo canh ngan
 LE = {"bau": .012, "tem": .07, "xe": .035, "goc": .06, "bo": 0, "tron": .035, "rang": .06, "phim120": .125, "khoet": .024, "phap": .11,
-      "chi": .051, "vom": .047, "lom": .046, "meday": .052, "phim": 0, "phimd": 0, "phimdo": 0,
+      "chi": .051, "chidoi": .06, "vom": .047, "lom": .046, "meday": .052, "phim": 0, "phimd": 0, "phimdo": 0,
       "nhon": .073, "bac": .067, "vai": .093, "bat": .054, "hoa4": .057, "gochoa": .114, "vongla": .143,
       "ren": .16, "dapnoi": .15, "luon": .09, "bangdinh": .075, "duongban": 0, "instax": 0, "instaxv": 0}
 # phan le co dinh, khong tinh vao do day vien: giay trong suot quanh goc cai, mep den cua phim, khoang ho giua chi va anh
-NGOAI = {"goc": .03, "phim120": .035, "chi": .045, "vom": .042, "lom": .041, "meday": .042,
+NGOAI = {"goc": .03, "phim120": .035, "chi": .045, "chidoi": .054, "vom": .042, "lom": .041, "meday": .042,
          "nhon": .06, "bac": .059, "vai": .08, "bat": .042, "hoa4": .049, "gochoa": .11, "vongla": .139, "ren": .125, "dapnoi": .12, "luon": .035, "bangdinh": .035}
 # le khong deu, nguoi dung chi doi duoc mau: trai tren phai duoi theo canh ngan
 CUNG = {"duongban": (.115, .235, .115, .25), "instax": (.052, .087, .052, .192), "instaxv": (.069, .094, .069, .237)}
 TI_LE = {"tron": 1, "hoa4": 1, "duongban": 1, "instax": 108 / 86, "instaxv": 72 / 86}  # ngang tren doc cua ca khung khi moi chon hinh
 CO_BONG = ("tem", "xe", "goc", "rang", "phim120", "ren", "dapnoi", "luon", "bangdinh", *CUNG)  # the giay trang, khong co bong thi chim vao nen trang
-CHI = ("chi", "vom", "lom", "meday", "nhon", "bac", "vai", "bat", "hoa4", "gochoa", "vongla")  # khung chi co duong chi quanh anh, khong co giay: do day vien la do day chi
+CHI = ("chi", "chidoi", "vom", "lom", "meday", "nhon", "bac", "vai", "bat", "hoa4", "gochoa", "vongla")  # khung chi co duong chi quanh anh, khong co giay: do day vien la do day chi
 PHIM = ("phim", "phimd", "phimdo")  # phim 35 mm chay ngang, chay doc, chay ngang va khoanh do
 VIEN_DEU = ("bau", "tron", "khoet", "phap", "ren", "dapnoi", "luon", "bangdinh", *CUNG, *CHI)  # khong lam canh duoi day kieu Polaroid duoc
 VANG = "#b08d4c"
-MAU = {"vom": VANG, "lom": "#c9a765", "meday": VANG, "phap": "#cfd8cf", "khoet": "#f1eee6", "nhon": VANG, "bac": "#c9a765", "vai": "#7d2b32", "bat": "#c9a765", "hoa4": VANG, "gochoa": "#8a6d3a",
+MAU = {"chidoi": VANG, "vom": VANG, "lom": "#c9a765", "meday": VANG, "phap": "#cfd8cf", "khoet": "#f1eee6", "nhon": VANG, "bac": "#c9a765", "vai": "#7d2b32", "bat": "#c9a765", "hoa4": VANG, "gochoa": "#8a6d3a",
        "vongla": "#5d7360", "ren": "#fbf7ee", "dapnoi": "#f6efe7", "luon": "#fbf4ea", "duongban": "#f5f3ee", "instax": "#fdfcf9", "instaxv": "#191817"}  # mau vien khi nguoi dung chua chon, cac hinh khac la trang
 
 
@@ -96,7 +96,7 @@ def _duong(dang, x0, y0, x1, y1, r=0, lui=0):
         a, b, c, d, r = x0 - lui, y0 - lui, x1 + lui, y1 + lui, r + lui
         g = round(math.degrees(math.asin(lui / r)))
         return _cung(a, b, r, r, 90 - g, g) + _cung(c, b, r, r, 180 - g, 90 + g) + _cung(c, d, r, r, 270 - g, 180 + g) + _cung(a, d, r, r, 360 - g, 270 + g)
-    if r > 0 and dang != "chi":
+    if r > 0 and dang not in ("chi", "chidoi"):
         return _cung(x0 + r, y0 + r, r, r, 180, 270) + _cung(x1 - r, y0 + r, r, r, 270, 360) + _cung(x1 - r, y1 - r, r, r, 0, 90) + _cung(x0 + r, y1 - r, r, r, 90, 180)
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
@@ -105,7 +105,7 @@ def _khung_chi(im, dang, w, h, cho, mau):
     """Anh va mot duong chi chay song song quanh anh, giua hai cai la khoang trong suot. Me day co them mot chi manh ben ngoai."""
     canh, da = min(w, h), lambda d, s, ds, f: d.polygon([(x * s, y * s) for x, y in ds], fill=f)
     day, r = max(1, cho[0] - round(NGOAI[dang] * canh)), .1 * canh
-    vong = [(0, max(1, day / 3)), (cho[0] - .022 * canh - day, day)] if dang == "meday" else [(0, day)]
+    vong = [(0, max(1, day / 3)), (cho[0] - .022 * canh - day, day)] if dang == "meday" else [(0, max(1, day * .6)), (.024 * canh, day)] if dang == "chidoi" else [(0, day)]
 
     def chi(d, s):
         for le, t in vong:
