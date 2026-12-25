@@ -22,6 +22,7 @@ import chu
 import gop_y
 import hoa
 import lop
+import luoi
 import mau_rieng
 import ngay_le
 import tach
@@ -218,7 +219,7 @@ class Phien:
             self.bao(L("Building layout", "Đang dàn trang"), 0, 0)
             trang, ds = viec.xep(dung, loai, kho, d["sat_mep"], self.cd, *((goc.trang, goc.tab) if goc else ()))
             self.sp = self.ban[ten] = SimpleNamespace(ten=ten, nhan={k: d[k] for k in ("mang", "nen_tang", "kho", "loai", "sat_mep")}, trang=trang, ds=ds, dung=dung,
-                                                      loai=loai, kho=kho, cd=dict(self.cd), tab={a["ten"]: a["tab"] for a in dung}, cat=dict(goc.cat) if goc else {}, den=dict(goc.den) if goc else {}, tach=set(goc.tach) if goc else set(), vo=goc and goc.vo)
+                                                      loai=loai, kho=kho, cd=dict(self.cd), tab={a["ten"]: a["tab"] for a in dung}, cat=dict(goc.cat) if goc else {}, den=dict(goc.den) if goc else {}, tach=set(goc.tach) if goc else set(), vo=goc and goc.vo, luoi=goc and goc.luoi)
             self.dat_lai_lop(goc.trang if goc else [])
             return "dan"
         self.chay(lam)
@@ -278,7 +279,7 @@ class Phien:
                 o[i]["so"] = so_anh
             return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat), "nen": k.get("nen", ""), "chu": self.chu_trang(k)}
 
-        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "vo": L(*chu.LOAI_VO[self.sp.vo["k"]]) if self.sp.vo else "", "phong": dt.PHONG, "hinh": {"ngoai": dt.hinh.NGOAI, "chi": dt.hinh.CHI, "phim": dt.hinh.PHIM, "deu": dt.hinh.VIEN_DEU}, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
+        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "vo": L(*chu.LOAI_VO[self.sp.vo["k"]]) if self.sp.vo else "", "luoi": L(*luoi.KIEU[self.sp.luoi["k"]]) if self.sp.luoi else "", "phong": dt.PHONG, "hinh": {"ngoai": dt.hinh.NGOAI, "chi": dt.hinh.CHI, "phim": dt.hinh.PHIM, "deu": dt.hinh.VIEN_DEU}, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
 
     def chu_trang(self, k):
         """Phan chu cua trang de giao dien hien trong bang, None neu khong phai trang chu."""
@@ -712,6 +713,9 @@ class Phien:
                         self.bao(L("Album Cover", "Bìa album"), 0, 0)
                         a = self.anh_vo(sp, sp.vo)
                         can += len(vo.xuat(sp.vo, sp.kho, sp.cd, a, tam / "cover", a and sp.den.get(a["ten"], "")))
+                    if sp.luoi:
+                        self.bao(L("Instagram Grid", "Grid Instagram"), 0, 0)
+                        can += len(luoi.xuat(self.day_luoi(sp, sp.luoi), {a["ten"]: a for a in self.kq["anh"]}, sp.den, tam / "grid"))
                     tv.thay_ban_xuat(du_an, sp.ten, tam)
                 finally:
                     shutil.rmtree(tam, ignore_errors=True)
@@ -777,7 +781,7 @@ class Phien:
             "tay": [so[a["ten"]] for a in anh if a["tab_tay"]], "nghi": {so[a["ten"]]: a["nghi"] for a in anh if a["nghi"]},
             "chon": [so[anh[i]["ten"]] for i in sorted(d["chon"])], "cu": d["cu"], "buoc": d["buoc"], "dang_mo": self.sp.ten if self.sp else "",
             "san_pham": {t: dict(sp.nhan, tab=theo_tab(sp.tab), bo_cuc=[[k["id"], [so[a["ten"]] for a in nhom], tab] + ([dt.ta_o(k), k["trang"], *([k["chu"]] if k.get("chu") else [])] if k["id"] == dt.TU else []) for k, nhom, tab in sp.trang],
-                                      cat={so[n]: c for n, c in sp.cat.items() if n in so}, den={so[n]: c for n, c in sp.den.items() if n in so}, tach=sorted(so[n] for n in sp.tach if n in so), nen=[k.get("nen", "") for k, _, _ in sp.trang], vo=sp.vo and {**sp.vo, "anh": so.get(sp.vo["anh"])})
+                                      cat={so[n]: c for n, c in sp.cat.items() if n in so}, den={so[n]: c for n, c in sp.den.items() if n in so}, tach=sorted(so[n] for n in sp.tach if n in so), nen=[k.get("nen", "") for k, _, _ in sp.trang], vo=sp.vo and {**sp.vo, "anh": so.get(sp.vo["anh"])}, luoi=sp.luoi and {**sp.luoi, "o": [so.get(t) for t in sp.luoi["o"]]})
                          for t, sp in self.ban.items()}}))
 
     # ---------- hoan tac ----------
@@ -897,7 +901,8 @@ class Phien:
                                cat={theo_so[int(i)]["ten"]: c for i, c in s.get("cat", {}).items() if int(i) in theo_so},
                                den={theo_so[int(i)]["ten"]: c for i, c in s.get("den", {}).items() if int(i) in theo_so},
                                tach={theo_so[i]["ten"] for i in s.get("tach", []) if i in theo_so},
-                               vo=s.get("vo") and vo.sach({**s["vo"], "anh": theo_so.get(s["vo"]["anh"], {}).get("ten")}))
+                               vo=s.get("vo") and vo.sach({**s["vo"], "anh": theo_so.get(s["vo"]["anh"], {}).get("ten")}),
+                               luoi=s.get("luoi") and luoi.sach({**s["luoi"], "o": [theo_so.get(i, {}).get("ten") for i in s["luoi"]["o"]]}))
 
     def mo_du_an(self, d):
         """Mo file save: doc lai anh (nhanh, vi da nho ket qua phan tich) roi dua ve dung cho dang lam."""
@@ -994,6 +999,10 @@ class Phien:
         """Anh kem gop y: file nguoi dung chon, hoac chup chinh cua so nay."""
         return {"anh": gop_y.nen(d["file"]) if d.get("file") else gop_y.chup(self.cua_so)}
 
+    def ten_cap(self):
+        """Ten hai nguoi: da go o trang chu nao thi lay o do, vi ten du an da bo dau."""
+        return next((" ".join(t.split()) for sp in self.ban.values() for k, _, _ in sp.trang if k.get("chu") and (t := k["chu"]["d"].get("ten.chinh", "")).strip()), self.so["ten"])
+
     # ---------- bia album ----------
     def anh_vo(self, sp, v):
         """Anh tren bia: anh nguoi dung chon, khong thi app chon trong cac anh cua album."""
@@ -1007,7 +1016,7 @@ class Phien:
         sp, anh = self.sp, self.kq["anh"]
         if "v" in d:
             sp.vo = d["v"] and vo.sach({**d["v"], "anh": None if d["v"]["anh"] is None else anh[d["v"]["anh"]]["ten"]})
-        v = sp.vo or {**vo.MAC_DINH, "ten": self.so["ten"], "ngay": ".".join(reversed(self.so["ngay"].split("-")))}
+        v = sp.vo or {**vo.MAC_DINH, "ten": self.ten_cap(), "ngay": ".".join(reversed(self.so["ngay"].split("-")))}
         so, a = {x["ten"]: i for i, x in enumerate(anh)}, self.anh_vo(sp, v)
         return {"co": bool(sp.vo), "v": {**v, "anh": so.get(v["anh"])}, "tl": sp.kho["w"] / sp.kho["h"], "tu": a and so[a["ten"]], "font": chu.cac_font("vo", v["k"]), "anh": sorted(so[x["ten"]] for x in sp.dung),
                 "can": vo.canh_bao(v, dt.mm(sp.kho["w"] * 10), dt.mm(sp.kho["h"] * 10), dt.mm(v["gap"] if v["k"] == "b7" else sp.cd["bleed_mm"]), a),
@@ -1022,6 +1031,36 @@ class Phien:
         ra = BytesIO()
         with self.nghen:
             vo.ve(v, sp.kho["w"] * tl, sp.kho["h"] * tl, a, a and sp.den.get(a["ten"], "")).save(ra, "JPEG", quality=88)
+        return ra.getvalue()
+
+    # ---------- grid Instagram ----------
+    def day_luoi(self, sp, v):
+        """v voi moi o deu co anh. O trong thi app chon trong cac anh cua san pham."""
+        import canh
+        co = {a["ten"] for a in self.kq["anh"]}
+        khoa = luoi.hang(sp.dung, canh.TAB)
+        if v["k"] == "g3" and not any(v["chu"]):
+            v = {**v, "chu": [self.ten_cap(), *(L(canh.TAB[t], canh.TEN_VI[t]) for t in khoa[1:])]}
+        return luoi.day({**v, "o": [t if t in co else None for t in v["o"]]}, sp.dung, khoa)
+
+    def doc_luoi(self, d):
+        """Lua chon cua giao dien, anh ghi bang so thu tu."""
+        return luoi.sach({**d, "o": [None if i is None else self.kq["anh"][i]["ten"] for i in d.get("o") or []]})
+
+    def grid(self, d):
+        """d["v"]: lua chon moi, None la bo grid. Khong co "v" thi chi hoi."""
+        sp, anh = self.sp, self.kq["anh"]
+        if "v" in d:
+            sp.luoi = d["v"] and self.day_luoi(sp, self.doc_luoi(d["v"]))
+        v = self.day_luoi(sp, sp.luoi or luoi.sach({}))
+        so = {x["ten"]: i for i, x in enumerate(anh)}
+        return {"co": bool(sp.luoi), "v": {**v, "o": [so.get(t) for t in v["o"]]}, "font": chu.cac_font("luoi", "sang"), "anh": sorted(so[x["ten"]] for x in sp.dung), "can": luoi.canh_bao(v, {a["ten"]: a for a in anh}), "loai": [(k, L(*t)) for k, t in luoi.KIEU.items()]}
+
+    def hinh_grid(self, w, d):
+        """Hinh chin bai de xem trong hop thoai, w: be ngang mot bai."""
+        ra = BytesIO()
+        with self.nghen:
+            luoi.ghep(luoi.ve(self.day_luoi(self.sp, self.doc_luoi(json.loads(d))), {a["ten"]: a for a in self.kq["anh"]}, self.sp.den, min(w, 540))).save(ra, "JPEG", quality=88)
         return ra.getvalue()
 
     def so_lieu(self, d):
@@ -1085,7 +1124,7 @@ class Phien:
 
 
 P = Phien()
-API = {"dau": P.dau, "bia-album": P.bia_album, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "ai-noi": P.ai_noi, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
+API = {"dau": P.dau, "bia-album": P.bia_album, "grid": P.grid, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "ai-noi": P.ai_noi, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
        "doi-khung": P.doi_khung, "mau": P.mau, "mau-toi": P.mau_toi, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
        "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "den": P.den, "tach": P.bat_tach, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "goi-y-cau": P.goi_y_cau, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "chup": P.chup, "so-lieu": P.so_lieu, "gop-y": P.gop_y, "mo-gop-y": P.mo_gop_y, "tien-do": P.tien_do}
 
@@ -1123,6 +1162,8 @@ class May(BaseHTTPRequestHandler):
                 ra = BytesIO()
                 hoa.hinh_nho(v).save(ra, "JPEG", quality=88)
                 return self.tra(200, "image/jpeg", ra.getvalue(), True)
+            if loai == "grid":
+                return self.tra(200, "image/jpeg", P.hinh_grid(int(i), v), True)
             if loai == "vo":
                 return self.tra(200, "image/jpeg", P.hinh_vo(int(i), v), True)
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
