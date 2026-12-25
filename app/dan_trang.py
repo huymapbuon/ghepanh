@@ -72,11 +72,14 @@ def nap_khung(loai, kho, cd):
 
 
 def _tranh(cac_o, mep, W):
-    """Mat khong duoc roi vao gay, mep slide hoac duoi anh khac. vao: huong nhin vao trong trang, 0 la o nam giua."""
+    """Mat khong duoc roi vao gay, mep slide hoac duoi anh khac. vao: huong nhin vao trong trang, 0 la o nam giua.
+    nen: o lam nen, co anh khac nam tron ben tren."""
     for i, o in enumerate(cac_o):
         o["tranh"] = mep + [q["hop"] for q in cac_o[i + 1:]]
         lech = (o["hop"][0] + o["hop"][2]) / 2 / W - .5
         o["vao"] = 0 if abs(lech) < .08 else -1 if lech > 0 else 1
+        h = o["hop"]
+        o["nen"] = any(h[0] <= q["hop"][0] and h[1] <= q["hop"][1] and q["hop"][2] <= h[2] and q["hop"][3] <= h[3] for q in cac_o[i + 1:])
 
 
 # ---------- khung nguoi dung tu sua ----------
@@ -344,6 +347,11 @@ def gan(nhom, khung):
                 if (bac(o[x]["tl"]) == bac(o[y]["tl"]) and o[x]["dt"] > .85 * o[y]["dt"]
                         and nhin_ra(a[x], o[y]) + nhin_ra(a[y], o[x]) < nhin_ra(a[x], o[x]) + nhin_ra(a[y], o[y])):
                     o[x], o[y] = o[y], o[x]
+    for i, q in enumerate(o):  # anh nam duoi anh khac nen la anh decor: doi sang anh khong co mat nguoi, dang gan voi o nhat
+        decor = [j for j, x in enumerate(a) if not x["mat"] and not o[j].get("nen")]
+        if q.get("nen") and a[i]["mat"] and decor:
+            j = min(decor, key=lambda j: abs(math.log(a[j]["tl"] / q["tl"])))
+            a[i], a[j] = a[j], a[i]
     return list(zip(a, o))
 
 
@@ -391,7 +399,7 @@ def xep(anh, ds, loai):
                         break
                     ma = (a["ten"], id(o))
                     if ma not in nho:
-                        nho[ma] = cat_anh(a, o)[0] + .35 * nhin_ra(a, o)
+                        nho[ma] = cat_anh(a, o)[0] + .35 * nhin_ra(a, o) + (.5 if o["nen"] and a["mat"] else 0)
                     c += nho[ma]
                 if tot[i] is None or c < tot[i][0]:
                     tot[i] = (c, duong + [(k, (i - n, i))])
