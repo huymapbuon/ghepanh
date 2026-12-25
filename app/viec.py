@@ -264,7 +264,7 @@ def xep(dung, loai, kho, sat_mep, cd, trang_cu=(), tab_cu=None):
         if k["id"] == dt.TU:  # khung tu sua: giu hinh dang theo ti le trang
             k = dt.doi_co(k, nen) if nen else k
         if all(a["ten"] in giu for a in nhom) and (k["id"] in theo_ma or k["id"] == dt.TU and nen):
-            cu.append((theo_ma.get(k["id"], k), nhom, tab))
+            cu.append((dt.giu_nen(theo_ma.get(k["id"], k), k), nhom, tab))
         elif vua := dt.con_lai(k, nhom, lambda a: a["ten"] in giu, ds):
             cu.append((*vua, tab))
     da_xep = {a["ten"] for _, nhom, _ in cu for a in nhom}

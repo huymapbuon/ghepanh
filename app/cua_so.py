@@ -261,7 +261,7 @@ class Phien:
 
     def ma_bo_cuc(self, k, nhom):
         """Ma theo noi dung: bo cuc khong doi thi trinh duyet dung lai anh xem truoc da tai."""
-        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"], o.get("mau"), o.get("dang"), o.get("rieng")) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"]), self.sp.den.get(a["ten"])) for a in nhom], k.get("chu"), viec.NGU)).encode()))
+        return str(zlib.crc32(repr((self.lan, k["W"], k["H"], k.get("nen") or self.sp.cd["nen"], [(o["hop"], o["anh"], o["xoay"], o["bong"], o.get("mau"), o.get("dang"), o.get("rieng")) for o in k["o"]], [(a["ten"], self.sp.cat.get(a["ten"]), self.sp.den.get(a["ten"])) for a in nhom], k.get("chu"), viec.NGU)).encode()))
 
     def bo_cuc(self, _):
         import dan_trang as dt
@@ -275,7 +275,7 @@ class Phien:
                   "vien": dt.vien_o(k, q), "kieu": {**dt.kieu_o(k, q), "den": dt.den_o(a, q, self.sp.den)}} for a, q in zip(nhom, k["o"])]
             for so_anh, i in enumerate(dt._thu_tu_doc(k), 1):  # so hien tren anh khi trang co cho can xem lai
                 o[i]["so"] = so_anh
-            return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat), "chu": self.chu_trang(k)}
+            return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat), "nen": k.get("nen", ""), "chu": self.chu_trang(k)}
 
         return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "phong": dt.PHONG, "hinh": {"ngoai": dt.hinh.NGOAI, "chi": dt.hinh.CHI, "phim": dt.hinh.PHIM, "deu": dt.hinh.VIEN_DEU}, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
 
@@ -474,7 +474,7 @@ class Phien:
 
     def sua_trang(self, d):
         """Nguoi dung sua bo cuc. d["viec"]: mau (dat khung mau d["khung"]), mau-toi (mau rieng d["id"]), them, bot (o d["s"]), chia (o d["s"], d["ngang"]),
-        dang (hinh dang d["dang"] cho o d["s"]), hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), tha (them khung d["h"] cho anh d["anh"]),
+        nen (nen rieng d["nen"] cua trang, rong la dung nen chung), dang (hinh dang d["dang"] cho o d["s"]), hinh (cac o co hinh dang moi d["o"]), vien (d["day"], d["pola"], d["mau"] cho d["cho"]: o, trang, het), tha (them khung d["h"] cho anh d["anh"]),
         kieu (kieu da chep d["kieu"] cho o d["s"] hoac ca trang khi d["cho"] la trang), phong (phong cach d["phong"] cho d["cho"]: trang, het),
         chu (trang chu, xem trang_chu), lop (anh o d["s"] vao mau chong lop d["loai"]), them-trang, trang-trang, xoa-trang, doi-cho (d["toi"])."""
         import dan_trang as dt
@@ -485,7 +485,7 @@ class Phien:
         chon_o = d.get("s", 0)
         if v == "mau":
             moi = next(q for q in sp.ds if q["id"] == d["khung"])
-            trang[i] = (moi, dt._dat_doc(dt.doc_anh(k, nhom), moi), tab)
+            trang[i] = (dt.giu_nen(moi, k), dt._dat_doc(dt.doc_anh(k, nhom), moi), tab)
         elif v == "mau-toi":
             q = next((q for q in mau_rieng.doc(self.noi_mau()) if q["id"] == d["id"]), None)
             if not q or len(q["o"]) != k["n"]:
@@ -497,6 +497,10 @@ class Phien:
         elif v == "chia":
             moi = self.con_trong(nhom, tab)[0]
             trang[i] = (dt.chia_o(k, chon_o, d["ngang"]), nhom[:chon_o + 1] + [moi] + nhom[chon_o + 1:], tab)
+        elif v == "nen":
+            if d["nen"] and not hoa.hop_le(d["nen"]):
+                raise viec.Loi(f"Unknown background: {d['nen']}")
+            trang[i] = (dict(k, nen=d["nen"]), nhom, tab)
         elif v == "dang":
             trang[i] = (dt.doi_dang(k, chon_o, d["dang"]), nhom, tab)
         elif v == "bot":
@@ -768,7 +772,7 @@ class Phien:
             "tay": [so[a["ten"]] for a in anh if a["tab_tay"]], "nghi": {so[a["ten"]]: a["nghi"] for a in anh if a["nghi"]},
             "chon": [so[anh[i]["ten"]] for i in sorted(d["chon"])], "cu": d["cu"], "buoc": d["buoc"], "dang_mo": self.sp.ten if self.sp else "",
             "san_pham": {t: dict(sp.nhan, tab=theo_tab(sp.tab), bo_cuc=[[k["id"], [so[a["ten"]] for a in nhom], tab] + ([dt.ta_o(k), k["trang"], *([k["chu"]] if k.get("chu") else [])] if k["id"] == dt.TU else []) for k, nhom, tab in sp.trang],
-                                      cat={so[n]: c for n, c in sp.cat.items() if n in so}, den={so[n]: c for n, c in sp.den.items() if n in so}, tach=sorted(so[n] for n in sp.tach if n in so))
+                                      cat={so[n]: c for n, c in sp.cat.items() if n in so}, den={so[n]: c for n, c in sp.den.items() if n in so}, tach=sorted(so[n] for n in sp.tach if n in so), nen=[k.get("nen", "") for k, _, _ in sp.trang])
                          for t, sp in self.ban.items()}}))
 
     # ---------- hoan tac ----------
@@ -862,11 +866,13 @@ class Phien:
         kho = viec.tim_kho(s["mang"], s["nen_tang"], s["kho"])
         ds = dt.nap_khung(s["loai"], kho, dict(self.cd, sat_mep=s["sat_mep"]))
         ma, trang = {k["id"]: k for k in ds}, []
-        for khung, cac_so, tab, *hinh in s["bo_cuc"]:
+        for (khung, cac_so, tab, *hinh), nen in zip(s["bo_cuc"], s.get("nen") or [""] * len(s["bo_cuc"])):
             k, nhom = ma.get(khung), [theo_so.get(i) for i in cac_so]
             if hinh:  # khung nguoi dung tu sua: hinh dang, so trang
                 goc = dt.khung_nen({"trang": hinh[1]}, ds)  # khong co: album tung bi mo nham thanh trang don
                 k = goc and dt.khung_rieng(goc, hinh[0], hinh[2] if len(hinh) > 2 else None)
+            if k and nen:
+                k = dict(k, nen=nen)
             if k and k["n"] == len(nhom) and all(nhom):
                 trang.append((k, nhom, tab))
                 continue
@@ -874,7 +880,7 @@ class Phien:
                 vua = dt.con_lai(k, nhom, lambda a: True, ds)
             else:
                 con = [a for a in nhom if a]
-                vua = con and dt.khung_vua({"trang": ds[0]["trang"]}, con, ds)
+                vua = con and dt.khung_vua({"trang": ds[0]["trang"], "nen": nen}, con, ds)
             if vua:
                 trang.append((*vua, tab))
         if not trang:

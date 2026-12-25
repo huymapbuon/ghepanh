@@ -152,3 +152,28 @@ def test_album_ban_1_0_da_mo_sai_roi_luu_de(anh, tmp_path):
     assert {k["trang"] for k, _, _ in q.sp.trang} == {2}
     ten = lambda s: [sorted(a["ten"] for a in nhom) for _, nhom, _ in s.trang]
     assert ten(q.sp) == ten(sp)
+
+
+def test_nen_rieng_cua_trang_di_theo_trang(anh, tmp_path):
+    """Dat nen rieng cho mot trang: doi mau bo cuc, them bot anh, doi le, luu va mo lai deu con; trang khac dung nen chung."""
+    nen = "sen " + " ".join(dt.hoa.DS["sen"]["bo"][0])
+    p = dung(anh, tmp_path, BAI)
+    cac = lambda p: [k.get("nen", "") for k, _, _ in p.sp.trang]
+    n = len(p.sp.trang)
+    p.sua_trang({"viec": "nen", "i": 1, "nen": nen})
+    dung_cho = [nen if i == 1 else "" for i in range(n)]
+    assert cac(p) == dung_cho
+    p.doi_khung({"i": 1, "toi": True})
+    p.sua_trang({"viec": "mau", "i": 1, "khung": p.mau({"i": 1})["ds"][0]["id"]})
+    p.sua_trang({"viec": "bot", "i": 1, "s": 0})
+    p.sua_trang({"viec": "them", "i": 1})
+    assert cac(p) == dung_cho
+    p.cai_dat({"khoa": "le_mm", "gia_tri": "9"})
+    p.cap_nhat(p.sp)
+    assert cac(p) == dung_cho
+    q = mo(anh, luu(p))
+    assert cac(q) == dung_cho and not any("nen" in k for k in q.sp.ds)
+    q.sua_trang({"viec": "nen", "i": 1, "nen": ""})
+    assert not any(cac(q))
+    with pytest.raises(viec.Loi):
+        q.sua_trang({"viec": "nen", "i": 1, "nen": "sen"})
