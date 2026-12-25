@@ -129,7 +129,7 @@ KIEU = {
         "p1": [A(*TOAN, lot=1), R(0, 27.5, 100, 38, nen=GIAY_AM, tren=True), *(A(x, 32, 27.5, 29) for x in (7, 36.2, 65.4)), C("ps.tua", 8, 6, 84, 16, GV, 12.8, KEM_AM, "c", "m", lh=1.1, anh=True)],
         "p2": [A(*TOAN, lot=1), R(7, 6, 86, 88, nen=GIAY_AM, tren=True), A(25, 23, 50, 50), C("ten.chinh", 13, 11.5, 74, 4, BV, 3.7, can="c", doc="m", hoa=True, gian=.22), C("ten.phu", 13, 16.5, 74, 3, BV, 2.3, can="c", doc="m", gian=.04),
                C("ps.tua", 12, 76, 76, 13, GV, 7.8, DO_GACH, "c", "m", lh=1.1)],
-        "p3": [*(A(*o, 37.4, xoay=24) for o in ((-76, -37, 55), (-20.1, -37, 40.5), (21.3, -37, 55), (-76, 1.4, 52), (-23.1, 1.4, 52.5), (30.3, 1.4, 46))),
+        "p3": [*(A(*o, 37.4, xoay=24) for o in ((-57, -37, 45), (-11.4, -37, 38.4), (27.6, -37, 46), (-74.5, 1.4, 45), (-28.9, 1.4, 42), (13.7, 1.4, 43))),
                C("ps.tua", 64, 80, 32, 15, PFI, 8.9, doc="b", lh=1.08), C("ten.chinh", 7, 6, 45, 2.6, BV, 2.3, hoa=True, gian=.04), C("ten.phu", 7, 8.8, 45, 2.6, BV, 2.3, gian=.04)],
         "p4": [*(A(9 + 29 * i, 17 + 25.5 * j, 24, 21.5) for j in range(3) for i in range(3)), C("ps.tua", 9, 3.5, 58, 11, MC, 10, doc="m", lh=1.1), C("ten.phu", 68, 10.5, 23, 3, BV, 2.3, can="r", doc="m", gian=.04)],
         "p5": [A(*TOAN, lot=2), A(14, 14, 72, 34.5), A(14, 49.2, 72, 34.5), C("ps.tua", 10, 41, 80, 15.5, GV, 14.3, TRANG_, "c", "m", lh=1.1, anh=True), C("ten.chinh", 14, 86.5, 72, 3, BV, 2.3, "#dddddd", "c", "m", hoa=True, gian=.04), C("ten.phu", 14, 89.7, 72, 3, BV, 2.3, "#dddddd", "c", "m", gian=.04)],

@@ -5,6 +5,7 @@ from PIL import Image, ImageStat
 from test_mo_lai import ALBUM, BAI, CAROUSEL, anh, dung, luu, mo  # noqa: F401  (nap truoc: dat duong dan toi app)
 import chu
 import dan_trang as dt
+import phan_tich
 
 LOAI = list(chu.cac_loai("phong-su"))
 O = {"p1": 4, "p2": 2, "p3": 6, "p4": 9, "p5": 3, "p6": 7}
@@ -132,3 +133,32 @@ def test_ngay_du_an_tu_dien_ca_khi_mau_truoc_khong_co_ngay(bai):
     doi(bai, 0, "p1", **{"ps.tua": "Hẹn", "ten.chinh": "Lan & Huy"})
     d = doi(bai, 0, "p2")[0]["chu"]["d"]
     assert (d["ten.chinh"], d["ten.phu"]) == ("Lan & Huy", "24.12.2026")
+
+
+def test_dai_cheo_khong_cat_mat_du_moi_anh_deu_co_mat(bai):
+    """Moi o cua dai cheo deu phai du rong ben trong trang: anh co mat o giua thi o nao cung dat duoc."""
+    for a in bai.kq["anh"]:
+        a["mat"] = [{"hop": [.4, .3, .55, .5], "huong": 0}]
+    k, nhom, _ = doi(bai, 0, "p3")
+    assert [dt.cat_anh(a, o)[2] for a, o in zip(nhom, k["o"])] == [0] * 6
+
+
+def test_nguoi_quay_lung_cung_duoc_giu_dau():
+    """So do that cua Apple Vision tren mot anh chu re quay lung, co dau cui mat; app chi thay mot khuon mat nham rat nho o goc."""
+    than = [[.108, .260, .410, .757], [.380, .389, .675, .703]]
+    nham = [{"hop": [.941, .738, .960, .756], "huong": 0}]
+    dau = phan_tich.dau_khuat(than, nham)
+    assert [h[1] for h in dau] == [.260, .389]
+    a = {"tl": .757, "w": 4000, "mat": nham, "tam": None}
+    o = {"anh": [0, 0, 1000, 800], "tl": 1.25, "tranh": []}
+    assert dt.cat_anh(a, o)[1][1] > .3 and not dt.cat_anh(a, o)[2]  # truoc day: cat mat dau ma khong bao
+    x = dt.cat_anh(dict(a, dau=dau), o)
+    assert x[1][1] <= .26 and not x[2]
+
+
+def test_nguoi_da_thay_mat_thi_khong_tinh_dau_lan_nua():
+    assert phan_tich.dau_khuat([[.04, .12, .77, 1]], [{"hop": [.43, .23, .79, .46]}]) == []
+
+
+def test_nguoi_quay_lung_khong_phai_anh_decor():
+    assert dt.co_nguoi({"mat": [], "dau": [[.1, .2, .4, .4]]}) and not dt.co_nguoi({"mat": []})
