@@ -270,7 +270,7 @@ class Phien:
                 o[i]["so"] = so_anh
             return {"tu": k["id"] == dt.TU, "tl": k["W"] / k["H"], "khe": [k["khe"] / k["W"], k["khe"] / k["H"]], "trang": k["trang"], "tab": tab, "ma": self.ma_bo_cuc(k, nhom), "o": o, "can": dt.canh_bao(k, nhom, self.sp.loai, self.sp.cat), "chu": self.chu_trang(k)}
 
-        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "phong": dt.PHONG, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
+        return {"ten": self.sp.ten, "san_pham": [{"ten": t, "so": len(sp.trang)} for t, sp in self.ban.items()], "loai": self.sp.loai, "phong": dt.PHONG, "hinh": {"ngoai": dt.hinh.NGOAI, "chi": dt.hinh.CHI, "phim": dt.hinh.PHIM, "deu": dt.hinh.VIEN_DEU}, "chon": sorted(so[a["ten"]] for a in self.sp.dung), "trang": [mot(*t) for t in self.sp.trang]}
 
     def chu_trang(self, k):
         """Phan chu cua trang de giao dien hien trong bang, None neu khong phai trang chu."""

@@ -87,8 +87,15 @@ TU = "custom"  # ma cua khung nguoi dung tu sua. Hinh dang luu bang ti le, xem t
 
 
 def _ngoai(h, dang):
-    """Phan trong suot ngoai giay cua hinh dang, px. Khong tinh vao do day vien."""
+    """Phan le co dinh cua hinh dang, px. Khong tinh vao do day vien."""
     return hinh.NGOAI.get(dang, 0) * min(h[2] - h[0], h[3] - h[1])
+
+
+def _le_phim(h, dang):
+    """Le cua khung phim: hai mep co lo phim rong hon, hai dau chi co vach giua hai khung."""
+    dai, ngang = (h[2] - h[0], h[3] - h[1]) if dang == "phim" else (h[3] - h[1], h[2] - h[0])
+    dau, lo = min(round(.022 * ngang), dai // 6), round(.185 * ngang)
+    return [dau, lo, dau, lo] if dang == "phim" else [lo, dau, lo, dau]
 
 
 def ta_o(k):
@@ -105,7 +112,7 @@ def khung_rieng(goc, qs, trang_chu=None):
     for q in qs:
         h = [round(q["h"][0] * W), round(q["h"][1] * H), round(q["h"][2] * W), round(q["h"][3] * H)]
         d = q.get("d", "")
-        v = [round(hinh.LE[d] * min(h[2] - h[0], h[3] - h[1]))] * 4 if d and not q.get("r") else [round(x * W + _ngoai(h, d)) for x in q["v"]]
+        v = _le_phim(h, d) if d in hinh.PHIM else [round(hinh.LE[d] * min(h[2] - h[0], h[3] - h[1]))] * 4 if d and not q.get("r") else [round(x * W + _ngoai(h, d)) for x in q["v"]]
         a = [h[0] + v[0], h[1] + v[1], h[2] - v[2], h[3] - v[3]]
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
@@ -142,7 +149,8 @@ def khung_nen(k, ds):
 def chia_o(k, s, ngang):
     """Chia o s lam hai, o moi nam ngay sau. ngang: hai o canh nhau; khong thi tren duoi."""
     qs = ta_o(k)
-    h, khe = qs[s]["h"], k["khe"] / (k["W"] if ngang else k["H"])
+    noi = k["o"][s].get("dang") == ("phim" if ngang else "phimd")  # hai khung phim noi nhau thi lien mot dai
+    h, khe = qs[s]["h"], 0 if noi else k["khe"] / (k["W"] if ngang else k["H"])
     i = 0 if ngang else 1
     giua = (h[i] + h[i + 2]) / 2
     a, b = list(h), list(h)
@@ -154,11 +162,11 @@ def chia_o(k, s, ngang):
 def dat_vien(k, cac_s, day, pola, mau):
     """Dat vien cho cac o cac_s. day: ti le be ngang mot trang, 0 la khong vien. pola: canh duoi day gap ba. O nho thi vien tu mong lai de con cho cho anh."""
     qs = ta_o(k)
-    for s in cac_s:
+    for s in (s for s in cac_s if k["o"][s].get("dang") not in hinh.PHIM):
         x0, y0, x1, y1 = k["o"][s]["hop"]
         dang, canh = k["o"][s].get("dang", ""), min(x1 - x0, y1 - y0)
         v = round(min(day * k["W"] / k["trang"], .2 * canh)) / k["W"]
-        qs[s] = {**qs[s], "v": [v, v, v, 3 * v if pola and dang != "bau" else v], "m": "" if mau.lower() == "#ffffff" else mau, "r": int(bool(dang))}
+        qs[s] = {**qs[s], "v": [v, v, v, 3 * v if pola and dang not in hinh.VIEN_DEU else v], "m": "" if mau.lower() == "#ffffff" else mau, "r": int(bool(dang))}
     return khung_rieng(k, qs)
 
 
@@ -166,7 +174,7 @@ def vien_o(k, o):
     """Vien cua o de hien trong bang: [do day theo be ngang mot trang, Polaroid, mau]."""
     ngoai = _ngoai(o["hop"], o.get("dang", ""))
     v, day = max(0, o["vien"] - ngoai), o["hop"][3] - o["anh"][3] - ngoai
-    return [v / k["W"] * k["trang"], day > 1.5 * v + 1, o.get("mau") or "#ffffff"]
+    return [v / k["W"] * k["trang"], day > 1.5 * v + 1, o.get("mau") or not o.get("rieng") and hinh.MAU.get(o.get("dang")) or "#ffffff"]
 
 
 def kieu_o(k, o):
@@ -175,11 +183,22 @@ def kieu_o(k, o):
     return {"dang": dang, "vien": None if dang and not o.get("rieng") else vien_o(k, o), "bong": o["bong"]}
 
 
+def _hinh_moi(k, s, q, dang, bong):
+    """O q doi sang hinh dang moi, vien mac dinh. O tron thu ve hinh vuong. Chi mong mau trang chi thay duoc tren anh khac, nam tren nen giay thi dung mau vang."""
+    h = q["h"]
+    if dang == "tron":
+        x0, y0, x1, y1 = k["o"][s]["hop"]
+        a, b = min(x1 - x0, y1 - y0) / 2 / k["W"], min(x1 - x0, y1 - y0) / 2 / k["H"]
+        x, y = (h[0] + h[2]) / 2, (h[1] + h[3]) / 2
+        h = [round(v, 5) for v in (x - a, y - b, x + a, y + b)]
+    return {"h": h, "x": q["x"], "v": [0] * 4, "b": bong, "d": dang, **({"m": hinh.VANG} if dang == "chi" and loai_o(k)[s] == "chinh" else {})}
+
+
 def dat_kieu(k, kieu):
     """Dat kieu (nhu kieu_o) cho cac o: kieu = {so o: kieu}. Vi tri va goc xoay giu nguyen."""
     qs = ta_o(k)
     for s, m in kieu.items():
-        qs[s] = {**{c: qs[s][c] for c in "hx"}, "v": [0] * 4, "b": m["bong"], "d": m["dang"]}
+        qs[s] = _hinh_moi(k, s, qs[s], m["dang"], m["bong"])
     k = khung_rieng(k, qs)
     for s, m in kieu.items():
         if m["vien"]:
@@ -208,7 +227,7 @@ def loai_o(k):
 def doi_dang(k, s, dang):
     """Doi hinh dang o s: rong la chu nhat."""
     qs = ta_o(k)
-    qs[s] = {**{c: qs[s][c] for c in "hx"}, "v": [0] * 4, "b": int(dang in hinh.CO_BONG), "d": dang}
+    qs[s] = _hinh_moi(k, s, qs[s], dang, int(dang in hinh.CO_BONG))
     return khung_rieng(k, qs)
 
 
@@ -307,7 +326,7 @@ def cat_anh(a, o, tay=None):
             f = (max(0, m[0] - dx), max(0, m[1] - dy), min(1, m[2] + dx), min(1, m[3] + dy))
             px = (x0 + (f[0] - cx) / cw * (x1 - x0), y0 + (f[1] - cy) / ch * (y1 - y0),
                   x0 + (f[2] - cx) / cw * (x1 - x0), y0 + (f[3] - cy) / ch * (y1 - y0))
-            if _giao(f, (cx, cy, cx + cw, cy + ch)) < (f[2] - f[0]) * (f[3] - f[1]) * .97 or any(_giao(px, q) > 0 for q in o["tranh"]) or o.get("dang") == "bau" and hinh.lot_bau(o["anh"], px):
+            if _giao(f, (cx, cy, cx + cw, cy + ch)) < (f[2] - f[0]) * (f[3] - f[1]) * .97 or any(_giao(px, q) > 0 for q in o["tranh"]) or hinh.lot(o.get("dang"), o["anh"], px):
                 pham += n > .4 * max(nang)
                 hut += 1.5 * n
             # khoang tho: nua be ngang mat o hai ben va nua chieu cao phia tren, tru khi anh goc von da sat

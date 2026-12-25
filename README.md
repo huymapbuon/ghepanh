@@ -53,7 +53,7 @@ Logo ở màn hình mở và trên Dock tự đổi theo ngày lễ Việt Nam, 
 - **Vùng cắt:** kéo bên trong khung đang chọn, dùng thanh Zoom, Reset Crop để trả về.
 - **Mẫu của tôi:** bố cục bạn tự chỉnh được nhớ lại khi lưu hoặc xuất, hoặc khi bấm Save to My Layouts. Nhích chút ít thì vẫn là một mẫu. Mỗi mẫu là một file trong thư mục `My Layouts`, nằm cạnh các dự án (mặc định `Pictures/Twofold`). Cập nhật hay cài lại app không mất. Đổi máy thì chép cả thư mục Twofold.
 - **Viền:** chọn ảnh, chỉnh Width, Color, Even hoặc Polaroid ở mục Border. Width về 0 là bỏ viền. Kéo nút tròn ở mép trên của ảnh cũng đổi độ dày. Áp dụng được cho cả trang hoặc mọi trang.
-- **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc. Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
+- **Hình khung:** chọn khung rồi bấm một hình ở mục Shape: chữ nhật, bầu dục, tem, giấy xé, cài góc, bo góc, tròn, vòm, góc lõm, mề đay, chỉ mảnh, bo giấy Pháp, khoét bo, mép răng, phim 120, phim 35 mm ngang hoặc dọc. Với vòm, góc lõm, mề đay và chỉ mảnh, Width và Color ở mục Border là độ dày và màu của đường chỉ. Khung phim 35 mm chia ra thì thành một dải liền, kéo nút tròn là dời cả dải (giữ ⌥ để dời một khung). Đổi sang mẫu bố cục khác thì các khung về lại chữ nhật.
 - **Đen trắng:** Soft (mềm), Bold (đậm, nhiều hạt), Warm (ngả ấm). Bấm Color hoặc phím B để về màu. **Apply to Whole Page** áp cho cả trang. Chỉ đổi trên bản ghép, ảnh gốc vẫn giữ màu.
 - **Xem lại ảnh màu:** khi ảnh đang đen trắng, nhấn giữ **Hold to See Color**, thả ra là về như cũ.
 - **Chép kiểu khung:** Copy Style (⌥⌘C) lấy hình khung, viền và đen trắng của khung đang chọn. Paste Style (⌥⌘V) dán vào khung khác, ở trang nào cũng được. Paste Style to Page dán cho cả trang.
