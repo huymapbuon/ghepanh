@@ -653,6 +653,12 @@ class Phien:
         con = [a for a in self.kq["anh"] if a["ten"] not in co]
         return {"anh": [so[a["ten"]] for a in canh.xep_thay(nhom[d["tu"][1]], con, nhom, tab)]}
 
+    def goi_y_cau(self, d):
+        """Cac cau goi y cho trang chu d["i"], giong d["giong"], loi mien Bac neu d["bac"]."""
+        import cau
+        k, _, tab = self.sp.trang[d["i"]]
+        return {"cau": cau.goi_y(k["chu"], d["giong"], d["bac"], tab) if k.get("chu") else []}
+
     def xuat(self, d):
         """Xuat cac san pham duoc chon vao thu muc du an."""
         import canh
@@ -1011,7 +1017,7 @@ class Phien:
 P = Phien()
 API = {"dau": P.dau, "cap-nhat": P.cap_nhat_tool, "cai-dat": P.cai_dat, "ai-noi": P.ai_noi, "kho": P.kho, "chon-thu-muc": P.chon_thu_muc, "loc": P.loc, "anh": P.anh, "dan": P.dan, "bo-cuc": P.bo_cuc,
        "doi-khung": P.doi_khung, "mau": P.mau, "mau-toi": P.mau_toi, "sua-trang": P.sua_trang, "luu": P.luu, "mo-du-an": P.mo_du_an, "chon-file": P.chon_file, "gan-day": P.gan_day, "sua-danh-sach": P.sua_danh_sach, "doi-ten": P.doi_ten, "chon-sp": P.chon_sp, "bo-sp": P.bo_sp,
-       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "den": P.den, "tach": P.bat_tach, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "chup": P.chup, "so-lieu": P.so_lieu, "gop-y": P.gop_y, "mo-gop-y": P.mo_gop_y, "tien-do": P.tien_do}
+       "lich-su": P.lich_su, "quay-lai": P.quay_lai, "doi-anh": P.doi_anh, "cat-tay": P.cat_tay, "den": P.den, "tach": P.bat_tach, "ghi-buoc": P.ghi_buoc, "hoan-tac": P.hoan_tac, "goi-y-thay": P.goi_y_thay, "goi-y-cau": P.goi_y_cau, "chuyen-tab": P.chuyen_tab, "xuat": P.xuat, "mo-ket-qua": P.mo_ket_qua, "dung": P.dung_lai, "chup": P.chup, "so-lieu": P.so_lieu, "gop-y": P.gop_y, "mo-gop-y": P.mo_gop_y, "tien-do": P.tien_do}
 
 
 class May(BaseHTTPRequestHandler):

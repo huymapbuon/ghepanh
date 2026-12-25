@@ -10,6 +10,7 @@ from pathlib import Path
 
 os.environ.setdefault("GHEPANH_HOME", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+import cau
 import chu
 
 CAU = json.loads((Path(chu.__file__).parent / "cau_chu.json").read_text(encoding="utf-8"))
@@ -48,3 +49,21 @@ def test_vua_trang():
             for s in ds:
                 co, dong, tren, duoi = chu._dan(h["font"], s.upper() if h["hoa"] else s, rong, cao, h["co"] / 100 * chu.MAU, h["lh"], h["gian"], h["cot"])
                 assert duoi - tren <= cao and co >= 1.8 / 100 * chu.MAU, (ten, loai, s, co)
+
+
+def test_goi_y_moi_trang():
+    """Trang chu nao (tru trang ten) cung co it nhat 5 cau moi giong, va chi dien vao truong co that cua trang do."""
+    for k in chu.KIEU:
+        for l in chu.cac_loai(k):
+            truong = {m for m, _, _ in chu.cac_truong(k, l)}
+            for giong in ("trang-trong", "di-dom"):
+                ds = cau.goi_y({"k": k, "l": l, "d": {}}, giong, True, "cuoi-tiec")
+                assert (len(ds) >= 5) == (l != "ten"), (k, l, giong, len(ds))
+                assert all(set(x["chu"]) <= truong for x in ds), (k, l)
+
+
+def test_ca_dao_ghi_nguon():
+    lay = lambda d: cau.goi_y({"k": "thoi-trang", "l": "loi", "d": d}, "trang-trong", False, "", 9999)
+    assert all(x["chu"].get("loi.phu") == x["nguon"] for x in lay({}) if x["nguon"])
+    assert all(x["chu"]["loi.phu"] == x["nguon"] for x in lay({"loi.phu": "Ca dao"}))  # doi sang cau khac thi bo nguon cu
+    assert not any("loi.phu" in x["chu"] for x in lay({"loi.phu": "Mẹ"}))  # nguoi dung da go thi khong ghi de
