@@ -235,11 +235,10 @@ dialog[open]::backdrop{opacity:1}
 #cai::backdrop,#ls::backdrop{background:#0005}
 #mo-uh{display:block;margin:12px auto 0;color:var(--phu);font-size:12px}#mo-uh:hover{color:var(--chu)}
 #gop{top:14px;right:136px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
-#gop.cho::after{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--chon);box-shadow:0 0 0 2px var(--kinh-dac)}
 #gy{border:0;border-radius:24px;padding:22px;width:500px;max-height:88vh;overflow-y:auto;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
 #gy::backdrop{background:#0005}#gy h2{font-size:17px;margin-bottom:12px}#gy h3{font-size:13px;margin:0 0 6px}#gy .muc{margin:16px 0 0}#gy ul{margin:6px 0 0;padding-left:18px;line-height:1.55}
 #gy textarea{display:block;width:100%;margin-top:14px;padding:9px 11px;border:0;border-radius:10px;background:var(--o);box-shadow:inset 0 0 0 1px var(--mo);color:var(--chu);font:inherit;line-height:1.45;resize:none}
-#gy .hang{margin-top:10px}#gy #gy-video{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gy pre{max-height:180px;overflow:auto;margin:8px 0 0;padding:10px;border-radius:10px;background:var(--o);font-size:11px;-webkit-user-select:text;user-select:text}
+#gy .hang{margin-top:10px}#gy-anh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#gy-anh div{position:relative;margin-top:10px}#gy-anh img{display:block;width:100%;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--mo)}#gy-anh button{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#000000b8;color:#fff;line-height:1}#gy pre{max-height:180px;overflow:auto;margin:8px 0 0;padding:10px;border-radius:10px;background:var(--o);font-size:11px;-webkit-user-select:text;user-select:text}
 #gy .chinh{margin-top:16px}#gy-gui{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#gy [hidden]{display:none}#dong-gy{display:block;margin:10px auto 0;color:var(--phu);font-size:12px}#dong-gy:hover{color:var(--chu)}
 #uh{text-align:center}#uh img{display:block;width:220px;height:220px;margin:14px auto 10px;border-radius:14px}#uh p{margin:0 0 12px;font-weight:600}#uh .hang{margin-bottom:16px}
 #ls,#da{border:0;border-radius:24px;padding:22px;width:460px;max-height:80vh;background:var(--kinh-dac);box-shadow:var(--bong),inset 0 1px 0 var(--sang)}
@@ -521,19 +520,17 @@ body.co-sua #khay{right:calc(var(--phai) + 30px)}
 <dialog id="gy"><div id="gy-soan"><h2 data-l="Góp ý">Feedback</h2>
   <div class="nho-gat"><div class="gat" id="gy-loai"><button data-v="kho" data-l="Gặp khó khăn">Something is hard</button><button data-v="them" data-l="Muốn thêm tính năng">I want a feature</button></div></div>
   <ul><li data-l="Bạn đang định làm gì?">What were you trying to do?</li><li data-l="Bạn bị kẹt ở đâu?">Where did you get stuck?</li><li data-l="Bạn mong app làm thế nào?">What did you expect the app to do?</li></ul>
-  <textarea id="gy-chu" rows="3" maxlength="4000" aria-label="Feedback" placeholder="Type here, or record your screen below." data-lp="Gõ ở đây, hoặc quay màn hình bên dưới."></textarea>
-  <div class="muc"><h3 data-l="Quay màn hình và giọng nói">Record your screen and voice</h3>
-    <p class="nhac" data-l="Video chỉ dùng để hiểu góp ý của bạn và cải thiện Twofold. Video sẽ thấy cả ảnh đang mở, nên hãy mở bộ ảnh bạn được phép chia sẻ.">The video is used only to understand your feedback and improve Twofold. It shows any photos on screen, so open a set you are allowed to share.</p>
-    <label class="tick"><input type="checkbox" id="gy-man"> <span data-l="Tôi đồng ý quay màn hình">I agree to record my screen</span></label>
-    <label class="tick"><input type="checkbox" id="gy-giong"> <span data-l="Tôi đồng ý thu giọng nói">I agree to record my voice</span></label>
-    <p class="nhac" id="gy-micro"></p>
-    <div class="hang"><button class="nut" id="gy-quay" data-l="Mở công cụ quay">Open Recorder</button><button class="nut" id="gy-gan" data-l="Gắn video…">Attach Video…</button><span class="nhac" id="gy-video" style="margin:0"></span></div></div>
+  <textarea id="gy-chu" rows="3" maxlength="4000" aria-label="Feedback" placeholder="Describe it here." data-lp="Viết mô tả ở đây."></textarea>
+  <div class="muc"><h3 data-l="Ảnh màn hình">Screenshots</h3>
+    <p class="nhac" data-l="Ảnh chỉ dùng để hiểu góp ý của bạn và cải thiện Twofold. Ảnh chụp sẽ thấy cả ảnh đang mở, nên hãy mở bộ ảnh bạn được phép chia sẻ.">Used only to understand your feedback and improve Twofold. A screenshot shows any photos on screen, so open a set you are allowed to share.</p>
+    <div id="gy-anh"></div>
+    <div class="hang"><button class="nut" id="gy-chup" data-l="Chụp cửa sổ Twofold">Capture Twofold Window</button><button class="nut" id="gy-gan" data-l="Gắn ảnh…">Attach Image…</button></div></div>
   <div class="muc" id="gy-khoi-so"><h3 data-l="Số liệu về gu chọn ảnh">Photo taste numbers</h3>
     <label class="tick"><input type="checkbox" id="gy-so"> <span data-l="Tôi đồng ý kèm số liệu của dự án đang mở">I agree to include numbers from the open project</span></label>
     <p class="nhac" data-l="Gồm điểm app chấm và ảnh bạn tự thêm hoặc bỏ. Không có ảnh, tên file, tên dự án, giờ chụp.">Ratings, and which photos you added or removed. No photos, file names, project names or times.</p>
     <details><summary class="nhac" data-l="Xem số liệu">See the numbers</summary><pre id="gy-xem"></pre></details></div>
   <p class="loi" id="gy-tin"></p><button class="chinh" id="gy-luu" data-l="Tạo góp ý">Create Feedback</button></div>
-  <div id="gy-xong" hidden><h2 data-l="Đã tạo góp ý, chưa gửi">Feedback created, not sent yet</h2><p id="gy-gui"></p><p class="nhac" data-l="Twofold không tự gửi. Hãy xem lại video trước, thấy không ổn thì xóa thư mục này.">Twofold does not send it for you. Watch the video first, and delete the folder if anything looks wrong.</p><button class="chinh" id="gy-mo" data-l="Mở thư mục">Open Folder</button></div>
+  <div id="gy-xong" hidden><h2 data-l="Đã tạo góp ý, chưa gửi">Feedback created, not sent yet</h2><p id="gy-gui"></p><p class="nhac" data-l="Twofold không tự gửi. Hãy xem lại ảnh trước, thấy không ổn thì xóa thư mục này.">Twofold does not send it for you. Check the images first, and delete the folder if anything looks wrong.</p><button class="chinh" id="gy-mo" data-l="Mở thư mục">Open Folder</button></div>
   <button id="dong-gy" data-l="Đóng">Close</button></dialog>
 <dialog id="ls"><h2></h2><p class="nhac" id="ls-file" style="overflow-wrap:anywhere"></p>
   <label class="ten" for="ten-moc" style="margin-top:14px" data-l="Tên phiên bản">Version Name</label><div class="hang"><input type="text" id="ten-moc" spellcheck="false"><button class="nut" id="luu-moc" data-l="Lưu">Save</button></div><div id="ls-ds"></div>
@@ -1141,23 +1138,21 @@ $$("[data-cd]").forEach(e=>e.onchange=thu(async()=>{await luuCd(e.id,e.value);aw
 $("#logo_le").onchange=thu(e=>luuCd("logo_le",e.target.checked));
 $("#tung_trang").onchange=thu(async e=>{await luuCd("tung_trang",!!e.target.value);await xemKho();await doiKhuon()});
 $("#he-mau").onchange=thu(async e=>{const c=D.cd.icc;try{e.target.value?dienCd(await goi("chon-thu-muc",{khoa:"icc"})):await luuCd("icc","")}finally{dienCd(D);await xemKho();if(c!==D.cd.icc)await doiKhuon()}});
-/* ---- gop y: quay bang cong cu cua macOS, app chi gom file vao mot thu muc ---- */
-let gyVideo="",gyRa="";
+/* ---- gop y: mo ta va anh cua so, app chi gom file vao mot thu muc ---- */
+let gyAnh=[],gyRa="";
 const gyLoi=f=>async()=>{$("#gy-tin").textContent="";try{await f()}catch(e){$("#gy-tin").textContent=e.message}},gyGui=()=>({them:[...themTay],bo:[...boTay]});
-const veGy=()=>{const m=$("#gy-man").checked;$("#gy-giong").disabled=$("#gy-quay").disabled=$("#gy-gan").disabled=!m;if(!m){$("#gy-giong").checked=false;gyVideo=""}
-  $("#gy-micro").textContent=!m?"":$("#gy-giong").checked?L("In the recorder, click Options and choose your microphone, then click Record. Stop from the menu bar.","Trong công cụ quay, bấm Tùy chọn (Options), chọn micro của bạn rồi bấm Quay. Dừng ở thanh menu trên cùng."):L("In the recorder, keep the microphone set to None. Stop from the menu bar.","Trong công cụ quay, để micro là Không có (None). Dừng ở thanh menu trên cùng.");
-  $("#gy-video").textContent=gyVideo.split("/").pop()};
-$("#gop").onclick=()=>{$("#gop").classList.remove("cho");$("#gy-soan").hidden=false;$("#gy-xong").hidden=true;$("#gy-tin").textContent="";$("#gy-khoi-so").hidden=!A;if(!A)$("#gy-so").checked=false;$("#gy details").open=false;veGy();$("#gy").showModal()};
+const veGy=()=>{$("#gy-anh").replaceChildren(...gyAnh.map((a,i)=>el("div",{},el("img",{src:"data:image/jpeg;base64,"+a,alt:L("Screenshot ","Ảnh ")+(i+1)}),el("button",{textContent:"×","aria-label":L("Remove","Bỏ"),onclick:()=>{gyAnh.splice(i,1);veGy()}}))));
+  $("#gy-chup").disabled=$("#gy-gan").disabled=gyAnh.length>=D.gop_y_anh};
+$("#gop").onclick=()=>{$("#gy-soan").hidden=false;$("#gy-xong").hidden=true;$("#gy-tin").textContent="";$("#gy-khoi-so").hidden=!A;if(!A)$("#gy-so").checked=false;$("#gy details").open=false;veGy();$("#gy").showModal()};
 $("#dong-gy").onclick=()=>$("#gy").close();gat($("#gy-loai"),"kho");$("#gy-loai").onclick=e=>{const b=e.target.closest("button");if(b)gat($("#gy-loai"),b.dataset.v)};
-$("#gy-man").onchange=$("#gy-giong").onchange=veGy;
-$("#gy-quay").onclick=gyLoi(async()=>{await goi("quay");$("#gy").close();$("#gop").classList.add("cho");  /* dong hop thoai de nguoi dung thao tac trong app luc quay */
-  tin(L("Say what you were trying to do, where you got stuck, and what you expected.\nWhen you finish recording, click Feedback at the top to attach the video.","Hãy nói bạn đang định làm gì, bị kẹt ở đâu, mong app làm thế nào.\nQuay xong, bấm nút Góp ý ở góc trên để gắn video."),false)});
-$("#gy-gan").onclick=gyLoi(async()=>{gyVideo=(await goi("chon-file",{video:true})).file||gyVideo;veGy()});
+$("#gy-chup").onclick=gyLoi(async()=>{$("#gy").close();await new Promise(r=>setTimeout(r,350));  /* doi hop thoai tat han roi moi chup */
+  try{gyAnh.push((await goi("chup")).anh)}finally{veGy();$("#gy").showModal()}});
+$("#gy-gan").onclick=gyLoi(async()=>{const{file}=await goi("chon-file",{anh:true});if(file){gyAnh.push((await goi("chup",{file})).anh);veGy()}});
 $("#gy details").ontoggle=gyLoi(async()=>{if($("#gy details").open)$("#gy-xem").textContent=JSON.stringify(await goi("so-lieu",gyGui()),null,1)});
 $("#gy-luu").onclick=gyLoi(async()=>{$("#gy-luu").disabled=true;try{
-  gyRa=(await goi("gop-y",{...gyGui(),loai:$("#gy-loai [aria-pressed=true]").dataset.v,chu:$("#gy-chu").value,video:gyVideo,man_hinh:$("#gy-man").checked,giong:$("#gy-giong").checked,so_lieu:$("#gy-so").checked})).thu_muc;
-  $("#gy-chu").value="";for(const o of["man","giong","so"])$("#gy-"+o).checked=false;veGy();$("#gy-soan").hidden=true;$("#gy-xong").hidden=false;
-  $("#gy-gui").textContent=L(`Send the files in this folder to: ${D.noi_nhan}`,`Hãy gửi các file trong thư mục này tới: ${D.noi_nhan}`)}finally{$("#gy-luu").disabled=false}});
+  gyRa=(await goi("gop-y",{...gyGui(),loai:$("#gy-loai [aria-pressed=true]").dataset.v,chu:$("#gy-chu").value,anh:gyAnh,so_lieu:$("#gy-so").checked})).thu_muc;
+  $("#gy-chu").value="";$("#gy-so").checked=false;gyAnh=[];veGy();$("#gy-soan").hidden=true;$("#gy-xong").hidden=false;
+  $("#gy-gui").textContent=L(`Email the files in this folder to: ${D.noi_nhan}`,`Hãy gửi các file trong thư mục này qua email: ${D.noi_nhan}`)}finally{$("#gy-luu").disabled=false}});
 $("#gy-mo").onclick=gyLoi(()=>goi("mo-gop-y",{thu_muc:gyRa}));
 $("#banh").onclick=()=>{veBan();$("#tin-key").textContent="";$("#cai").showModal()};$("#dong-cai").onclick=()=>$("#cai").close();
 $("#mo-uh").onclick=()=>{$("#uh img").src=hinh("logo","ung-ho.webp");$("#chep-stk").textContent=L("Copy","Chép số");$("#uh").showModal()};$("#dong-uh").onclick=()=>$("#uh").close();
@@ -1229,8 +1224,8 @@ const HD=[
     [L("Move a project","Chuyển dự án"),L("Copy both the project folder and the photo folder to the other Mac, then click Open Project. If the photos are not found, click Locate.","Chép cả thư mục dự án và thư mục ảnh sang máy kia, rồi bấm Mở dự án. Không thấy ảnh thì bấm Chỉ vị trí.")],
     [L("Other AI services","Các AI khác"),L("Keys are saved on each Mac and are not part of a project. API use is billed separately from chat plans such as Claude Pro or ChatGPT Plus. Online services receive reduced copies of your photos.","Key lưu riêng trên từng máy, không nằm trong dự án. API tính tiền riêng, không gồm trong gói chat như Claude Pro hay ChatGPT Plus. Các hãng online nhận bản thu nhỏ của ảnh.")]]],
   [L("Feedback","Góp ý"),L("Tell us what is hard or missing. Twofold only makes a folder; you decide whether to send it.","Kể chỗ khó dùng hoặc tính năng bạn muốn có. Twofold chỉ tạo một thư mục, gửi hay không là do bạn."),[
-    [L("Record","Quay"),L("Click the speech bubble at the top, tick the boxes you agree to, then open the macOS recorder. Attach the video when you finish.","Bấm hình bong bóng thoại ở góc trên, đánh dấu những mục bạn đồng ý, rồi mở công cụ quay của macOS. Quay xong thì gắn video.")],
-    [L("Photos in the video","Ảnh trong video"),L("The video shows any photos on screen. Open a set you are allowed to share.","Video sẽ thấy cả ảnh đang mở. Hãy mở bộ ảnh bạn được phép chia sẻ.")],
+    [L("Describe and capture","Mô tả và chụp"),L("Go to the screen you want to show, click the speech bubble at the top, write a description and click Capture Twofold Window. Only the Twofold window is captured.","Mở màn hình bạn muốn cho xem, bấm hình bong bóng thoại ở góc trên, viết mô tả rồi bấm Chụp cửa sổ Twofold. App chỉ chụp cửa sổ Twofold.")],
+    [L("Photos in the screenshot","Ảnh trong ảnh chụp"),L("A screenshot shows any photos on screen. Open a set you are allowed to share.","Ảnh chụp sẽ thấy cả ảnh đang mở. Hãy mở bộ ảnh bạn được phép chia sẻ.")],
     [L("Where it is saved","Nơi lưu"),L("In the Feedback folder, next to your projects. Delete it any time.","Trong thư mục Feedback, cạnh các dự án. Muốn xóa lúc nào cũng được.")]]],
   [L("Shortcuts","Phím tắt"),"",[
     ["⌘Z / ⇧⌘Z",L("Undo / Redo","Hoàn tác / Làm lại")],["⌘S",L("Save","Lưu")],["Space",L("Loupe view (Library)","Xem phóng to (Thư viện)")],["1 – 4",L("Move to collection (Library)","Chuyển bộ sưu tập (Thư viện)")],

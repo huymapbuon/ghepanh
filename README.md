@@ -154,9 +154,9 @@ App kiểm từng file trong gói trước khi cài. Cài xong thì thoát (⌘Q
 
 ## Góp ý
 
-Bấm hình bong bóng thoại ở góc trên. Bạn gõ chữ, hoặc đồng ý quay màn hình và giọng nói rồi quay bằng công cụ có sẵn của macOS (⇧⌘5). Có thể kèm số liệu về gu chọn ảnh, không có ảnh hay tên file. App gom tất cả vào thư mục `Feedback` cạnh các dự án và **không tự gửi**; bạn xem lại rồi tự gửi.
+Bấm hình bong bóng thoại ở góc trên, viết mô tả, rồi bấm **Capture Twofold Window** để chụp cửa sổ app hoặc **Attach Image…** để gắn ảnh có sẵn (tối đa 5 ảnh). Có thể kèm số liệu về gu chọn ảnh, không có ảnh hay tên file. App gom tất cả vào thư mục `Feedback` cạnh các dự án và **không tự gửi**; bạn xem lại rồi tự gửi qua email.
 
-Video quay màn hình sẽ thấy cả ảnh đang mở, nên hãy dùng bộ ảnh bạn được phép chia sẻ.
+Ảnh chụp sẽ thấy cả ảnh đang mở, nên hãy dùng bộ ảnh bạn được phép chia sẻ.
 
 ## Gỡ
 
