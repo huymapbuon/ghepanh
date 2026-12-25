@@ -1,7 +1,8 @@
 """Kho cau goi y app/cau_chu.json: nhan dung, khong trung, font nao cung du chu.   python3 -m pytest tests
 
 Moi dong: c cau, bac ban mien Bac (bo, bat, tat), giong, loai (trang chu, nhu chu.LOAI), luc (thoi diem trong ngay), nguoi (ai noi),
-nhan (chu de rieng), nguon (ca dao, tuc ngu: phai ghi kem khi dung), that = 1 thi chi goi y khi dung voi dam cuoi do, khong tu dien."""
+nhan (chu de rieng), nguon (ca dao, tuc ngu: phai ghi kem khi dung), that = 1 thi chi goi y khi dung voi dam cuoi do, khong tu dien,
+tu = 1 thi app duoc tu dat vao trang (khong ke chi tiet nao co the sai voi anh)."""
 import json
 import os
 import sys
@@ -10,6 +11,8 @@ from pathlib import Path
 
 os.environ.setdefault("GHEPANH_HOME", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+import numpy as np
+
 import cau
 import chu
 
@@ -63,7 +66,41 @@ def test_goi_y_moi_trang():
 
 
 def test_ca_dao_ghi_nguon():
-    lay = lambda d: cau.goi_y({"k": "thoi-trang", "l": "loi", "d": d}, "trang-trong", False, "", 9999)
+    lay = lambda d: cau.goi_y({"k": "thoi-trang", "l": "loi", "d": d}, "trang-trong", False, "", n=9999)
     assert all(x["chu"].get("loi.phu") == x["nguon"] for x in lay({}) if x["nguon"])
     assert all(x["chu"]["loi.phu"] == x["nguon"] for x in lay({"loi.phu": "Ca dao"}))  # doi sang cau khac thi bo nguon cu
     assert not any("loi.phu" in x["chu"] for x in lay({"loi.phu": "Mẹ"}))  # nguoi dung da go thi khong ghi de
+
+
+def test_tu_dat():
+    """Moi loai trang deu dat san duoc mot cau an toan, dung thoi diem, khong lap, va khong dong toi chu nguoi dung da go hay da xoa."""
+    for k in chu.KIEU:
+        for l in chu.cac_loai(k):
+            for giong in ("trang-trong", "di-dom"):
+                c = cau.tu_dat({"k": k, "l": l, "d": {}}, giong, False, "le", set())
+                if giong == "trang-trong" or k != "lop":
+                    assert bool(c["d"]) == (l != "ten"), (k, l, giong)
+                assert c["d"] == c.get("tu", {})
+    dat = lambda c, luc="le", dung=(): cau.tu_dat(c, "trang-trong", False, luc, set(dung))
+    m = {m["c"]: m for m in CAU}
+    t = {"k": "thoi-trang", "l": "chu", "d": {}}
+    a = dat(t)
+    s = a["d"]["chu.chinh"]
+    assert m[s]["luc"] == "le" and m[s]["tu"] and "that" not in m[s]
+    assert dat(t, dung=[s])["d"]["chu.chinh"] != s
+    assert dat({**a, "k": "phong-su", "l": "p1"})["d"].keys() == {"ps.tua"}  # chua sua thi doi loai trang la dat lai, khong de lai cau cu
+    assert dat(a, "tiec")["d"] == a["d"]  # van hop thi giu nguyen cau dang co
+    for go in ("Chữ tôi gõ", ""):
+        b = dat({**a, "d": {"chu.chinh": go}})
+        assert b["d"] == {"chu.chinh": go} and "tu" not in b
+
+
+def test_thoi_diem():
+    """Anh giong han mot cau mo ta thi ra dung thoi diem do; khong giong cau nao, hoac khong co anh, thi la "chung"."""
+    mau = np.load(Path(cau.__file__).with_name("models") / "luc.npy")
+    assert set(mau[:, 0]) == set(range(len(cau.THOI_DIEM))) and set(cau.THOI_DIEM) <= LUC
+    for t, ten in enumerate(cau.THOI_DIEM):
+        v = mau[mau[:, 0] == t, 1:].mean(0)
+        assert cau.thoi_diem([{"v": v / np.linalg.norm(v)}], "") == ten
+    assert cau.thoi_diem([], "lam-le") == "chung"
+    assert cau.thoi_diem([{"v": -v}], "lam-le") == "chung"

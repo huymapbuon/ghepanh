@@ -53,6 +53,7 @@ class Phien:
         self.kq = None
         self.ban = {}  # {ten san pham: bo cuc cua no}, vi du Facebook va Album cung mot tiec
         self.sp = None  # san pham dang mo, la mot trong self.ban
+        self.giong_cau = "trang-trong", False  # (giong, loi mien Bac) cua cau tu dat, nhu nut Goi y cau luc moi mo
         self.f = self.so = None  # duong dan va noi dung file save dang mo
         self.buoc, self.o_buoc = [], -1  # cac trang thai de hoan tac va vi tri dang dung
         self.khoa_luu = threading.Lock()
@@ -391,6 +392,8 @@ class Phien:
                 raise viec.Loi(L("Turn on Cut Out Background first.", "Bật Tách nền trước."))
             self.tach_anh(a)
         c = {"k": "lop", "l": loai, "d": dict(cu["d"]) if len(nhom) == 1 or cu["k"] == "lop" else {}}
+        if c["d"] and "tu" in cu:
+            c["tu"] = cu["tu"]
         if len(nhom) == 1 or cu["k"] == "lop":
             nhom = [a] + [b for b in nhom if b is not a]
         else:
@@ -565,6 +568,8 @@ class Phien:
             if 0 <= j < len(cung):
                 trang[i], trang[cung[j]] = trang[cung[j]], trang[i]
                 i = cung[j]
+        if v == "lop" or v == "chu" and ("kieu" in d or "loai" in d):
+            self.dat_cau(trang, i)
         lop_cu, lop_moi = ({n[0]["ten"] for k, n, _ in ds if n and chu.lop(k)} for ds in (sp.trang, trang))
         for ten in lop_cu - lop_moi:  # ra khoi trang chong lop thi vung cat rieng cua no het nghia
             sp.cat.pop(ten, None)
@@ -572,12 +577,28 @@ class Phien:
         self.gom_anh()
         return dict(self.bo_cuc(d), o_trang=i)
 
+    def trong_canh(self, trang, i):
+        """Thoi diem trong ngay cuoi cua trang i, doc tu anh cua trang; trang khong anh thi theo trang ke cung tab."""
+        import cau
+        tab = trang[i][2]
+        return cau.thoi_diem(next((trang[j][1] for j in (i, i - 1, i + 1) if 0 <= j < len(trang) and trang[j][2] == tab and trang[j][1]), []), tab)
+
+    def dat_cau(self, trang, i):
+        """Dat san mot cau hop boi canh vao trang chu i. Kho cau chi co tieng Viet nen giao dien tieng Anh thi khong tu dat."""
+        import cau
+        import dan_trang as dt
+        k, nhom, tab = trang[i]
+        if viec.NGU != "vi" or not k.get("chu"):
+            return
+        da_dung = {s for j, (q, _, _) in enumerate(trang) if j != i and q.get("chu") for s in (*q["chu"]["d"].values(), " ".join(q["chu"].get("tu", {}).values()))}
+        trang[i] = (dt.khung_rieng(k, dt.ta_o(k), cau.tu_dat(k["chu"], *self.giong_cau, self.trong_canh(trang, i), da_dung)), nhom, tab)
+
     def trang_chu(self, k, nhom, tab, d):
         """Dat phong cach d["kieu"], loai trang d["loai"], chu d["chu"] = {truong: chu}, font d["font"] cho trang k. Cho nao khong gui thi giu nguyen.
         Doi kieu hoac loai thi dat lai cac o anh: dung lai anh cua trang, thieu thi lay anh chua dung, thua thi tra ve."""
         import dan_trang as dt
         cu = k.get("chu") or {"k": "", "l": "", "d": {}}
-        c = {"k": d.get("kieu", cu["k"]), "l": d.get("loai", cu["l"]), "d": dict(cu["d"])}
+        c = {"k": d.get("kieu", cu["k"]), "l": d.get("loai", cu["l"]), "d": dict(cu["d"]), **({"tu": cu["tu"]} if "tu" in cu else {})}
         if c["k"] in chu.KIEU and "loai" not in d and c["l"] not in chu.cac_loai(c["k"]):  # sang phong cach co loai trang khac: lay loai gan so anh dang co nhat, trang chu thi lay trang ten
             c["l"] = min(chu.LOAI_PS, key=lambda l: abs(len(chu.o_anh(k, c["k"], l)) - len(nhom))) if c["k"] == "phong-su" else "ten"
         if c["k"] not in chu.KIEU or c["l"] not in chu.cac_loai(c["k"]):
@@ -657,7 +678,8 @@ class Phien:
         """Cac cau goi y cho trang chu d["i"], giong d["giong"], loi mien Bac neu d["bac"]."""
         import cau
         k, _, tab = self.sp.trang[d["i"]]
-        return {"cau": cau.goi_y(k["chu"], d["giong"], d["bac"], tab) if k.get("chu") else []}
+        self.giong_cau = d["giong"], d["bac"]  # cau tu dat sau nay theo giong nguoi dung vua chon
+        return {"cau": cau.goi_y(k["chu"], *self.giong_cau, tab, self.trong_canh(self.sp.trang, d["i"])) if k.get("chu") else []}
 
     def xuat(self, d):
         """Xuat cac san pham duoc chon vao thu muc du an."""
