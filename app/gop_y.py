@@ -11,7 +11,7 @@ import viec
 from cap_nhat import SO
 from viec import L
 
-NOI_NHAN = ""  # dia chi nhan gop y, hien cong khai trong app. Rong thi app chi bao tu gui
+NOI_NHAN = "leonike1802@gmail.com"  # noi nhan gop y, hien cong khai trong app
 THU_MUC = "Feedback"
 DUOI_VIDEO = (".mov", ".mp4", ".m4v")
 LOAI = {"kho": ("Something is hard to do", "Gặp khó khăn"), "them": ("I want a feature", "Muốn thêm tính năng")}
