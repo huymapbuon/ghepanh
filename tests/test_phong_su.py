@@ -196,3 +196,18 @@ def test_nguoi_da_thay_mat_thi_khong_tinh_dau_lan_nua():
 
 def test_nguoi_quay_lung_khong_phai_anh_decor():
     assert dt.co_nguoi({"mat": [], "dau": [[.1, .2, .4, .4]]}) and not dt.co_nguoi({"mat": []})
+
+
+def test_nen_hoa_tiet(anh, tmp_path):
+    """Mau hoa tiet dat nen rieng cho trang, nguoi dung doi duoc, bo phong cach thi nen di theo. Chu luon doc duoc tren nen moi."""
+    p = dung(anh, tmp_path, BAI)
+    p.sua_trang({"viec": "chu", "i": 0, "kieu": "hoa-tiet", "loai": "d3d", "chu": {"ps.tua": "Ngày mình cưới"}})
+    assert p.sp.trang[0][0]["nen"] == chu.NEN_HT["d3d"]
+    p.sua_trang({"viec": "nen", "i": 0, "nen": "#ffffff"})
+    p.sua_trang({"viec": "chu", "i": 0, "chu": {"ps.tua": "Hôm ấy"}})
+    k, nhom, _ = p.sp.trang[0]
+    assert k["nen"] == "#ffffff"
+    khoi = [round(v) for v in chu._khoi(k, next(h for h in chu.cac_hinh(k["chu"]) if h["loai"] == "chu"))]
+    assert min(dt.ve(k, nhom, "#ffffff").crop(khoi).convert("L").tobytes()) < 80  # chu kem doi sang chu toi
+    p.sua_trang({"viec": "chu", "i": 0, "kieu": "phong-su", "loai": "p4"})
+    assert not p.sp.trang[0][0].get("nen")
