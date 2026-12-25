@@ -1008,7 +1008,7 @@ function veChu(t){
 const CAU={mo:false,giong:"trang-trong",mien:"nam",ds:[],tu:0,khoa:""};
 const khoaCau=c=>[oTrang,c.kieu,c.loai,CAU.giong,CAU.mien].join();
 function veCau(c){
-  const co=!!c&&c.truong.some(x=>!x.ma.startsWith("ten."));$("#mo-cau").hidden=!co;$("#cau").hidden=!co||!CAU.mo;$("#mo-cau").setAttribute("aria-expanded",CAU.mo);gat($("#cau-giong"),CAU.giong);gat($("#cau-mien"),CAU.mien);
+  const co=!!c&&c.truong.some(x=>x.ma==="ten.bai"||!x.ma.startsWith("ten."));$("#mo-cau").hidden=!co;$("#cau").hidden=!co||!CAU.mo;$("#mo-cau").setAttribute("aria-expanded",CAU.mo);gat($("#cau-giong"),CAU.giong);gat($("#cau-mien"),CAU.mien);
   if(co&&CAU.mo&&CAU.khoa!==khoaCau(c))napCau(c)}
 const napCau=thu(async c=>{const khoa=CAU.khoa=khoaCau(c),r=await goi("goi-y-cau",{i:oTrang,giong:CAU.giong,bac:CAU.mien==="bac"});if(khoa!==CAU.khoa)return;CAU.ds=r.cau;CAU.tu=0;veDsCau()});
 function veDsCau(){

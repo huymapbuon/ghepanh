@@ -582,7 +582,7 @@ class Phien:
             if 0 <= j < len(cung):
                 trang[i], trang[cung[j]] = trang[cung[j]], trang[i]
                 i = cung[j]
-        if v == "lop" or v == "chu" and ("kieu" in d or "loai" in d):
+        if v in ("lop", "trang-chu") or v == "chu" and ("kieu" in d or "loai" in d):
             self.dat_cau(trang, i)
         lop_cu, lop_moi = ({n[0]["ten"] for k, n, _ in ds if n and chu.lop(k)} for ds in (sp.trang, trang))
         for ten in lop_cu - lop_moi:  # ra khoi trang chong lop thi vung cat rieng cua no het nghia
@@ -628,7 +628,7 @@ class Phien:
         if "kieu" not in d and c["l"] == cu["l"]:  # chi go chu; bam lai dung phong cach dang dung thi dat lai tu dau
             return dt.khung_rieng(k, dt.ta_o(k), c), nhom
         if any(m.startswith("ten.") and m != "ten.chinh" and m not in c["d"] for m, _, _ in chu.cac_truong(c["k"], c["l"])):  # trang ten dau tien lay ngay cua du an, trang sau theo trang truoc
-            truoc = next((q["chu"]["d"] for q, _, _ in self.sp.trang if q.get("chu") and q["chu"]["d"].get("ten.chinh")), None)
+            truoc = next(({m: s for m, s in q["chu"]["d"].items() if m not in q["chu"].get("tu", {})} for q, _, _ in self.sp.trang if q.get("chu") and q["chu"]["d"].get("ten.chinh")), None)
             ngay = "" if not self.so["ngay"] else ".".join(self.so["ngay"].split("-")[::-1])
             c["d"] = {"ten.phu": ngay, "ten.so": ngay[:2], "ten.thang": ngay[3:5], **({"ten.dau": chu.dau(c["d"].get("ten.chinh") or (truoc or {}).get("ten.chinh", ""))} if c["l"] == "k10" else {}), **{m: s for m, s in (truoc or {}).items() if m.startswith("ten.")}, **c["d"]}
         rieng = {"khung-chu": chu.NEN_KC, "hoa-tiet": chu.NEN_HT}  # moi mau co nen rieng di kem, sau do doi nhu nen thuong
