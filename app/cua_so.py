@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlparse
 import cap_nhat as cn
 import chu
 import gop_y
+import hoa
 import lop
 import mau_rieng
 import ngay_le
@@ -96,7 +97,7 @@ class Phien:
         self.da_len = True
         cd = {k: v for k, v in self.cd.items() if not k.startswith("ai_")}
         f = tv.tim(cd["thu_muc_anh"])
-        return {"cd": cd, "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items() if m != "lop"], "loai": {m: [(l, L(*v)) for l, v in chu.cac_loai(m).items()] for m in chu.KIEU}, "hinh": {m: {l: chu.hinh_nho(m, l) for l in v} for m, v in chu.TAI_CHO.items()}, "lop": [(m, L(*v), m != "anh") for m, v in chu.LOAI_LOP.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
+        return {"cd": cd, "hoa": [dict(d, ten=L(d["ten"], d["vi"])) for d in hoa.DS.values()], "ai": self.ai(), "ts": viec.TS, "goi_y": viec.SO_BAI_GOI_Y, "chu": {"kieu": [(m, L(*v[0])) for m, v in chu.KIEU.items() if m != "lop"], "loai": {m: [(l, L(*v)) for l, v in chu.cac_loai(m).items()] for m in chu.KIEU}, "hinh": {m: {l: chu.hinh_nho(m, l) for l in v} for m, v in chu.TAI_CHO.items()}, "lop": [(m, L(*v), m != "anh") for m, v in chu.LOAI_LOP.items()]}, "moi_bai": viec.SO_ANH_TB, "noi_nhan": gop_y.NOI_NHAN, "gop_y_anh": gop_y.SO_ANH, "ban": {"so": cn.SO, "truoc": cn.truoc()}, "save": str(f or ""), "mo_ngay": self.mo_ngay,
                 "tiec": tv.goi_y_tiec(cd["thu_muc_anh"]) if cd["thu_muc_anh"] and Path(cd["thu_muc_anh"]).is_dir() else {"ten": "", "ngay": ""}}
 
     def ai(self):
@@ -1076,6 +1077,10 @@ class May(BaseHTTPRequestHandler):
             if loai in KHO_HINH:
                 p = {p.name: p for duoi in ("webp", "ttf") for p in KHO_HINH[loai].glob(f"*.{duoi}")}[i]
                 return self.tra(200, "font/ttf" if p.suffix == ".ttf" else "image/webp", p.read_bytes())
+            if loai == "nen" and hoa.hop_le(v):
+                ra = BytesIO()
+                hoa.hinh_nho(v).save(ra, "JPEG", quality=88)
+                return self.tra(200, "image/jpeg", ra.getvalue(), True)
             self.tra(200, "image/jpeg", P.hinh({"thu": "thu", "to": "to", "xem": "xem"}[loai], int(i), v), True)
         except (ValueError, KeyError, IndexError, TypeError, OSError):
             self.tra(404, "text/plain", b"")

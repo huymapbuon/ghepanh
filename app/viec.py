@@ -81,7 +81,8 @@ def sua_cd(cd, khoa, gia_tri):
             raise Loi(L(f"Enter a number between {thap} and {cao}.", f"Nhập số từ {thap} đến {cao}."))
         gia_tri = int(gia_tri)
     elif khoa == "nen":
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", gia_tri):
+        import hoa
+        if not hoa.hop_le(gia_tri):
             raise Loi(L("Use the #RRGGBB format, e.g. #FAF7F2.", "Mã màu dạng #RRGGBB, ví dụ #FAF7F2."))
     elif khoa in ("tung_trang", "logo_le", "da_tap"):
         gia_tri = bool(gia_tri)

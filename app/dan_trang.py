@@ -9,6 +9,7 @@ from PIL import Image, ImageCms, ImageFilter, ImageOps
 
 import chu
 import hinh
+import hoa
 import lop
 import tach
 from canh import TAB, lech_canh, lech_tong
@@ -601,7 +602,7 @@ def _nap_o(viec, chong=False):
 
 def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
     """den: {ten anh: kieu den trang}, xem hinh.DEN. nhap: ban xem truoc, hien chu mau o truong chua go."""
-    to = Image.new("RGB", (khung["W"], khung["H"]), nen)
+    to = hoa.nen_trang(nen, khung["W"], khung["H"], khung["trang"])
     if khung.get("chu"):
         chu.ve_nen(to, khung)
     viec = [(a, o, cat.get(a["ten"]), den_o(a, o, den), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
