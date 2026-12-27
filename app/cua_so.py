@@ -770,7 +770,7 @@ class Phien:
                 i = min(ung, key=lambda i: gia(a, i) - .5 * (not cho and cac_o[i] is lon))
                 cho[i] = a
                 con_o.remove(i)
-        con = trong[:24]
+        con = trong[:max(24, len(con_o))]
         if any(cac_o[i]["nen"] for i in con_o) and all(dt.co_nguoi(a) for a in con):
             con += [a for a in trong[24:] if not dt.co_nguoi(a)][:6]
         con += [a for a in cua if not any(a is b for b in cho.values())]

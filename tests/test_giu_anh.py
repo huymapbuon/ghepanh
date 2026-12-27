@@ -75,3 +75,17 @@ def test_khong_co_cho_cho_anh_thi_sang_loai_co_anh(anh, tmp_path):
 def test_phong_cach_doi_ca_anh_lon_lan_anh_nho(q):
     tron = {**dt._KHONG}
     assert q["chinh"] != tron and q["nho"] != tron
+
+
+def test_khung_nhieu_o_hon_so_anh_goi_y(tmp_path):
+    """Trang hoai co tren carousel 3 trang co 36 o, nhieu hon 24 anh goi y: khong duoc bao loi."""
+    from PIL import Image
+    nguon = tmp_path / "anh"
+    nguon.mkdir()
+    for i in range(45):
+        Image.effect_noise((75, 50), 60).resize((600, 400)).convert("RGB").save(nguon / f"a{i:02}.jpg")
+    p = dung(nguon, tmp_path, CAROUSEL)
+    k = dt.khung_nen({"trang": 3}, p.sp.ds)
+    p.sp.trang[:] = [(k, p.kq["anh"][:k["n"]], p.sp.trang[0][2])]
+    p.sua_trang({"viec": "hoai-co", "i": 0, "loai": "n23"})
+    assert len(set(ten(p))) == len(ten(p)) >= 24
