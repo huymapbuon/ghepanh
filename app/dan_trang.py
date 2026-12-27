@@ -194,7 +194,7 @@ def khung_rieng(goc, qs, trang_chu=None):
         if a[2] - a[0] < 8 or a[3] - a[1] < 8:
             raise Loi(L("The frame is too small.", "Khung quá nhỏ."))
         cac_o.append({"hop": h, "anh": a, "vien": min(v) if any(v) else 0, "xoay": q["x"], "bong": q["b"], "mau": q.get("m", ""), "dang": d, "rieng": q.get("r", 0), "lot": q.get("n", 0), "den": q.get("e", ""), "tl": (a[2] - a[0]) / (a[3] - a[1]), "dt": (a[2] - a[0]) * (a[3] - a[1]), **{b: q[a_] for a_, b in (("z", "z"), ("a", "an"), ("k", "khoa")) if a_ in q}})
-    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o), **{m: goc[m] for m in ("nen", "them") if goc.get(m)}}
+    k = {**{c: goc[c] for c in ("trang", "W", "H", "mep", "khe", "vung")}, "id": TU, "ten": TU, "goc": TU, "n": len(cac_o), "o": cac_o, "bong": any(o["bong"] for o in cac_o), **{m: goc[m] for m in ("nen", "them", "truoc") if goc.get(m)}}
     if trang_chu or goc.get("chu"):
         k["chu"] = trang_chu or goc["chu"]
     lop = [cac_o[int(m[1:])] for m in thu_tu(k) if m[0] == "a"]
@@ -293,12 +293,12 @@ def dat_kieu(k, kieu):
 # Phong cach cho ca du an. chinh: anh nen va anh xep canh nhau; nho: anh nam de len anh khac hoac dat nghieng. den: kieu den trang cua tung loai
 _KHONG = {"dang": "", "vien": [0, False, "#ffffff"], "bong": 0, "den": ""}
 PHONG = [{"id": m, "ten": en, "vi": vi, "chinh": {**_KHONG, **chinh}, "nho": {**_KHONG, **nho}} for m, en, vi, chinh, nho in (
-    ("toi-gian", "Clean", "Tối giản", {}, {"vien": [.01, False, "#ffffff"]}),
+    ("toi-gian", "Clean", "Tối giản", {"vien": [.01, False, "#ffffff"]}, {"vien": [.01, False, "#ffffff"]}),
     ("tap-chi", "Magazine", "Tạp chí", {"den": "dam"}, {"vien": [.006, False, "#ffffff"], "den": "dam"}),
     ("co-dien", "Classic", "Cổ điển", {"den": "mem"}, {"dang": "bau", "vien": [.01, False, "#ffffff"], "den": "mem"}),
     ("album-xua", "Old Album", "Album xưa", {"den": "am"}, {"dang": "goc", "vien": None, "bong": 1, "den": "am"}),
-    ("polaroid", "Polaroid", "Polaroid", {}, {"vien": [.018, True, "#ffffff"], "bong": 1}),
-    ("so-tay", "Scrapbook", "Sổ tay", {}, {"dang": "xe", "vien": None, "bong": 1, "den": "mem"}))]
+    ("polaroid", "Polaroid", "Polaroid", {"vien": [.018, True, "#ffffff"]}, {"vien": [.018, True, "#ffffff"], "bong": 1}),
+    ("so-tay", "Scrapbook", "Sổ tay", {"dang": "xe", "vien": None}, {"dang": "xe", "vien": None, "bong": 1, "den": "mem"}))]
 
 
 def loai_o(k):

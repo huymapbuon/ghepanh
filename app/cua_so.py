@@ -646,7 +646,7 @@ class Phien:
         elif v == "hoai-co":
             goc = dt.khung_nen(k, sp.ds)
             qs, den = hoai_co.cac_o(goc, d["loai"])
-            moi, nhom = self.chon_anh_cho(dict(dt.giu_nen(dt.khung_rieng(goc, qs), k), nen=hoai_co.MAU[d["loai"]][1]), nhom, tab)
+            moi, nhom = self.chon_anh_cho(dict(dt.giu_nen(dt.khung_rieng(goc, qs), k), nen=hoai_co.MAU[d["loai"]][1], **({"truoc": k["truoc"]} if k.get("truoc") else {})), nhom, tab, d.get("s"))
             trang[i] = (moi, nhom, tab)
             self.dat_cac_den(list(zip(nhom, den)))
         elif v == "lop":
@@ -712,8 +712,13 @@ class Phien:
             if not rong:
                 raise viec.Loi(L("This style needs two pages side by side.", "Phong cách này cần hai trang liền nhau."))
             k = dt.giu_nen(rong, k)
+        muon = (k.get("truoc") or {}).get("l") if "loai" not in d else None  # lan truoc phai sang loai khac de co cho cho anh: gio ve lai loai cu
+        if muon and "kieu" in d and c["k"] in chu.KIEU and muon in chu.cac_loai(c["k"]):
+            c["l"] = muon
         if c["k"] in chu.KIEU and "loai" not in d and c["l"] not in chu.cac_loai(c["k"]):  # sang phong cach co loai trang khac: lay loai gan so anh dang co nhat, trang chu thi lay trang ten
             c["l"] = min(chu.TAI_CHO[c["k"]], key=lambda l: abs(len(chu.o_anh(k, c["k"], l)) - len(nhom))) if c["k"] in chu.TAI_CHO else "ten"
+        if c["k"] in chu.KIEU and "loai" not in d and nhom and not chu.o_anh(k, c["k"], c["l"]) and (not c["d"].get(c["l"] + ".chinh") or c["l"] + ".chinh" in c.get("tu", {})):  # loai nay khong co cho cho anh, ma nguoi dung chua go chu vao: sang loai co anh
+            muon, c["l"] = c["l"], next((l for l in ("ten", "chu", "chuong", "loi") if chu.o_anh(k, c["k"], l)), c["l"])
         if c["k"] not in chu.KIEU or c["l"] not in chu.cac_loai(c["k"]):
             raise viec.Loi(f"Unknown text page: {c['k']} {c['l']}")
         c["d"].update({m: str(s)[:1200] for m, s in d.get("chu", {}).items()})
@@ -731,7 +736,10 @@ class Phien:
         rieng = {"khung-chu": chu.NEN_KC, "hoa-tiet": chu.NEN_HT}  # moi mau co nen rieng di kem, sau do doi nhu nen thuong
         if c["k"] in rieng or cu["k"] in rieng:
             k = dict(k, nen=rieng.get(c["k"], {}).get(c["l"], ""))
-        return self.chon_anh_cho(dt.khung_chu(k, c), nhom, tab)
+        moi, anh = self.chon_anh_cho(dt.khung_chu(k, c), nhom, tab, d.get("s"))
+        if muon and muon != c["l"]:
+            moi["truoc"]["l"] = muon
+        return moi, anh
 
     def giu_da_tach(self, k, c):
         """Doi mau thi chu da xoa cua mau hien lai, tru truong da tach thanh lop rieng: khong de mot cau nam hai cho."""
@@ -739,34 +747,52 @@ class Phien:
         if bo:
             c["bo"] = list(dict.fromkeys(bo))
 
-    def chon_anh_cho(self, moi, nhom, tab):
-        """Xep anh vao khung moi thay cho trang dang co nhom: dung lai anh cua trang, thieu thi lay anh chua dung, het anh thi bo cac o cuoi."""
+    def chon_anh_cho(self, moi, nhom, tab, giu=None):
+        """Xep anh vao khung moi thay cho trang dang co nhom. Anh cua trang luon duoc giu, anh so giu (dang chon) duoc xep truoc; thieu thi lay anh chua dung, het anh thi bo cac o cuoi.
+        Khung moi it o hon thi anh du ve dai anh. moi["truoc"] nho anh goc cua trang, de doi tiep sang khung nhieu o thi cac anh ay tro lai."""
         import dan_trang as dt
-        co = {a["ten"] for _, n, _ in self.sp.trang for a in n}
-        trong = self.con_trong(nhom, tab) if len(co) < len(self.kq["anh"]) else []
-        con = list(nhom) + trong[:24]
-        if any(o["nen"] for o in moi["o"]) and all(dt.co_nguoi(a) for a in con):  # anh nen can anh khong co mat nguoi
+        o_khac = {a["ten"] for _, n, _ in self.sp.trang if n is not nhom for a in n}
+        ten, nho = [a["ten"] for a in nhom], moi.pop("truoc", None)
+        goc = [a for t in nho["goc"] for a in self.kq["anh"] if a["ten"] == t and t not in o_khac] if nho and nho["co"] == ten else list(nhom)
+        if giu is not None and 0 <= giu < len(nhom):
+            goc = [nhom[giu]] + [a for a in goc if a is not nhom[giu]]
+        cua = goc + [a for a in nhom if not any(a is b for b in goc)]
+        dung = o_khac | {a["ten"] for a in cua}
+        trong = [a for a in self.con_trong(cua, tab) if a["ten"] not in dung] if len(dung) < len(self.kq["anh"]) else []
+        cac_o = moi["o"][:len(cua) + len(trong)]
+        lon = max((o for o in cac_o if not o["nen"]), key=lambda o: o["dt"], default=None)
+        cat = lambda a, i: dt.cat_anh(a, cac_o[i], self.sp.cat.get(a["ten"]))
+        gia = lambda a, i: cat(a, i)[0] + max(dt.lech_co(a, cac_o[i]), .7 * (cac_o[i] is lon and not dt.co_nguoi(a))) + 9 * (cac_o[i]["nen"] and dt.co_nguoi(a))  # o lon nhat danh cho anh co nguoi, anh nen khong co mat nguoi
+        cho, con_o = {}, list(range(len(cac_o)))
+        for a in cua:  # anh cua trang chon o truoc. Chi anh dau tien moi duoc lam nen khi co mat nguoi
+            ung = [i for i in con_o if not (cac_o[i]["nen"] and dt.co_nguoi(a))] or (con_o if not cho else [])
+            if ung:
+                i = min(ung, key=lambda i: gia(a, i) - .5 * (not cho and cac_o[i] is lon))
+                cho[i] = a
+                con_o.remove(i)
+        con = trong[:24]
+        if any(cac_o[i]["nen"] for i in con_o) and all(dt.co_nguoi(a) for a in con):
             con += [a for a in trong[24:] if not dt.co_nguoi(a)][:6]
-        anh, lon = [], max((o for o in moi["o"] if not o["nen"]), key=lambda o: o["dt"], default=None)
-        lech = lambda a, o: max(dt.lech_co(a, o), .7 * (o is lon and not dt.co_nguoi(a)))  # o lon nhat danh cho anh co nguoi
-        for o in moi["o"][:len(con)]:  # anh cua trang duoc uu tien; anh moi thi uu tien anh hop khung, khong bi chu de len mat
-            a = min(con, key=lambda a: dt.cat_anh(a, o, self.sp.cat.get(a["ten"]))[0] + lech(a, o) + (0 if any(a is b for b in nhom) else 1 + .03 * con.index(a)) + (9 if o["nen"] and dt.co_nguoi(a) else 0))
+        con += [a for a in cua if not any(a is b for b in cho.values())]
+        for i in con_o:  # o con trong: uu tien anh hop khung, khong bi chu de len mat
+            a = min(con, key=lambda a: gia(a, i) + .03 * con.index(a))
             con.remove(a)
-            anh.append(a)
-        pham = lambda a, i: dt.cat_anh(a, moi["o"][i], self.sp.cat.get(a["ten"]))[2]
-        for i in range(len(anh)):  # mat bi cat: doi cho voi o khac tren trang, khong duoc thi thay bang anh chua dung
+            cho[i] = a
+        anh = [cho[i] for i in range(len(cac_o))]
+        pham = lambda a, i: cat(a, i)[2]
+        for i in range(len(anh)):  # mat bi cat: doi cho voi o khac tren trang, khong duoc thi thay bang anh chua dung. Anh cua trang thi khong thay
             if not pham(anh[i], i):
                 continue
-            j = min((j for j in range(len(anh)) if j == i or not moi["o"][i]["nen"] and not moi["o"][j]["nen"]), key=lambda j: pham(anh[j], i) + pham(anh[i], j) - pham(anh[i], i) - pham(anh[j], j) if j != i else 0)
+            j = min((j for j in range(len(anh)) if j == i or not cac_o[i]["nen"] and not cac_o[j]["nen"]), key=lambda j: pham(anh[j], i) + pham(anh[i], j) - pham(anh[i], i) - pham(anh[j], j) if j != i else 0)
             if pham(anh[j], i) + pham(anh[i], j) < pham(anh[i], i) + pham(anh[j], j):
                 anh[i], anh[j] = anh[j], anh[i]
-            else:
-                m = next((m for m, a in enumerate(con) if not pham(a, i)), None)
+            elif not any(anh[i] is a for a in cua):
+                m = next((m for m, a in enumerate(con) if not pham(a, i) and not any(a is b for b in cua)), None)
                 if m is not None:
                     anh[i], con[m] = con[m], anh[i]
         if len(anh) < moi["n"]:  # het anh: bo cac o cuoi
             moi = dt.khung_rieng(moi, dt.ta_o(moi)[:len(anh)])
-        return moi, anh
+        return dict(moi, truoc={"co": [a["ten"] for a in anh], "goc": [a["ten"] for a in goc]}), anh
 
     def gom_anh(self):
         """Anh dang dung la nhung anh nam tren cac trang."""
