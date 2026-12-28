@@ -1,7 +1,8 @@
 """Chon khung cho tung nhom anh, tim vi tri cat giu mat nguoi, roi xuat file."""
 import json
 import math
-from collections import Counter
+import threading
+from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -290,15 +291,16 @@ def dat_kieu(k, kieu):
     return k
 
 
-# Phong cach cho ca du an. chinh: anh nen va anh xep canh nhau; nho: anh nam de len anh khac hoac dat nghieng. den: kieu den trang cua tung loai
+# Phong cach cho ca du an. Vien trang nao cung co bong, khong thi chim vao nen trang. chinh: anh nen va anh xep canh nhau; nho: anh nam de len anh khac hoac dat nghieng. den: kieu den trang cua tung loai
 _KHONG = {"dang": "", "vien": [0, False, "#ffffff"], "bong": 0, "den": ""}
 PHONG = [{"id": m, "ten": en, "vi": vi, "chinh": {**_KHONG, **chinh}, "nho": {**_KHONG, **nho}} for m, en, vi, chinh, nho in (
-    ("toi-gian", "Clean", "Tối giản", {"vien": [.01, False, "#ffffff"]}, {"vien": [.01, False, "#ffffff"]}),
+    ("tron", "Plain", "Để trơn", {}, {}),
+    ("toi-gian", "Clean", "Tối giản", {"vien": [.01, False, "#ffffff"], "bong": 1}, {"vien": [.01, False, "#ffffff"], "bong": 1}),
     ("tap-chi", "Magazine", "Tạp chí", {"den": "dam"}, {"vien": [.006, False, "#ffffff"], "den": "dam"}),
     ("co-dien", "Classic", "Cổ điển", {"den": "mem"}, {"dang": "bau", "vien": [.01, False, "#ffffff"], "den": "mem"}),
-    ("album-xua", "Old Album", "Album xưa", {"den": "am"}, {"dang": "goc", "vien": None, "bong": 1, "den": "am"}),
-    ("polaroid", "Polaroid", "Polaroid", {"vien": [.018, True, "#ffffff"]}, {"vien": [.018, True, "#ffffff"], "bong": 1}),
-    ("so-tay", "Scrapbook", "Sổ tay", {"dang": "xe", "vien": None}, {"dang": "xe", "vien": None, "bong": 1, "den": "mem"}))]
+    ("album-xua", "Old Album", "Album xưa", {"dang": "goc", "vien": None, "bong": 1, "den": "am"}, {"dang": "goc", "vien": None, "bong": 1, "den": "am"}),
+    ("polaroid", "Polaroid", "Polaroid", {"vien": [.018, True, "#ffffff"], "bong": 1}, {"vien": [.018, True, "#ffffff"], "bong": 1}),
+    ("so-tay", "Scrapbook", "Sổ tay", {"dang": "xe", "vien": None, "bong": 1}, {"dang": "xe", "vien": None, "bong": 1}))]
 
 
 def loai_o(k):
@@ -306,6 +308,42 @@ def loai_o(k):
     hop, lop = [o["hop"] for o in k["o"]], [int(m[1:]) for m in thu_tu(k) if m[0] == "a"]
     dt = lambda h: (h[2] - h[0]) * (h[3] - h[1])
     return ["nho" if o["xoay"] or any(_giao(h, hop[j]) > .03 * dt(h) for j in lop[:lop.index(i)]) else "chinh" for i, (o, h) in enumerate(zip(k["o"], hop))]
+
+
+def phong_cua(k, nhom=None, den=None):
+    """Phong cach ma moi khung cua trang dang theo, None neu trang da duoc chinh rieng. Khong co nhom thi bo qua den trang."""
+    gan = lambda a, b: (a is None) == (b is None) and (a is None or abs(a[0] - b[0]) < .002 and (a[0] < .002 or bool(a[1]) == bool(b[1]) and a[2].lower() == b[2].lower()))
+    kieu = [(l, kieu_o(k, o), den_o(a, o, den) if a else None) for l, o, a in zip(loai_o(k), k["o"], nhom or [None] * k["n"])]
+    return next((q for q in PHONG if kieu and all(m["dang"] == q[l]["dang"] and m["bong"] == q[l]["bong"] and d in (None, q[l]["den"]) and gan(m["vien"], q[l]["vien"]) for l, m, d in kieu)), None)
+
+
+def mau_cua(k, ds):
+    """Mau bo cuc ma cac khung cua trang con nam dung cho, ke ca khi da doi vien hay hinh khung. None neu nguoi dung da keo khung."""
+    ti = lambda q: [[o["hop"][i] / (q["H"] if i % 2 else q["W"]) for i in range(4)] + [o["xoay"] / 90] for o in q["o"]]
+    if k["id"] != TU:
+        return next((q for q in ds if q["id"] == k["id"]), None)
+    nay = ti(k)
+    return next((q for q in ds if q["n"] == k["n"] and q["trang"] == k["trang"] and k["n"] and all(abs(a - b) < .002 for x, y in zip(nay, ti(q)) for a, b in zip(x, y))), None)
+
+
+def giu_kieu(moi, cu):
+    """Doi bo cuc thi khung moi mang theo vien, hinh khung, bong cua khung cu: anh chinh theo anh chinh, anh nho theo anh nho. Khung cu de tron thi mau moi giu ve rieng cua no."""
+    if cu.get("chu") or not cu["o"] or not moi["o"]:
+        return moi
+    bo, theo, kieu = phong_cua(cu), {}, {}
+    for l, o in zip(loai_o(cu), cu["o"]):
+        theo.setdefault(l, kieu_o(cu, o))
+    for s, l in enumerate(loai_o(moi)):
+        m = bo[l] if bo else theo.get(l) or theo.get("chinh" if l == "nho" else "nho")
+        if m["dang"] or m["vien"][0] > .002:
+            kieu[s] = m
+    return dat_kieu(moi, kieu) if kieu else moi
+
+
+def mot_o(k, s):
+    """Trang chi con khung s, de ve rieng khung do."""
+    q = {m: v for m, v in ta_o(k)[s].items() if m not in "za"}
+    return khung_rieng({m: v for m, v in k.items() if m not in ("chu", "them", "truoc")}, [q])
 
 
 def doi_dang(k, s, dang):
@@ -618,9 +656,9 @@ def canh_bao(k, nhom, loai, cat={}):
         if pham:
             kq.append((i, mat))
         if loai == "album" and phong > 1.5:
-            kq.append((i, L(f"only {DPI / phong:.0f} ppi at this size", f"chỉ đạt {DPI / phong:.0f} ppi ở kích thước này")))
+            kq.append((i, L(f"a little small, may print blurry ({DPI / phong:.0f} ppi)", f"hình hơi nhỏ, in ra có thể bị mờ ({DPI / phong:.0f} ppi)")))
         elif loai != "album" and phong > 1.2:
-            kq.append((i, L(f"upscaled {phong:.1f}x", f"bị phóng lớn {phong:.1f} lần")))
+            kq.append((i, L(f"a little small, may look blurry ({phong:.1f}x)", f"hình hơi nhỏ, có thể bị mờ (phóng {phong:.1f} lần)")))
     return kq
 
 
@@ -629,12 +667,31 @@ def den_o(a, o, den):
     return den.get(a["ten"], o.get("den", ""))
 
 
+_nho, _khoa_nho = OrderedDict(), threading.Lock()  # anh da mo o co nho, giu lai de ve hinh xem thu cho nhanh. Chi trong bo nho
+
+
+def _mo_nho(path, can):
+    if max(can) > 900:
+        return mo_anh(path, can)
+    ma = path, path.stat().st_mtime_ns
+    with _khoa_nho:
+        im = _nho.pop(ma, None)
+    if im is None:
+        im = mo_anh(path, (900, 900))
+        im.thumbnail((1200, 1200))
+    with _khoa_nho:
+        _nho[ma] = im
+        while len(_nho) > 32:
+            _nho.popitem(last=False)
+    return im
+
+
 def _nap_o(viec, chong=False):
     """chong: tra them nguoi da tach (RGBA) cho trang chong lop."""
-    a, o, tay, den, hat = viec
+    a, o, tay, den, hat, nhap = (*viec, False)[:6]  # bia va grid khong co nhap
     c = cat_anh(a, o, tay)[1]
     x0, y0, x1, y1 = o["anh"]
-    im = mo_anh(a["path"], (round((x1 - x0) / (c[2] - c[0])), round((y1 - y0) / (c[3] - c[1]))))
+    im = (_mo_nho if nhap else mo_anh)(a["path"], (round((x1 - x0) / (c[2] - c[0])), round((y1 - y0) / (c[3] - c[1]))))
     w, h = im.size
     im = im.resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS, box=(c[0] * w, c[1] * h, c[2] * w, c[3] * h))
     t = tach.tach(a) if chong or den == "nen" else None
@@ -661,7 +718,7 @@ def ve(khung, nhom, nen, cat={}, den={}, nhap=False):
     if khung.get("chu"):
         chu.ve_nen(to, khung)
         goc = to.copy() if khung["chu"]["l"] == "k6" else None  # trang chua co anh, de khoet chu
-    viec = [(a, o, cat.get(a["ten"]), den_o(a, o, den), khung["H"] / 1350) for a, o in zip(nhom, khung["o"])]
+    viec = [(a, o, cat.get(a["ten"]), den_o(a, o, den), khung["H"] / 1350, nhap) for a, o in zip(nhom, khung["o"])]
     chong = bool(nhom and chu.lop(khung))
     if chong:  # anh dau tien nam trong cac lop chu, anh khac ve nhu thuong
         im, nguoi = _nap_o(viec[0], True)
