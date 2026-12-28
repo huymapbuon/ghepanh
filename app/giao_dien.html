@@ -796,13 +796,13 @@ const goiLuu=(moc,tu_dong=true)=>{clearTimeout(henLuu);if(!A||dang)return dangLu
   return dangLuu=dangLuu.catch(()=>0).then(()=>goi("luu",d)).then(k=>{if(k.luc)nhanThe(k)})};
 const trangThai=()=>({nhan:{...nhan(),kho_chon:$("#kho").value,so:G.so,so_bai:+$("#so-bai").value,gemini:$("#gemini").checked,bo:[...boTay],them:[...themTay]},chon:[...chon],cu,buoc});
 /* ---- hoan tac: moi thao tac la mot buoc, may chu giu cac buoc ---- */
-let henBuoc=0,dangLui=false;
+let henBuoc=0,dangLui=false,dangGhi=Promise.resolve(),viecSua=null;  /* dangGhi, viecSua: viec dang gui di. Hoan tac doi xong moi lui, khong thi lui qua mot buoc */
 const veLui=k=>{if("lui"in k){$("#lui").disabled=!k.lui;$("#toi-lai").disabled=!k.toi}};
-const ghiBuoc=async()=>{clearTimeout(henBuoc);henBuoc=0;if(A&&!dang)veLui(await goi("ghi-buoc",trangThai()))};
+const ghiBuoc=()=>{clearTimeout(henBuoc);henBuoc=0;return dangGhi=dangGhi.catch(()=>0).then(async()=>{if(A&&!dang)veLui(await goi("ghi-buoc",trangThai()))})};
 const henGhiBuoc=()=>{if(A&&!dang&&!dangLui){clearTimeout(henBuoc);henBuoc=setTimeout(()=>ghiBuoc().catch(()=>0),150)}};
 const hoanTac=thu(async toi=>{
-  if(!A||dang||dangLui)return;dangLui=true;
-  try{if(henBuoc)await ghiBuoc();const k=await goi("hoan-tac",{toi});if(!k.trang_thai)return;const t=tab,y=$("#vung").scrollTop,b=buoc,p=oTrang,s0=nhat&&+nhat.dataset.t===p?nhat.dataset.s:null;boNhac();await napLai(k,t);if(buoc===b){$("#vung").scrollTop=y;if(b===3){chonTrang(p);const o=s0!=null&&oTrang===p&&oTai(p,s0);if(o)await chonO(o)}}}
+  await viecSua;if(!A||dang||dangLui)return;dangLui=true;
+  try{if(henBuoc)await ghiBuoc();else await dangGhi.catch(()=>0);const k=await goi("hoan-tac",{toi});if(!k.trang_thai)return;const t=tab,y=$("#vung").scrollTop,b=buoc,p=oTrang,s0=nhat&&+nhat.dataset.t===p?nhat.dataset.s:null;boNhac();await napLai(k,t);if(buoc===b){$("#vung").scrollTop=y;if(b===3){chonTrang(p);const o=s0!=null&&oTrang===p&&oTai(p,s0);if(o)await chonO(o)}}}
   finally{dangLui=false}
   await ghiBuoc()});
 $("#lui").onclick=()=>hoanTac(false);$("#toi-lai").onclick=()=>hoanTac(true);
@@ -1134,7 +1134,7 @@ function vuaNut(b){doChu.font="18px "+b.style.fontFamily;const cho=b.clientWidth
 function guiChu(){clearTimeout(henChu);if(!choChu)return guiChu.cho;const d=choChu;choChu=null;
   return guiChu.cho=(guiChu.cho||Promise.resolve()).catch(()=>0).then(thu(async()=>{kiemCu();await veLai(await goi("sua-trang",{viec:"chu",...d}));veSua()}))}
 /* moi thao tac trong bang ben phai. giu: chon lai o nao sau khi ve */
-const sua=thu(async(d,giu)=>{try{kiemCu();const r=await goi("sua-trang",{i:oTrang,...d});await veLai(r);const xong=chonTrang(r.o_trang,/trang|doi-cho/.test(d.viec)),o=giu!=null&&oTai(r.o_trang,giu);if(o)await chonO(o);await xong;return true}catch(e){$$(".xem.keo-o").length&&veBc();throw e}});
+const sua=(d,giu)=>viecSua=suaTrang(d,giu),suaTrang=thu(async(d,giu)=>{try{kiemCu();const r=await goi("sua-trang",{i:oTrang,...d});await veLai(r);const xong=chonTrang(r.o_trang,/trang|doi-cho/.test(d.viec)),o=giu!=null&&oTai(r.o_trang,giu);if(o)await chonO(o);await xong;return true}catch(e){$$(".xem.keo-o").length&&veBc();throw e}});
 $("#them-anh").onclick=()=>sua({viec:"them"});$("#bot-anh").onclick=()=>sua({viec:"bot",s:nhat?+nhat.dataset.s:B.trang[oTrang].o.length-1});
 const boAnh=()=>nhat&&!oDang().khoa&&sua({viec:"bot",s:+nhat.dataset.s});$("#bo-anh").onclick=boAnh;
 $("#chia-doc").onclick=()=>nhat&&sua({viec:"chia",s:+nhat.dataset.s,ngang:true},+nhat.dataset.s);$("#chia-ngang").onclick=()=>nhat&&sua({viec:"chia",s:+nhat.dataset.s,ngang:false},+nhat.dataset.s);
