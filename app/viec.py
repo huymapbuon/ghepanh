@@ -89,8 +89,8 @@ def sua_cd(cd, khoa, gia_tri):
     elif khoa == "icc":
         kiem_icc(gia_tri)
     elif khoa in ("thu_muc_anh", "thu_muc_ra"):
-        gia_tri = str(Path(gia_tri.strip()).expanduser())
-        if not Path(gia_tri).is_dir():
+        gia_tri = str(Path(gia_tri.strip()).expanduser()) if gia_tri.strip() else MAC_DINH[khoa]  # xoa trong o thi ve mac dinh, khong thanh "."
+        if gia_tri and gia_tri != MAC_DINH[khoa] and not Path(gia_tri).is_dir():
             raise Loi(L(f"Folder not found: {gia_tri}", f"Không tìm thấy thư mục: {gia_tri}"))
     elif khoa == "ngon_ngu":
         gia_tri = NGU = "vi" if gia_tri == "vi" else "en"

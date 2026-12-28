@@ -71,7 +71,7 @@ def test_khong_co_cho_cho_anh_thi_sang_loai_co_anh(anh, tmp_path):
     assert p.sp.trang[0][0]["chu"]["l"] == "ten"
 
 
-@pytest.mark.parametrize("q", dt.PHONG, ids=lambda q: q["id"])
+@pytest.mark.parametrize("q", [q for q in dt.PHONG if q["id"] != "tron"], ids=lambda q: q["id"])
 def test_phong_cach_doi_ca_anh_lon_lan_anh_nho(q):
     tron = {**dt._KHONG}
     assert q["chinh"] != tron and q["nho"] != tron

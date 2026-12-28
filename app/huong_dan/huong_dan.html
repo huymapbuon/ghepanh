@@ -107,7 +107,7 @@ const BUOC_TAP=[
         if(!e.metaKey&&!e.target.closest(".tap-doi"))return{di(dx,dy){if(Math.hypot(dx,dy)>2)nhacTap(L("Drag the round handle at the bottom of the photo.","Kéo nút tròn ở mép dưới của ảnh."))}};
         nhacTap("");const v0=v;return{di(dx,dy){v=[[dx,0],[dy,1]].map(([d,i])=>Math.min(68,Math.max(0,v0[i]+d)));dat(nho,[...v,32,32])},tha(){if(Math.hypot(v[0]-v0[0],v[1]-v0[1])>3)xong()}}})}},
   {buoc:4,ten:L("Export when you are happy","Ưng ý thì xuất file"),
-    loi:L("Finished pages are saved in your project folder. Your original photos are never changed. Forgot something? The ? button at the top right explains every step.","Trang hoàn chỉnh được lưu trong thư mục dự án. Ảnh gốc không bao giờ bị sửa. Quên chỗ nào thì bấm nút ? ở góc trên bên phải."),
+    loi:L("Finished pages are saved in your project folder. Your original photos are never changed. Next, the app walks you through your first project.","Trang hoàn chỉnh được lưu trong thư mục dự án. Ảnh gốc không bao giờ bị sửa. Tiếp theo app sẽ chỉ từng nút để bạn tạo dự án đầu tiên."),
     lam:L("Click Export.","Bấm Xuất."),
     ve(xong){const cay=el("pre",{textContent:"2026-12-12_An-Binh\n    Export"});
       san.replaceChildren(el("div",{className:"tap-xuat"},el("label",{className:"tick"},el("input",{type:"checkbox",checked:true,disabled:true}),L("Facebook Post, 2 pages","Facebook Post, 2 trang")),cay,
@@ -129,10 +129,87 @@ function hoiNgu(){
     if(v===NGU)return veTap(0);
     $$(".tap-ngu button").forEach(b=>b.disabled=true);while(dang)await nghi(200);
     sessionStorage.tap=1;const o=$("#ngon_ngu");o.value=v;await o.onchange({target:o})}}))))}
-const dongTap=()=>{het=true;hop.close();san.replaceChildren();if(!xemLai)thu(()=>luuCd("da_tap",true))()};
+const dongTap=()=>{het=true;hop.close();san.replaceChildren();if(!xemLai){thu(()=>luuCd("da_tap",true))();batBai()}};
 $("#tap-tiep").onclick=()=>k<BUOC_TAP.length-1?veTap(k+1):dongTap();$("#tap-lui").onclick=()=>veTap(k-1);$("#tap-dong").onclick=dongTap;
 /* lan dau Esc khong thoat duoc. Nghe o window vi luc doi buoc con tro co the khong nam trong hop. Neu van bi dong som thi mo lai */
 addEventListener("keydown",e=>{if(e.key==="Escape"&&hop.open&&!xemLai)e.preventDefault()},true);hop.addEventListener("close",()=>{if(!xemLai&&!het)hop.showModal()});
+
+/* ---- lam theo tung buoc, ngay tren du an that. Moi buoc sang mot cho, lam xong thi tu qua buoc sau ----
+   b: man hinh. o: cho can bam. co: buoc nay co dung luc nay khong. dau: gia tri luc bat dau, doi khac di la xong. xong: dieu kien xong.
+   lui: phai lam lai buoc truoc. tiep: co nut Tiep. nhe: khong lam toi man hinh, de con thay trang */
+const hang=o=>$(o).closest(".muc"),trangNay=()=>B?.trang[oTrang],bang=()=>$("#sua");
+const BAI=[
+  {b:1,co:()=>!A,o:()=>hang("#nguon"),ten:L("Choose your photo folder","Chọn thư mục hình"),loi:L("Click Choose… and open the folder with the wedding photos. The app only reads them, it never changes them.","Bấm Chọn… rồi mở thư mục hình cưới. App chỉ đọc hình, không sửa hình gốc."),xong:()=>!!D.cd.thu_muc_anh},
+  {b:1,co:()=>!A,o:()=>hang("#ten-tiec"),ten:L("Name the project","Đặt tên cho dự án"),loi:L("Type the names of the couple, for example Nhan & Thu, and pick the wedding date.","Gõ tên hai bạn, ví dụ Nhân & Thu, rồi chọn ngày cưới."),tiep:true},
+  {b:1,co:()=>!A,o:()=>hang("#mang"),ten:L("What are you making?","Bạn muốn làm gì?"),loi:L("Social is for posts online. Album is for a printed book. Not sure? Leave it as it is.","Social là hình đăng lên mạng. Album là sách để in. Chưa biết thì cứ để nguyên."),tiep:true},
+  {b:1,o:()=>$("#tiep"),ten:L("Click the black button","Bấm nút màu đen"),loi:L("The app looks at every photo and picks the good ones for you. Many photos can take a few minutes.","App xem từng hình rồi chọn sẵn những hình đẹp. Nhiều hình thì đợi vài phút."),xong:()=>buoc!==1},
+  {b:2,o:()=>$("#vung .anh:not(.co)")||$("#vung .anh"),ten:L("Yellow border means picked","Viền vàng là hình được chọn"),loi:L("Click any photo to add it or take it out. Try it with this one.","Bấm vào hình nào cũng được, để thêm vào hoặc bỏ ra. Thử với hình này nhé."),dau:()=>[...chon].sort().join(),tiep:true},
+  {b:2,o:()=>$("#tiep"),ten:L("Make the pages","Để app dàn trang"),loi:L("Click the black button. The app puts the picked photos onto pages.","Bấm nút màu đen. App xếp những hình đã chọn vào các trang."),xong:()=>buoc!==2},
+  {b:3,co:()=>B.trang.length>1,o:()=>$("#ds-trang"),ten:L("Choose a page","Chọn một trang"),loi:L("These are all your pages. Click another one to open it.","Đây là các trang của bạn. Bấm một trang khác để mở."),dau:()=>oTrang},
+  {b:3,co:()=>trangNay()?.o.length,vao:()=>moThe("trang"),o:bang,nhe:true,ten:L("Choose a style for the page","Chọn kiểu cho trang"),loi:L("Hold the pointer on a style to preview it. Click the one you like.","Để chuột lên một kiểu để xem thử. Thích kiểu nào thì bấm kiểu đó."),dau:()=>oTrang+trangNay()?.ma},
+  {b:3,co:()=>trangNay()?.o.length,o:()=>$(".bc.dang .o"),nhe:true,ten:L("Click a photo on the page","Bấm vào một hình trên trang"),loi:L("The panel on the right then shows frames for that photo.","Bảng bên phải sẽ hiện các khung cho hình đó."),xong:()=>!!nhat},
+  {b:3,co:()=>trangNay()?.o.length,lui:()=>!nhat,o:bang,nhe:true,ten:L("Choose a frame for this photo","Chọn khung cho hình này"),loi:L("Each frame has a name and shows your photo inside it. Click one.","Khung nào cũng có tên và có hình của bạn bên trong. Bấm một khung."),dau:()=>trangNay()?.ma,tiep:true},
+  {b:3,o:()=>$("#them-chu"),nhe:true,ten:L("Add some text","Thêm chữ"),loi:L("Click Add Text.","Bấm nút Thêm chữ."),xong:()=>!!lopCua()?.t},
+  {b:3,lui:()=>!lopCua()?.t,o:()=>$("#tx-s"),nhe:true,ten:L("Type your words","Gõ chữ của bạn"),loi:L("Type the couple's names here. Drag the text on the page to put it somewhere else.","Gõ tên hai bạn vào ô này. Muốn đặt chỗ khác thì kéo chữ trên trang."),tiep:true},
+  {b:3,o:()=>$("#lui"),nhe:true,ten:L("Made a mistake? Undo","Lỡ tay thì bấm Hoàn tác"),loi:L("Each click takes back one step, so feel free to try anything.","Mỗi lần bấm là lùi lại một bước, nên cứ thử thoải mái."),dau:()=>B.trang.map(x=>x.ma).join(),tiep:true},
+  {b:3,o:()=>$("#tiep"),ten:L("Happy with the pages?","Ưng các trang rồi?"),loi:L("Click the black button to go and save them.","Bấm nút màu đen để qua bước lưu hình."),xong:()=>buoc!==3},
+  {b:4,o:()=>$("#sp-4"),ten:L("What to save","Chọn thứ muốn lưu"),loi:L("Leave the tick on everything you want to save.","Thứ nào muốn lưu thì để dấu tick."),tiep:true},
+  {b:4,o:()=>$("#tiep"),ten:L("Save the finished pages","Lưu thành hình"),loi:L("Click Export. The finished pages go into your project folder.","Bấm Xuất. Các trang hoàn chỉnh được lưu vào thư mục dự án."),xong:()=>daXuat},
+  {b:4,cuoi:true,o:()=>$("#mo-du-an"),ten:L("Your first project is done!","Xong dự án đầu tiên rồi!"),loi:L("Click Show in Finder to see the pictures. Need help later? Click Guide at the top right.","Bấm Hiện trong Finder để xem hình. Lúc nào cần thì bấm Hướng dẫn ở góc trên bên phải.")}];
+const sangO=$("#bai-sang"),noi=$("#bai-noi"),nho=$("#giup-nho");let bai=-1,nenBai=null,hoi=null,lanBai=0,daXuat=false,dangXuat=false;  /* bai: buoc dang chi, -1 la khong chi gi. hoi: cau hoi nhanh dang mo */
+const giaTri=x=>{try{return x.dau?.()}catch(e){return}},hopLe=x=>{try{return(!x.co||!!x.co())&&!x.xong?.()}catch(e){return false}};
+function toiBai(i){hoi=null;while(BAI[i]&&!hopLe(BAI[i]))i++;if(!BAI[i])return tatBai();bai=i;BAI[i].vao?.();nenBai=giaTri(BAI[i]);veBai(BAI[i])}
+/* bat dau tu man hinh dang mo. Du an dau tien thi bat dau tu nut chon thu muc */
+function batBai(){dongNho();daXuat=dangXuat=false;toiBai(BAI.findIndex(x=>x.b===buoc));clearInterval(lanBai);lanBai=setInterval(xemBai,200)}
+function tatBai(){bai=-1;hoi=null;clearInterval(lanBai);sangO.hidden=noi.hidden=true}
+function veBai(x){
+  const nut=(t,f,c="nut")=>el("button",{className:c,textContent:t,onclick:f}),h=!!hoi||x.cuoi;
+  const c=BAI.filter(y=>y.b===x.b),ten=$$("#buoc button span")[x.b-1]?.textContent;
+  noi.replaceChildren(el("h2",{textContent:x.ten}),el("p",{textContent:x.loi}),el("div",{},...h?[el("span"),nut(L("Got It","Đã hiểu"),tatBai,"nut dam")]:[el("small",{textContent:`${ten}, ${c.indexOf(x)+1} / ${c.length}`}),el("span",{},nut(L("Later","Để sau"),tatBai)," ",...x.tiep?[nut(L("Next","Tiếp"),()=>toiBai(bai+1),"nut dam")]:[])]));noi.setAttribute("aria-label",x.ten);datBai(x)}
+function datBai(x){
+  const o=dang||coHop()||!nho.hidden||keo?null:(()=>{try{return x.o()}catch(e){}})(),r=o?.isConnected&&!o.closest("[hidden]")&&o.getBoundingClientRect();
+  sangO.hidden=noi.hidden=!r||!r.width;if(noi.hidden)return;
+  const l=6,W=innerWidth,H=innerHeight,t=Math.max(l+4,r.top),d=Math.min(H-l-4,r.bottom);sangO.className=x.nhe?"nhe":"";Object.assign(sangO.style,{left:r.left-l+"px",top:t-l+"px",width:r.width+2*l+"px",height:Math.max(0,d-t)+2*l+"px"});
+  const w=noi.offsetWidth,h=noi.offsetHeight,k=l+14,kep=(v,m)=>Math.max(12,Math.min(m,v)),cao=r.height>H*.6?H-h-16:kep(r.top,H-h-12),ngang=kep(r.left+r.width/2-w/2,W-w-12);
+  const[a,b]=r.right+k+w<W-8?[r.right+k,cao]:r.left-k-w>8?[r.left-k-w,cao]:r.top-k-h>8?[ngang,r.top-k-h]:[ngang,kep(r.bottom+k,H-h-12)];noi.style.left=a+"px";noi.style.top=b+"px"}
+function xemBai(){
+  if(hoi)return datBai(hoi);const x=BAI[bai];if(!x)return tatBai();
+  if(buoc===4){if(dang)dangXuat=true;else if(dangXuat){dangXuat=false;daXuat=!$("#tin").classList.contains("xau")}}
+  if(dang||coHop())return datBai(x);
+  if(buoc!==x.b){const i=BAI.findIndex(y=>y.b===buoc&&hopLe(y));return i<0?datBai(x):toiBai(i)}
+  if(x.lui?.())return toiBai(bai-1);
+  if(x.xong?x.xong():x.dau&&giaTri(x)!==nenBai&&!document.querySelector(".xem-thu"))return toiBai(bai+1);
+  datBai(x)}
+addEventListener("resize",()=>{if(!noi.hidden)datBai(hoi||BAI[bai])});
+
+/* ---- nut Huong dan: dang o dau, lam theo tung buoc, hoi nhanh, va ban day du ---- */
+const TA_BUOC=[L("Tell the app where the photos are and what you want to make.","Cho app biết hình nằm ở đâu và bạn muốn làm gì."),L("Check the photos the app picked. Add the ones you love, take out the ones you don't.","Xem lại những hình app đã chọn. Thích hình nào thì thêm, không thích thì bỏ."),L("Pick a style for each page, change frames, add text.","Chọn kiểu cho từng trang, đổi khung hình, viết thêm chữ."),L("Save the finished pages as picture files.","Lưu các trang đã làm thành file hình.")];
+const HOI=[[
+  [L("Will my photos be changed?","Hình gốc có bị sửa không?"),"#nguon",L("Your originals are safe","Hình gốc luôn an toàn"),L("The app only reads the photos in this folder. Finished pages are saved in a separate place.","App chỉ đọc hình trong thư mục này. Trang làm xong được lưu ở chỗ khác.")],
+  [L("How do I open an old project?","Mở lại dự án cũ ở đâu?"),()=>$("#ds-tv")||$("#vung .nut"),L("Open an old project","Mở lại dự án cũ"),L("Click the project here. If you don't see it, click Open Project.","Bấm vào dự án ở đây. Không thấy thì bấm Mở dự án.")],
+  [L("How many photos will be picked?","App sẽ chọn bao nhiêu hình?"),()=>hang("#so"),L("Number of photos","Số hình được chọn"),L("Enter how many pages you want and the app picks enough photos. Use All keeps every photo.","Ghi số trang bạn muốn, app tự chọn đủ hình. Bấm Dùng tất cả thì hình nào cũng lấy.")]],[
+  [L("How do I add or remove a photo?","Thêm hoặc bỏ hình thế nào?"),"#vung .anh",L("Click the photo","Bấm vào hình"),L("A yellow border means it will be on a page. Click again to take it out.","Có viền vàng là hình sẽ được lên trang. Bấm lần nữa để bỏ ra.")],
+  [L("How do I see a photo larger?","Xem hình lớn hơn thế nào?"),"#vung .anh",L("See it larger","Xem hình lớn"),L("Click the photo, then press the Space bar. Press it again to close.","Bấm vào hình rồi nhấn phím cách. Nhấn lần nữa để đóng.")],
+  [L("What are the buttons at the top for?","Mấy nút ở trên để làm gì?"),"#tab",L("Parts of the wedding","Các phần của đám cưới"),L("The app sorts photos into these groups. Drag a photo onto a name to move it there.","App chia hình theo từng phần. Kéo hình thả lên tên nào thì hình qua phần đó.")]],[
+  [L("How do I change the look of a page?","Đổi kiểu cả trang thế nào?"),()=>(moThe("trang"),bang()),L("Change the page style","Đổi kiểu trang"),L("When nothing is selected, this panel shows styles for the whole page. Click one.","Khi chưa chọn hình nào, bảng này là các kiểu cho cả trang. Bấm một kiểu là xong.")],
+  [L("How do I swap in another photo?","Đổi hình khác thế nào?"),".bc.dang .o",L("Change a photo","Đổi hình khác"),L("Click the photo, click Change Photo, then click the photo you want.","Bấm vào hình, bấm Đổi hình khác, rồi bấm hình bạn muốn.")],
+  [L("How do I change the frame of a photo?","Đổi khung một hình thế nào?"),".bc.dang .o",L("Change the frame","Đổi khung"),L("Click the photo. The panel on the right then shows the frames.","Bấm vào hình đó. Bảng bên phải sẽ hiện các khung.")],
+  [L("How do I change the number of photos?","Thêm bớt hình trên trang thế nào?"),"#them-hinh",L("More or fewer photos","Thêm hoặc bớt hình"),L("Click Add Photo and choose one. To take a photo off, click it, then click Remove.","Bấm Thêm hình rồi chọn một hình. Muốn bớt thì bấm vào hình đó rồi bấm Bỏ hình.")],
+  [L("I clicked the wrong thing!","Lỡ tay thì làm sao?"),"#lui",L("Undo","Hoàn tác"),L("Click Undo. Click it again to go back further.","Bấm Hoàn tác. Bấm nhiều lần để lùi nhiều bước.")],
+  [L("What does a red outline mean?","Viền đỏ là gì?"),".bc.dang .xem",L("Take a second look","Hình cần xem lại"),L("A red outline marks a photo that may print badly, such as a small photo or a face near the edge. The reason is written below the page.","Viền đỏ là hình có thể in không đẹp, ví dụ hình quá nhỏ hoặc mặt người sát mép. Lý do ghi ngay dưới trang.")]],[
+  [L("Where are my pictures saved?","Hình được lưu ở đâu?"),"#mo-du-an",L("In your project folder","Trong thư mục dự án"),L("Click Show in Finder to open it.","Bấm Hiện trong Finder để mở.")],
+  [L("Can I save again after a change?","Sửa xong lưu lại được không?"),"#tiep",L("Yes, as often as you like","Được, bao nhiêu lần cũng được"),L("Click Export again. The earlier files are kept in the Previous folder.","Bấm Xuất lần nữa. File cũ được giữ trong thư mục Previous.")]]];
+const dongNho=()=>{nho.hidden=true;$("#giup").setAttribute("aria-expanded",false)};
+function moNho(){
+  tatBai();const n=buoc,nut=(t,f,c="nut")=>el("button",{className:c,textContent:t,onclick:f});
+  nho.replaceChildren(el("h2",{textContent:L("You are at step ","Bạn đang ở bước ")+n+": "+$$("#buoc button span")[n-1].textContent}),el("p",{textContent:TA_BUOC[n-1]}),
+    nut(n===1&&!A?L("Make Your First Project, Step by Step","Tạo dự án đầu tiên, làm theo từng bước"):L("Show Me Step by Step","Chỉ tôi làm từng bước"),batBai,"chinh"),
+    el("h3",{textContent:L("Quick Questions","Hỏi nhanh")}),...HOI[n-1].map(([c,o,ten,loi])=>nut(c,()=>{dongNho();hoi={o:()=>typeof o==="string"?$(o):o(),ten,loi,nhe:n===3};bai=-1;const e=hoi.o();if(e){hoi.o=()=>e.isConnected?e:typeof o==="string"?$(o):o();e.scrollIntoView({block:"nearest"});veBai(hoi);clearInterval(lanBai);lanBai=setInterval(xemBai,200)}else hoi=null})),
+    nut(L("All Instructions","Xem tất cả hướng dẫn"),()=>{dongNho();$("#hd").showModal();veHd(buoc===1&&!A?0:buoc)}));
+  nho.hidden=false;nho.scrollTop=0;$("#giup").setAttribute("aria-expanded",true);nho.querySelector("button").focus({preventScroll:true})}
+$("#giup").onclick=()=>nho.hidden?moNho():dongNho();
+addEventListener("pointerdown",e=>{if(!nho.hidden&&!e.target.closest("#giup-nho,#giup"))dongNho()},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!coHop()&&(!nho.hidden||hoi)){e.stopImmediatePropagation();e.preventDefault();if(nho.hidden)tatBai();else{dongNho();$("#giup").focus()}}},true);
 
 /* xem lai tu Tro giup: dong luc nao cung duoc */
 $("#hd-duoi").prepend(el("button",{className:"nut",id:"xem-tap",style:"margin-right:auto",textContent:L("Replay the Tutorial","Xem lại hướng dẫn"),onclick(){$("#hd").close();xemLai=true;daLam=new Set;hop.showModal();veTap(0)}}));

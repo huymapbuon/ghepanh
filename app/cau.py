@@ -1,6 +1,7 @@
 """Goi y cau cho trang chu, lay tu kho cau_chu.json. Tu dat san cau hop boi canh, nguoi dung thay luc nao cung duoc."""
 import json
 import random
+import zlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -88,9 +89,10 @@ def goi_y(c, giong, bac, tab, luc="chung", n=60):
     return [x for _, x in sorted(ra, key=lambda x: x[0])[:n]]
 
 
-def tu_dat(c, giong, bac, luc, da_dung):
+def tu_dat(c, giong, bac, luc, da_dung, hat=""):
     """Trang chu c voi mot cau dat san. c["tu"] = {truong: chu} nho cau do: con nguyen thi doi loai trang van dat lai duoc, nguoi dung da sua thi thoi.
-    Chi lay cau co "tu" trong kho, la cau dung voi dam cuoi nao cung duoc; truong da co chu, hoac nguoi dung da xoa trong, thi khong dien."""
+    Chi lay cau co "tu" trong kho, la cau dung voi dam cuoi nao cung duoc; truong da co chu, hoac nguoi dung da xoa trong, thi khong dien.
+    hat: cung hat thi cung cau, de hinh xem thu dung bang trang that."""
     d, tu = dict(c["d"]), c.get("tu", {})
     cu = set()
     if tu and all(d.get(m) == s for m, s in tu.items()):
@@ -102,7 +104,7 @@ def tu_dat(c, giong, bac, luc, da_dung):
         if m.get("tu") and (s in cu or m["giong"] == giong and m["luc"] in (luc, "chung")):
             x = _dat({**c, "d": d}, s, m)
             if x and not any(t in d for t in x):
-                ra.append((s not in cu, s in da_dung, m["luc"] != luc, random.random(), s, x))  # cau dang co, roi cau chua dung hop thoi diem, roi cau chung
+                ra.append((s not in cu, s in da_dung, m["luc"] != luc, zlib.crc32((hat + s).encode()), s, x))  # cau dang co, roi cau chua dung hop thoi diem, roi cau chung
     moi = {**{t: v for t, v in c.items() if t != "tu"}, "d": d}
     if ra:
         x = min(ra)[-1]

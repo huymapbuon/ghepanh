@@ -158,7 +158,7 @@ def canh_bao(v, w, h, le, a):
     if not a or not dang_anh(v["k"]):
         return []
     _, _, pham, phong = dt.cat_anh(a, o_bia(v, w, h, le))
-    return ([L("a face is cropped or covered", "khuôn mặt bị cắt hoặc bị che")] if pham else []) + ([L(f"only {dt.DPI / phong:.0f} ppi at this size", f"chỉ đạt {dt.DPI / phong:.0f} ppi ở kích thước này")] if phong > 1.5 else [])
+    return ([L("a face is cropped or covered", "khuôn mặt bị cắt hoặc bị che")] if pham else []) + ([L(f"a little small, may print blurry ({dt.DPI / phong:.0f} ppi)", f"hình hơi nhỏ, in ra có thể bị mờ ({dt.DPI / phong:.0f} ppi)")] if phong > 1.5 else [])
 
 
 def _anh(v, w, h, le, a, den=""):
