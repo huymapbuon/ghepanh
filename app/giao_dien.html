@@ -1765,12 +1765,12 @@ $("#ban-moi").onclick=()=>lamBan(async()=>{
   if(banMoi)$("#ban-moi").textContent=L("Update","Cập nhật");noiBan(banMoi?L(`Version ${banMoi} is available. `,`Có phiên bản ${banMoi}. `)+giuDuAn():L("You are up to date.","Đang dùng phiên bản mới nhất."))});
 $("#ban-file").onclick=()=>lamBan(async()=>{const{file}=await goi("chon-file",{goi:true});if(file){await goi("cap-nhat",{viec:"file",file});xongBan("Update installed.","Đã cài bản cập nhật.")}});
 hoiLai($("#ban-lui"),L("Restore Previous Version","Khôi phục bản trước"),L("Click again to confirm","Bấm lần nữa để xác nhận"),()=>lamBan(async()=>{await goi("cap-nhat",{viec:"lui"});xongBan("Previous version restored.","Đã khôi phục bản trước.")}));
-/* mo app: co ban moi thi bao. Khong co mang thi im lang; dang xem huong dan lan dau thi de lan mo sau */
+/* mo app: co ban moi thi bao. Khong co mang thi im lang; dang xem huong dan lan dau thi de lan mo sau; code chua dong goi (so 0) thi khong hoi */
 $("#bm-sau").onclick=()=>$("#bm").close();
 $("#bm-tai").onclick=async()=>{const n=$$("#bm button");n.forEach(x=>x.disabled=true);$("#bm-loi").textContent=L("Downloading…","Đang tải…");
   try{await goi("cap-nhat",{viec:"tai"});$("#bm-ten").textContent=L("Update installed","Đã cài bản cập nhật");$("#bm-loi").textContent=L("Quit (⌘Q) and reopen the app to use it.","Thoát (⌘Q) rồi mở lại app để dùng bản mới.");$("#bm-tai").hidden=true;$("#bm-sau").textContent=L("Close","Đóng")}
   catch(e){$("#bm-loi").textContent=e.message}finally{n.forEach(x=>x.disabled=false)}};
-const baoBan=async()=>{await khoi;if(!D?.cd.da_tap)return;const so=await goi("cap-nhat",{viec:"xem"}).then(k=>k.so,()=>"");if(!so)return;
+const baoBan=async()=>{await khoi;if(!D?.cd.da_tap||D.ban.so==="0")return;const so=await goi("cap-nhat",{viec:"xem"}).then(k=>k.so,()=>"");if(!so)return;
   while($("#mo-dau:not(.het)")||coHop()||dang)await new Promise(r=>setTimeout(r,500));
   $("#bm-ten").textContent=L(`Twofold ${so} is available`,`Đã có Twofold ${so}`);$("#bm-loi").textContent=giuDuAn();$("#bm-sau").textContent=L("Later","Để sau");$("#bm").showModal()};
 $("#luu-key").onclick=()=>lamAi(async()=>{const k=$("#ai_key").value;await luuCd("ai_key",k);if(k.trim())await noiAi();else tinAi(L("Key removed.","Đã xóa key."))});
