@@ -14,7 +14,7 @@ Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền m�
 
 **Các bước**
 
-1. Mở `Twofold-1.0.dmg`, kéo **Twofold** vào thư mục **Applications**.
+1. Mở `Twofold-1.1.0.dmg`, kéo **Twofold** vào thư mục **Applications**.
 2. Bấm đúp Twofold trong Applications. macOS sẽ chặn, vì app không đăng ký với Apple. Bấm **Xong** (Done), đừng bấm chuyển vào Thùng rác.
 3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật** (System Settings > Privacy & Security), kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Twofold, rồi nhập mật khẩu máy.
 4. Khi macOS hỏi quyền mở thư mục ảnh, bấm **Cho phép** (Allow). Lỡ từ chối thì bật lại ở **Quyền riêng tư & Bảo mật > Tệp và thư mục**.
@@ -158,7 +158,7 @@ Khổ tự nhập là khổ **một trang**, không phải khổ khi mở ra. T�
 
 ## Cập nhật
 
-Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **Update**. App chỉ hỏi GitHub khi bạn bấm. Trong **More Options** có **Install from File…** (file `twofold.zip`, dùng khi không có mạng) và **Restore Previous Version**.
+Mỗi lần mở, app hỏi GitHub số phiên bản mới nhất và hiện thông báo khi có bản mới. Không có mạng thì app vẫn mở bình thường. App chỉ tải và cài khi bạn bấm **Update**. Cũng có thể mở **Preferences**, bấm **Check for Updates**. Trong **More Options** có **Install from File…** (file `twofold.zip`, dùng khi không có mạng) và **Restore Previous Version**.
 
 Lần đầu bản mới mở một dự án của bản cũ, app chép file cũ vào `Previous/<giờ>_before-update/` rồi mới ghi. Muốn dùng lại app bản cũ thì mở file trong đó, vì bản cũ không mở được dự án đã chuyển sang bản mới.
 

@@ -1,5 +1,5 @@
 """Cap nhat code cua tool tu file twofold.zip tren may, hoac tu trang phat hanh GitHub (KHO).
-Chi chay khi nguoi dung bam. Ban moi nam rieng trong ~/.twofold/ban, ban cu giu nguyen de lui ve."""
+Mo app thi chi hoi so ban moi (xem_moi), tai va cai chi chay khi nguoi dung bam. Ban moi nam rieng trong ~/.twofold/ban, ban cu giu nguyen de lui ve."""
 import hashlib
 import json
 import os
