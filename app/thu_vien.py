@@ -1,7 +1,7 @@
 """Du an: moi buoi tiec mot thu muc, trong do co file du an .tfp, anh da loc va cac ban xuat.
 
 2026-12-12_Nhan-Thu/
-    2026-12-12_Nhan-Thu.tfp, Selects/<bo suu tap>/, Export/<san pham>/, Previous/<gio>_<san pham>/
+    2026-12-12_Nhan-Thu.tfp, Selects/<bo suu tap>/, Export/<san pham>/, Previous/<gio>_<san pham>/, Previous/<gio>_before-update/<file du an cua ban app truoc>
 
 File save la JSON, khong chua anh, chi ghi anh nao o dau:
 {phan_mem, phien_ban, ten, ngay, thu_muc, thu_muc_canh,      thu muc anh goc: duong dan day du va duong dan tinh tu du an
@@ -10,7 +10,7 @@ File save la JSON, khong chua anh, chi ghi anh nao o dau:
  ly_do: {so: vi sao 0 sao}, pheu: {so: [so sao, thu tu trong tab]}, da_xuat: {san pham: gio},
  hien_tai: trang_thai, lich_su: [{luc, viec, tu_dong, trang_thai}]}
 trang_thai: {nhan, in, tab: {tab: [so]}, tay: [so], nghi: {so: tab}, chon: [so], cu, buoc, dang_mo,
-             san_pham: {ten: {mang, nen_tang, kho, loai, sat_mep, tab, bo_cuc: [[khung, [so], tab]], khung tu sua them hinh dang va so trang, cat: {so: [x, y, phong]}, den: {so: kieu den trang}}}}
+             san_pham: {ten: {mang, nen_tang, kho, loai, sat_mep, tab, bo_cuc: [[khung, [so], tab]], khung tu sua them hinh dang va so trang, trang chu them noi dung chu.py, cat: {so: [x, y, phong]}, den: {so: kieu den trang}, tach: [so]}}}
 """
 import json
 import os
@@ -28,7 +28,7 @@ import viec
 from viec import L, bo_dau, ten_file
 
 DUOI, DUOI_CU = ".tfp", (".ghp", ".ghepanh")  # Twofold Project; hai duoi cu cua luc app con ten Ghep anh, mo ra se doi sang .tfp
-PHIEN_BAN = 6  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
+PHIEN_BAN = 9  # doi dinh dang thi tang so nay va them mot buoc vao NANG, de file cu luon mo duoc
 SO_TU_DONG = 20  # giu bay nhieu ban auto save gan nhat; ban nguoi dung tu luu thi giu mai
 CACH_TU_DONG = 5 * 60
 KHOA_IN = ("nen", "bleed_mm", "le_mm", "khe_mm", "gay_mm", "tung_trang", "icc", "max_slide")
@@ -162,7 +162,7 @@ def _bo_sao(d):
     return dict(d, phien_ban=d["phien_ban"] + 1, pheu={}, ly_do={})
 
 
-NANG = {1: _nang_1, 2: _nang_2, 3: _bo_sao, 4: _bo_sao, 5: lambda d: dict(d, phien_ban=6)}  # ban 6 them den trang va hinh dang khung
+NANG = {1: _nang_1, 2: _nang_2, 3: _bo_sao, 4: _bo_sao, 5: lambda d: dict(d, phien_ban=6), 6: lambda d: dict(d, phien_ban=7), 7: lambda d: dict(d, phien_ban=8), 8: lambda d: dict(d, phien_ban=9)}  # ban 6 them den trang va hinh dang khung, ban 7 them trang chu, ban 8 them tach nen, ban 9 them chu tu dat va thu tu lop
 
 
 def doi_thu_muc_cu(f, d):
@@ -183,6 +183,38 @@ def doi_thu_muc_cu(f, d):
         return f
 
 
+def _ghim_truoc_nang(d):
+    """File cua ban app truoc: giu trang thai luc do trong lich su, khong bi ban auto save day ra. Ban 1.0 mo lai album
+    thi bien trang doi thanh trang don roi luu de: ghim them moc gan nhat ma album con nguyen. Tra ve moc do, hoac None."""
+    import dan_trang as dt
+    doi = {k["id"] for k in json.loads(dt.F_KHUNG.read_text(encoding="utf-8"))["khung"] if k["loai"] == "album"}
+    nguyen = lambda s: all(b[4] == 2 if b[0] == dt.TU else b[0] in doi for b in s["bo_cuc"])
+    hong = {ten for ten, s in d["hien_tai"]["san_pham"].items() if s["mang"] == "album" and not nguyen(s)}
+    lanh = next((m for m in reversed(d["lich_su"]) if hong and all(t in m["trang_thai"]["san_pham"] and nguyen(m["trang_thai"]["san_pham"][t]) for t in hong)), None)
+    if lanh and lanh["tu_dong"]:
+        lanh.update(tu_dong=False, viec=L("Album before the 1.0 error", "Album trước lỗi của bản 1.0"))
+    them_moc(d, L("Before the app update", "Trước khi cập nhật app"), False)
+    return lanh and {"luc": lanh["luc"], "viec": lanh["viec"]}
+
+
+def sao_luu(f, d):
+    """File cua ban app truoc: chep y nguyen vao Previous truoc khi ghi de lan dau. Ban sao co thu muc rieng nen mo len la mot du an
+    rieng, ban app cu cung mo duoc. Tra ve file sao luu, None neu khong can."""
+    if d.get("ban_goc", PHIEN_BAN) == PHIEN_BAN or not f.is_file():
+        return None
+    luc = datetime.fromtimestamp(f.stat().st_mtime)
+    dich = f.parent / CU / f"{luc:%Y-%m-%d_%H%M%S}_before-update" / f.name
+    if not dich.exists():
+        tam = dich.with_name("." + f.name + ".tam")
+        try:
+            dich.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, tam)
+            os.replace(tam, dich)
+        except OSError as e:
+            raise viec.Loi(L(f"Could not back up the project to {dich.parent}, so it was not changed: {e.strerror}", f"Không sao lưu được dự án vào {dich.parent}, nên chưa sửa gì vào dự án: {e.strerror}"))
+    return dich
+
+
 def doc(f):
     try:
         d = json.loads(Path(f).read_text(encoding="utf-8"))
@@ -197,14 +229,17 @@ def doc(f):
     d["ban_goc"] = d["phien_ban"]  # chi dung trong bo nho, de biet file vua duoc nang cap
     while d["phien_ban"] < PHIEN_BAN:
         d = NANG[d["phien_ban"]](d)
+    if d["ban_goc"] < PHIEN_BAN and d["hien_tai"]:
+        d["album_lanh"] = _ghim_truoc_nang(d)  # chi dung trong bo nho
     return d
 
 
 def ghi(f, d):
     """Ghi ra file tam roi thay the, de mat dien giua chung cung khong hong file cu."""
+    sao_luu(f, d)
     d["sua_luc"] = bay_gio()
     d["thu_muc_canh"] = os.path.relpath(d["thu_muc"], f.parent)
-    for k in ("ban_goc", "doi_sp"):
+    for k in ("ban_goc", "doi_sp", "album_lanh"):
         d.pop(k, None)
     tam = f.with_name("." + f.name + ".tam")
     try:
@@ -328,7 +363,11 @@ def thay_ban_xuat(du_an, ten, tam):
     if dich.exists():
         cu = du_an / CU
         cu.mkdir(exist_ok=True)
-        dich.rename(cu / f"{datetime.fromtimestamp(dich.stat().st_mtime):%Y-%m-%d_%H%M%S}_{dich.name}")
+        ten_cu, i = f"{datetime.fromtimestamp(dich.stat().st_mtime):%Y-%m-%d_%H%M%S}_{dich.name}", 2
+        noi = cu / ten_cu
+        while noi.exists():  # hai lan xuat trong cung mot giay
+            noi, i = cu / f"{ten_cu}_{i}", i + 1
+        dich.rename(noi)
     tam.rename(dich)
     return dich
 

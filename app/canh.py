@@ -119,6 +119,14 @@ def lech_canh(nhom):
     return .9 * min(1, max(0, (GIONG - giong) / .3)) + .5 * min(1, cach / 1200)
 
 
+def lech_tong(nhom):
+    """0 la cung tong mau. Tinh khi chenh sang toi hoac am lanh thay ro, va khi tron anh den trang voi anh mau."""
+    mau = [a for a in nhom if not a["den_trang"]]
+    rong = lambda ds: max(ds) - min(ds) if ds else 0
+    return (.5 * min(1, max(0, rong([a["sang"] for a in nhom]) - 20) / 40) + .3 * min(1, max(0, rong([a["am"] for a in mau]) - 6) / 15)
+            + .6 * (0 < len(mau) < len(nhom)))
+
+
 def xep_thay(o, con_lai, bo_cuc, tab):
     """Xep cac anh chua dung theo do hop de thay anh o trong bo cuc: cung canh, cung tab, cung chieu, dep, nhieu sao."""
     ban = [a["v"] for a in bo_cuc if a is not o] or [o["v"]]

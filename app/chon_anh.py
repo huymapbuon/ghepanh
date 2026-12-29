@@ -10,6 +10,7 @@ NGHI = 8 * 60       # nghi chup lau hon 8 phut thi tinh la sang phan khac cua bu
 MUC = (1, .65, .35, .15, .05)  # tu 1 sao, 2 sao... tro len chiem bay nhieu trong so anh khong loi cua tab: hinh thap, cang nhieu sao cang it
 SAN = (0, 0, 3, 2, 1)          # nhung khong it hon bay nhieu tam, de tab it anh van du mot bo cuc
 NHOE = .25                     # net chua bang 1/4 muc giua cua ca buoi thi la mo that. Anh net binh thuong o 80 anh tiec toi deu tu 0.4
+DU_NET = .6                    # net tu 60% muc giua cua ca buoi la du, net hon nua gan nhu khong duoc cong them
 DOAN_DAI = 25 * 60  # phan dai hon 25 phut thi chia nho tiep
 
 
@@ -35,6 +36,12 @@ def cham_diem(anh):
     khong = [a for a in anh if _net_mat(a) is None]
     net = {**_hang(co, _net_mat), **_hang(khong, lambda a: a["net"])}
     dep = _hang([a for a in anh if a["dep"] is not None], lambda a: a["dep"])
+    if dep or any(a["ai"] for a in anh):  # may khong cham duoc tham my thi do net van phai lam viec xep hang
+        for nhom, lay in ((co, _net_mat), (khong, lambda a: a["net"])):
+            giua = statistics.median(map(lay, nhom)) if nhom else 0
+            for a in nhom:
+                du = min(1, max(0, (lay(a) / giua - NHOE) / (DU_NET - NHOE))) if giua else 1
+                net[a["ten"]] = .95 * du + .05 * net[a["ten"]]
     for a in anh:
         phan = [(net[a["ten"]], 0.4), (a["cl_mat"] if a["cl_mat"] is not None else (0.6 if a["mat"] else 0.4), 0.25)]
         if a["ai"]:

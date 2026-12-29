@@ -81,15 +81,16 @@ def sua_cd(cd, khoa, gia_tri):
             raise Loi(L(f"Enter a number between {thap} and {cao}.", f"Nhập số từ {thap} đến {cao}."))
         gia_tri = int(gia_tri)
     elif khoa == "nen":
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", gia_tri):
+        import hoa
+        if not hoa.hop_le(gia_tri):
             raise Loi(L("Use the #RRGGBB format, e.g. #FAF7F2.", "Mã màu dạng #RRGGBB, ví dụ #FAF7F2."))
     elif khoa in ("tung_trang", "logo_le", "da_tap"):
         gia_tri = bool(gia_tri)
     elif khoa == "icc":
         kiem_icc(gia_tri)
     elif khoa in ("thu_muc_anh", "thu_muc_ra"):
-        gia_tri = str(Path(gia_tri.strip()).expanduser())
-        if not Path(gia_tri).is_dir():
+        gia_tri = str(Path(gia_tri.strip()).expanduser()) if gia_tri.strip() else MAC_DINH[khoa]  # xoa trong o thi ve mac dinh, khong thanh "."
+        if gia_tri and gia_tri != MAC_DINH[khoa] and not Path(gia_tri).is_dir():
             raise Loi(L(f"Folder not found: {gia_tri}", f"Không tìm thấy thư mục: {gia_tri}"))
     elif khoa == "ngon_ngu":
         gia_tri = NGU = "vi" if gia_tri == "vi" else "en"
@@ -261,9 +262,9 @@ def xep(dung, loai, kho, sat_mep, cd, trang_cu=(), tab_cu=None):
     for k, nhom, tab in trang_cu:
         nen = dt.khung_nen(k, ds)
         if k["id"] == dt.TU:  # khung tu sua: giu hinh dang theo ti le trang
-            k = dt.khung_rieng(nen, dt.ta_o(k)) if nen else k
+            k = dt.doi_co(k, nen) if nen else k
         if all(a["ten"] in giu for a in nhom) and (k["id"] in theo_ma or k["id"] == dt.TU and nen):
-            cu.append((theo_ma.get(k["id"], k), nhom, tab))
+            cu.append((dt.giu_nen(theo_ma.get(k["id"], k), k), nhom, tab))
         elif vua := dt.con_lai(k, nhom, lambda a: a["ten"] in giu, ds):
             cu.append((*vua, tab))
     da_xep = {a["ten"] for _, nhom, _ in cu for a in nhom}

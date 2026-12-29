@@ -43,7 +43,11 @@ def giong(a, b):
 
 def tu_khung(k):
     import dan_trang as dt
-    return {"tl": round(k["W"] / k["H"], 4), "trang": k["trang"], "o": dt.ta_o(k)}
+    qs = [{a: v for a, v in o.items() if a not in "ak"} for o in dt.ta_o(k)]  # an va khoa la viec cua mot trang
+    if any("z" in o for o in qs):  # chi nho anh nao de len anh nao; so am de chu cua trang dung mau nay van nam tren
+        for z, i in enumerate(int(m[1:]) for m in dt.thu_tu(k) if m[0] == "a"):
+            qs[i]["z"] = z - 1000
+    return {"tl": round(k["W"] / k["H"], 4), "trang": k["trang"], "o": qs}
 
 
 def _tat_ca(noi):
@@ -76,12 +80,14 @@ def nho(noi, k, san=()):
 
 
 def tu_nho(noi, trang, ds):
-    """Nho cac trang nguoi dung tu sua. Khong ghi duoc thi bo qua, de viec dang lam (luu, xuat) van xong."""
+    """Nho cac trang nguoi dung tu sua. Khung mau chi doi hinh dang (phong cach, hinh khung) thi khong phai bo cuc moi. Khong ghi duoc thi bo qua, de viec dang lam (luu, xuat) van xong."""
     import dan_trang as dt
     try:
         for k, _, _ in trang:
-            if k["id"] == dt.TU:
-                nho(noi, k, dt.cac_mau(k, ds))
+            if k["id"] == dt.TU and not k.get("chu"):
+                tron, san = dict(tu_khung(k), o=[{**o, "d": ""} for o in dt.ta_o(k)]), dt.cac_mau(k, ds)
+                if not any(giong(tron, tu_khung(q)) for q in san):
+                    nho(noi, k)
     except OSError:
         traceback.print_exc()
 

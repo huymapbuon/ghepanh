@@ -23,7 +23,13 @@ from viec import L
 try:  # chi co tren macOS
     import objc
     import Vision
+    import Quartz
     from Foundation import NSData, NSDictionary
+    # PyObjC tim ham o lan goi dau, nhieu luong goi cung luc thi loi (KeyError, AttributeError). Tim san o day, luc con mot luong
+    for _m, _ds in ((Quartz, "LockBaseAddress UnlockBaseAddress GetWidth GetHeight GetBytesPerRow GetBaseAddress"),
+                    (Vision, "ImageRequestHandler CalculateImageAestheticsScoresRequest DetectFaceCaptureQualityRequest GenerateAttentionBasedSaliencyImageRequest DetectHumanRectanglesRequest GenerateForegroundInstanceMaskRequest GeneratePersonSegmentationRequest")):
+        for _t in _ds.split():
+            getattr(_m, ("VN" if _m is Vision else "CVPixelBuffer") + _t, None)
 except ImportError:
     Vision = None
 
@@ -33,7 +39,7 @@ APP = Path(__file__).resolve().parent
 DUOI = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic", ".heif"}
 SRGB = ImageCms.createProfile("sRGB")
 SRGB_ICC = ImageCms.ImageCmsProfile(SRGB).tobytes()
-PHIEN_BAN = 3  # tang so nay khi doi cach do, de bo cache cu
+PHIEN_BAN = 7  # tang so nay khi doi cach do, de bo cache cu
 _rieng = threading.local()
 
 
@@ -89,10 +95,48 @@ def mat_mo(rgb, mi, f):
     return sum(kq) / len(kq)
 
 
+def huong_mat(f):
+    """Mat quay ve dau trong anh: am la trai, duong la phai, quanh 0 la nhin thang. Do mui lech khoi giua hai mat, chia be ngang mat."""
+    mat, mui = np.float64([f[4:6], f[6:8]]), np.float64(f[8:10])
+    lech, truc = mui - mat.mean(0), mat[1] - mat[0]
+    dai = float(np.hypot(*truc))
+    # dau nghieng thi do doc theo duong noi hai mat; mat quay han sang ben thi hai mat gan trung nhau, chi con chieu ngang dang tin
+    return float((lech @ truc / dai if dai > .25 * f[2] else lech[0]) / f[2])
+
+
+def tong_mau(rgb):
+    """(do sang 0-100, do am: duong la vang, am la xanh, co phai anh den trang)."""
+    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
+    (sang, _, am), (_, sa, sb) = (v.ravel() for v in cv2.meanStdDev(lab))
+    return float(sang / 2.55), float(am - 128), bool(max(sa, sb) < 2)
+
+
+def doc_pb(pb, kieu):
+    """CVPixelBuffer mot kenh thanh mang."""
+    Quartz.CVPixelBufferLockBaseAddress(pb, 1)
+    try:
+        w, h, dong = Quartz.CVPixelBufferGetWidth(pb), Quartz.CVPixelBufferGetHeight(pb), Quartz.CVPixelBufferGetBytesPerRow(pb)
+        return np.frombuffer(bytes(Quartz.CVPixelBufferGetBaseAddress(pb).as_buffer(dong * h)), kieu).reshape(h, -1)[:, :w]
+    finally:
+        Quartz.CVPixelBufferUnlockBaseAddress(pb, 1)
+
+
+def tam_nong(pb):
+    """Tam vung nong nhat (x, y tu 0 den 1) cua ban do chu y. Khong dung khung bao cua Vision: khung do rong toi 2/3 anh, tam cua no lech han."""
+    m = doc_pb(pb, np.float32)
+    if m.max() <= 0:
+        return None
+    m = np.where(m > .6 * m.max(), m, 0)
+    h, w = m.shape
+    y, x = np.mgrid[:h, :w]
+    return [float((m * (x + .5)).sum() / m.sum() / w), float((m * (y + .5)).sum() / m.sum() / h)]
+
+
 def apple_vision(im):
-    """(diem tham my ca tam, chat luong khuon mat). None khi khong co macOS phu hop."""
+    """(diem tham my ca tam, chat luong khuon mat, tam vung gay chu y, khung nua than tren cua tung nguoi). None khi khong co macOS phu hop.
+    Khung nguoi la None khi Vision bi loi giua chung."""
     if Vision is None:
-        return None, None
+        return None, None, None, []
     buf = BytesIO()
     im.save(buf, "JPEG", quality=92)
     d = buf.getvalue()
@@ -109,11 +153,19 @@ def apple_vision(im):
         try:
             dep = [float(o.overallScore()) for o in chay("VNCalculateImageAestheticsScoresRequest")]
             mat = [(o.boundingBox().size.height, o.faceCaptureQuality()) for o in chay("VNDetectFaceCaptureQualityRequest")]
+            chu_y = next((tam_nong(o.pixelBuffer()) for o in chay("VNGenerateAttentionBasedSaliencyImageRequest")), None)
+            than = [[h.origin.x, 1 - h.origin.y - h.size.height, h.origin.x + h.size.width, 1 - h.origin.y] for h in (o.boundingBox() for o in chay("VNDetectHumanRectanglesRequest"))]  # goc cua Vision o duoi trai
         except Exception:  # diem phu, thieu thi van loc duoc bang cac diem khac
             traceback.print_exc()
-            return None, None
+            return None, None, None, None
         mat = [float(q) for _, q in sorted(((c, q) for c, q in mat if q is not None), key=lambda v: -v[0])[:5]]
-    return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None)
+    return (dep[0] if dep else None), (sum(mat) / len(mat) if mat else None), chu_y, [[float(min(1, max(0, v))) for v in h] for h in than]
+
+
+def dau_khuat(than, mat):
+    """Dau cua nguoi quay lung hoac cui mat, tuc la khong co khuon mat nao trong nua than tren: 35% phia tren cua khung nguoi."""
+    co = lambda h: any(h[0] <= (m["hop"][0] + m["hop"][2]) / 2 <= h[2] and h[1] <= (m["hop"][1] + m["hop"][3]) / 2 <= h[3] for m in mat)
+    return [[h[0], h[1], h[2], h[1] + .35 * (h[3] - h[1])] for h in than if not co(h)]
 
 
 def tim_mat(rgb):
@@ -166,15 +218,17 @@ def phan_tich_mot(p):
         if min(c.shape) >= 40:
             net = do_net(cv2.resize(c, (96, 112), interpolation=cv2.INTER_AREA))
         mo = mat_mo(rgb, mi, f)
-        mat.append({"hop": [float(x0 / W), float(y0 / H), float(x1 / W), float(y1 / H)], "net": net, "mo": mo})
+        mat.append({"hop": [float(x0 / W), float(y0 / H), float(x1 / W), float(y1 / H)], "net": net, "mo": mo, "huong": huong_mat(f)})
     xn = cv2.cvtColor(nho, cv2.COLOR_RGB2GRAY)
     o = [do_net(m) for hang in np.array_split(xn, 6) for m in np.array_split(hang, 6, axis=1)]
     bam = cv2.resize(xn, (9, 8), interpolation=cv2.INTER_AREA)
     v = canh.vec(im)
     im.thumbnail((1536, 1536))
-    dep, cl = apple_vision(im)
-    return {"w": w, "h": h, "gio": gio, "mat": mat, "net": float(np.percentile(o, 90)),
-            "bam": "".join("1" if v else "0" for v in (bam[:, 1:] > bam[:, :-1]).ravel()), "dep": dep, "cl_mat": cl, "v": v}
+    dep, cl, chu_y, than = apple_vision(im)
+    sang, am, den_trang = tong_mau(nho)
+    return {"w": w, "h": h, "gio": gio, "mat": mat, "dau": dau_khuat(than or [], mat), "net": float(np.percentile(o, 90)),
+            "bam": "".join("1" if v else "0" for v in (bam[:, 1:] > bam[:, :-1]).ravel()), "dep": dep, "cl_mat": cl, "v": v,
+            "chu_y": chu_y, "sang": sang, "am": am, "den_trang": den_trang, "hong": than is None}
 
 
 def tim_file(goc):
@@ -237,8 +291,9 @@ def phan_tich(thu_muc, f_cache, bao=lambda i, n: None):
             if loi:
                 bo.append((ten[p], loi))
             else:
-                cache[ma] = kq
-                anh.append(dict(kq, v=canh.giai_vec(kq["v"]), path=p, ten=ten[p], tl=kq["w"] / kq["h"], tam=None, ai=None))
+                if not kq.pop("hong", False):  # Vision loi thi khong nho ket qua, lan sau cham lai
+                    cache[ma] = kq
+                anh.append(dict(kq, v=canh.giai_vec(kq["v"]), path=p, ten=ten[p], tl=kq["w"] / kq["h"], tam=kq["chu_y"], ai=None))
             bao(i, len(files))
     finally:  # bam dung thi bo viec dang cho, van giu phan da phan tich
         nhom.shutdown(wait=False, cancel_futures=True)
