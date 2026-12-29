@@ -158,7 +158,7 @@ Khổ tự nhập là khổ **một trang**, không phải khổ khi mở ra. T�
 
 ## Cập nhật
 
-Mở **Preferences**, bấm **Check for Updates**. Có bản mới thì bấm **Update**. App chỉ hỏi GitHub khi bạn bấm. Trong **More Options** có **Install from File…** (file `twofold.zip`, dùng khi không có mạng) và **Restore Previous Version**.
+Mỗi lần mở, app hỏi GitHub số phiên bản mới nhất và hiện thông báo khi có bản mới. Không có mạng thì app vẫn mở bình thường. App chỉ tải và cài khi bạn bấm **Update**. Cũng có thể mở **Preferences**, bấm **Check for Updates**. Trong **More Options** có **Install from File…** (file `twofold.zip`, dùng khi không có mạng) và **Restore Previous Version**.
 
 Lần đầu bản mới mở một dự án của bản cũ, app chép file cũ vào `Previous/<giờ>_before-update/` rồi mới ghi. Muốn dùng lại app bản cũ thì mở file trong đó, vì bản cũ không mở được dự án đã chuyển sang bản mới.
 
