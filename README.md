@@ -14,7 +14,7 @@ Ghép ảnh tiệc (cưới, sinh nhật) thành bài đăng, carousel liền m�
 
 **Các bước**
 
-1. Mở `Twofold-1.0.dmg`, kéo **Twofold** vào thư mục **Applications**.
+1. Mở `Twofold-1.1.0.dmg`, kéo **Twofold** vào thư mục **Applications**.
 2. Bấm đúp Twofold trong Applications. macOS sẽ chặn, vì app không đăng ký với Apple. Bấm **Xong** (Done), đừng bấm chuyển vào Thùng rác.
 3. Vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật** (System Settings > Privacy & Security), kéo xuống dưới, bấm **Vẫn mở** (Open Anyway) cạnh dòng nhắc tới Twofold, rồi nhập mật khẩu máy.
 4. Khi macOS hỏi quyền mở thư mục ảnh, bấm **Cho phép** (Allow). Lỡ từ chối thì bật lại ở **Quyền riêng tư & Bảo mật > Tệp và thư mục**.
